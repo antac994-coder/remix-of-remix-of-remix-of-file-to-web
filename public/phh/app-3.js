@@ -506,7 +506,7 @@
           ${cloudApi() && cloudApi().user ? '<button type="button" id="acc-manage-btn" class="border border-silk-gold/40 bg-pine-mid/75 px-3 py-1.5 text-xs font-medium text-silk-light hover:border-silk-gold">Quản lý tài khoản</button>' : ''}
           <button type="button" id="acc-logout-btn" class="border border-seal/70 bg-seal/85 px-3 py-1.5 text-xs font-semibold text-silk-light hover:bg-seal">Đăng xuất</button>
         `;
-        // Email, password and sign-in methods are changed on the hosted account page.
+        // Email and sign-in methods are changed on the hosted account page.
         box.querySelector('#acc-manage-btn')?.addEventListener('click', () => {
           const res = cloudApi().openAccount();
           if (!res.ok) toast(res.message || 'Chưa mở được trang quản lý tài khoản.');
@@ -568,7 +568,7 @@
               </div>
               ${cloudApi() && cloudApi().offline ? '<div class="border border-seal/40 bg-[#f2e6e1] px-3 py-2 text-xs leading-5 text-seal font-medium">Bản xem thử: đăng nhập, đăng ký và lưu tài khoản chưa được kết nối. Bạn vẫn xem được toàn bộ trang và dùng hồ sơ mẫu bên dưới.</div>' : ''}
               <form id="acc-login-form" class="space-y-3.5">
-                <p class="text-xs leading-5 text-ink-muted">Bấm nút bên dưới để mở trang đăng nhập an toàn của Phủ. Tại đó bạn nhập email, mật khẩu hoặc mã xác nhận gửi qua thư; mục "Quên mật khẩu" cũng nằm ở trang ấy.</p>
+                <p class="text-xs leading-5 text-ink-muted">Bấm nút bên dưới để mở trang đăng nhập an toàn của Phủ. Tại đó bạn nhập email để nhận mã xác nhận gửi qua thư, hoặc chọn đăng nhập bằng Google. Không cần mật khẩu.</p>
                 <div id="acc-login-err" class="hidden border border-seal/40 bg-[#f2e6e1] px-3 py-2 text-xs text-seal font-medium"></div>
                 <button type="submit" class="w-full rounded bg-pine py-2.5 text-sm font-bold text-silk-light hover:bg-pine-mid transition">Đăng nhập vào Phủ</button>
               </form>
@@ -688,7 +688,7 @@
                   <div id="reg-username-msg" class="hidden text-[11px] font-semibold text-seal"></div>
                   <p class="leading-5">${needsProfile
                     ? 'Tên đăng nhập là tên hiển thị của tài khoản trong Phủ và không đổi được sau khi gửi.'
-                    : 'Sau khi bấm gửi, trang tạo tài khoản an toàn của Phủ sẽ mở ra để bạn nhập email và đặt mật khẩu. Hồ sơ đã điền được gửi ngay khi tài khoản tạo xong.'}</p>
+                    : 'Sau khi bấm gửi, trang tạo tài khoản an toàn của Phủ sẽ mở ra để bạn nhập email và mã xác nhận gửi qua thư, hoặc chọn Google. Hồ sơ đã điền được gửi ngay khi tài khoản tạo xong.'}</p>
                 </div>
               </div>
 

@@ -43,14 +43,14 @@
       { id: 'roster:oc_review', group: 'Nhân sự, OC & Chức sắc', label: 'Sơ duyệt / phê duyệt hồ sơ OC mới & cấp quyền chính tuyến' },
       { id: 'roster:ranks', group: 'Nhân sự, OC & Chức sắc', label: 'Phong / giáng tước vị & phẩm hàm (Hậu cung, Hoàng thất, Quan chế)' },
       { id: 'roster:factions', group: 'Nhân sự, OC & Chức sắc', label: 'Chuyển đổi gia tộc / phe phái & gán chức danh quản lý nội bộ' },
-      { id: 'players:manage', group: 'Nhân sự, OC & Chức sắc', label: 'Toàn quyền quản lý tài khoản người chơi (sửa hồ sơ, HB/HK/CĐ, đổi MK, khóa/mở & xóa)' },
+      { id: 'players:manage', group: 'Nhân sự, OC & Chức sắc', label: 'Toàn quyền quản lý tài khoản người chơi (sửa hồ sơ, HB/HK/CĐ, khóa/mở & xóa)' },
       // 8. Nội dung, Quy định & Bản đồ
       { id: 'content:rules', group: 'Nội dung & Bản đồ', label: 'Cập nhật thông báo, điều luật, biểu mẫu & hướng dẫn chung' },
       { id: 'content:map', group: 'Nội dung & Bản đồ', label: 'Quản lý trạng thái / ghi chú 25 cung thất Nội Đình & 10 địa điểm' },
       { id: 'content:docs', group: 'Nội dung & Bản đồ', label: 'Quản lý mục lục tài liệu tra cứu (Tàng Kinh Các) & ghi chú vận hành' },
       { id: 'lots:supreme', group: 'Nội dung & Bản đồ', label: 'Toàn quyền tối cao Chợ Đất & Lô Đất (duyệt/hủy/thu hồi lệnh, sang tên & đặt lại lô đất)' },
       // 9. Hệ thống & Phân quyền
-      { id: 'system:accounts', group: 'Hệ thống & Phân quyền', label: 'Tạo, sửa, đổi mật khẩu, khóa / mở khóa tài khoản QTV' },
+      { id: 'system:accounts', group: 'Hệ thống & Phân quyền', label: 'Tạo, sửa, khóa / mở khóa tài khoản QTV' },
       { id: 'system:rbac', group: 'Hệ thống & Phân quyền', label: 'Cấp / thu hồi chi tiết từng quyền hạn & đổi vai trò tài khoản' },
       { id: 'system:backup', group: 'Hệ thống & Phân quyền', label: 'Sao lưu / phục hồi dữ liệu JSON & đặt lại mặc định' },
       { id: 'system:logs', group: 'Hệ thống & Phân quyền', label: 'Xem, lọc và xóa nhật ký kiểm toán hoạt động QTV' },
@@ -2075,7 +2075,7 @@
                       <td class="px-2.5 py-2 text-right whitespace-nowrap space-x-2">
                         ${canRbac && a.id !== 'acc_root' && a.role !== 'Siêu QTV' ? `<button type="button" data-acc-supreme="${a.id}" class="text-seal font-bold hover:underline">Cấp tối cao</button>` : ''}
                         ${canRbac && a.id !== 'acc_root' ? `<button type="button" data-acc-perm="${a.id}" class="text-silk-gold font-bold hover:underline" style="color:#7a5219">Phân quyền</button>` : ''}
-                        ${canAcc ? `<button type="button" data-acc-pass="${a.id}" class="text-pine font-semibold hover:underline">Đổi MK</button>` : ''}
+                        ${canAcc ? `<button type="button" data-acc-pass="${a.id}" class="text-pine font-semibold hover:underline">Cách đăng nhập</button>` : ''}
                         ${canAcc && a.id !== 'acc_root' ? `<button type="button" data-acc-toggle="${a.id}" class="text-[#7a5219] hover:underline">${a.active ? 'Khóa' : 'Mở'}</button>` : ''}
                         ${canAcc && a.id !== 'acc_root' && a.id !== currentUser.id ? `<button type="button" data-acc-del="${a.id}" class="text-seal hover:underline">Xóa</button>` : ''}
                       </td>
@@ -2121,7 +2121,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-serif-title text-lg font-bold text-ink">Quản lý toàn quyền Tài khoản Người chơi (${playerAccList.length})</h3>
-              <p class="text-xs text-ink-muted">Quyền tối cao QTV: chỉnh sửa hồ sơ, duyệt chính tuyến, cộng/sửa HB · HK · Phù Bạc · Công đức, đổi mật khẩu, tạm khóa/mở khóa, vào xem vai trò hoặc xóa tài khoản.</p>
+              <p class="text-xs text-ink-muted">Quyền tối cao QTV: chỉnh sửa hồ sơ, duyệt chính tuyến, cộng/sửa HB · HK · Phù Bạc · Công đức, tạm khóa/mở khóa, vào xem vai trò hoặc xóa tài khoản.</p>
             </div>
             <span class="adm-badge ${canPlayers ? 'adm-badge-ok' : 'adm-badge-bad'}">${canPlayers ? 'Toàn quyền (players:manage)' : 'Chỉ xem'}</span>
           </div>
@@ -2153,7 +2153,7 @@
                         <button type="button" data-plr-edit="${escapeHtml(pa.id)}" class="text-pine font-bold hover:underline">Sửa &amp; Cấp TS</button>
                         <button type="button" data-plr-mv-tokens="${escapeHtml(pa.id)}" class="text-[#7a5219] font-semibold hover:underline">Lệnh Mật Vọng</button>
                         <button type="button" data-plr-view="${escapeHtml(pa.id)}" class="text-[#7a5219] font-semibold hover:underline">Vào xem</button>
-                        <button type="button" data-plr-pass="${escapeHtml(pa.id)}" class="text-pine hover:underline">Đổi MK</button>
+                        <button type="button" data-plr-pass="${escapeHtml(pa.id)}" class="text-pine hover:underline">Cách đăng nhập</button>
                         <button type="button" data-plr-toggle="${escapeHtml(pa.id)}" class="text-[#7a5219] hover:underline">${pa.suspended ? 'Mở' : 'Khóa'}</button>
                         <button type="button" data-plr-del="${escapeHtml(pa.id)}" class="text-seal hover:underline">Xóa</button>
                       ` : ''}
@@ -2257,7 +2257,7 @@
       el.querySelectorAll('[data-acc-pass]').forEach(btn => btn.addEventListener('click', async () => {
         const a = state.accounts.find(x => x.id === btn.dataset.accPass);
         if (!a) return;
-        showToast(`Mật khẩu do chính ${a.username} quản lý: dùng "Quên mật khẩu?" ở cửa đăng nhập để đặt lại qua email.`);
+        showToast(`${a.username} đăng nhập bằng mã gửi qua email hoặc Google, không cần mật khẩu.`);
       }));
 
       const qtvUserId = (id) => String(id || '').startsWith('qtv_') ? String(id).slice(4) : '';
@@ -2416,7 +2416,7 @@
       el.querySelectorAll('[data-plr-pass]').forEach(btn => btn.addEventListener('click', () => {
         const pa = playerAccList.find(x => x.id === btn.dataset.plrPass);
         if (!pa) return;
-        showToast(`Mật khẩu do chính ${pa.username} quản lý: người chơi dùng "Quên mật khẩu?" ở cửa đăng nhập để đặt lại qua email.`);
+        showToast(`${pa.username} đăng nhập bằng mã gửi qua email hoặc Google, không cần mật khẩu.`);
       }));
 
       el.querySelectorAll('[data-plr-approve]').forEach(btn => btn.addEventListener('click', () => {

@@ -25,3 +25,4 @@
 - [x] Chuyển trang sang dự án này: dữ liệu, tài khoản, ảnh, nhạc, phông chữ
 - [ ] Nhập dữ liệu và tài khoản người chơi từ trang cũ (chờ chủ trang gửi tệp xuất)
 - [x] Mật Vọng: vòng quay hộp bí mật hiện ngay khi mở mục, có hiệu ứng xáo và quay chọn hộp
+- [x] Lời hướng dẫn đăng nhập khớp với cách đăng nhập bằng mã qua email hoặc Google
