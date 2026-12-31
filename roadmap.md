@@ -33,3 +33,4 @@
 - [x] Sang tên địa bạ cá nhân và gia tộc
 - [x] Vụ án do QTV mở: suy luận kèm đường dẫn, 2 lần mỗi vụ; manh mối tự hết hạn
 - [x] Tin đồn Thế gia vọng tộc tới ngẫu nhiên 15 người
+- [x] Đối chiếu lại Drive (tối 31/12/2026): sơ đồ lô Giang Châu thêm 249 lô theo bảng mới
