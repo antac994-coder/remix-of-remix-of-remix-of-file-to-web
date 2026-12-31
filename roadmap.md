@@ -1,0 +1,24 @@
+# Roadmap
+- [x] Chuyển web Phủ Hách Hòa từ tệp trên Google Drive
+- [x] Cấp quyền Siêu QTV cho email chủ trang chọn
+- [x] Kiểm tra đăng ký hồ sơ, duyệt hồ sơ và khu quản trị bằng tài khoản thử
+- [x] Hệ thống Nhiệm vụ & Hint ẩn: khu quản lý của QTV, popup khóa màn hình, "Nhiệm vụ của tôi", tự cộng HK
+- [x] Thông báo đẩy trên thiết bị (kể cả khi không mở trình duyệt)
+- [x] Doanh Tạo Kiến Trúc: bỏ PT / Điểm Phong Thủy và nút Biển tên
+- [x] Doanh Tạo Kiến Trúc: bỏ khung phân tích dữ liệu
+- [x] Doanh Tạo Kiến Trúc: hút dính khi xếp đồ (tường nối liền, bẻ góc, công trình áp sát; nút nam châm / phím G, giữ Alt để đặt tự do)
+- [x] Bản đồ (Nội Đình, Kinh thành, Ngoại Đình, Phân lô, Hai phủ): chỉ giữ đồ họa tương tác, bỏ ảnh gốc và các bản SVG; ảnh nhẹ hơn, tải sẵn, hiện ngay khi mở
+- [x] Mục lục Sáu chương: nhấn chương vào thẳng tab tương ứng, bỏ hộp nội dung hiện ra trước
+- [x] Tab Tài khoản: bỏ nút "Xuất JSON" cho mọi tài khoản
+- [x] Chính Giác Cung: nhấn từng lễ thì nội dung hiện giữa màn hình, không rơi xuống chân trang
+- [x] Khu quản trị và các màn đã đăng nhập: chữ đủ tương phản, chữ nhỏ to hơn, hết nhòe, khung không bị cắt trên điện thoại
+- [x] Chữ trên bản đồ Hai phủ, thẻ giờ Trang chủ và nhãn nhỏ dễ đọc hơn
+- [x] Bản đồ Nội Đình, Ngoại Đình: chỉ hiện nhãn đang chọn, nhãn khác hiện khi phóng to
+- [x] Năm bản đồ: vừa khung trên điện thoại, máy tính bảng, laptop; phóng bằng hai ngón
+- [x] Mọi tab vừa điện thoại, máy tính bảng, laptop, màn hình lớn: bảng dài thành thẻ trên điện thoại, nút đủ to, không tràn ngang
+- [x] Đối chiếu web với thư mục Drive "CÔNG VIỆC": thư viện Cẩm nang đủ 29 tài liệu cho người chơi, sửa luật giờ chính tuyến, thưởng nhiệm vụ, tiểu sử hậu cung, tiêu chí thương hộ
+- [ ] Khóa manh mối trên máy chủ; lực lượng và điểm bảo hộ do máy chủ giữ, thuê là trừ tiền
+- [ ] Vòng quay Thiên Quan Tứ Phúc: đủ mức thưởng, quay theo lượt, tự cộng thưởng
+- [ ] Tiền: chuyển Hòa Bạc, bán lại 70%, bổng lộc tuần, 10 HK tân thủ, giới hạn dâng lễ
+- [ ] Phân lô hai phủ: sơ đồ lô từng huyện
+- [ ] Tiểu sử OC Hoàng thất, bỏ phần kín

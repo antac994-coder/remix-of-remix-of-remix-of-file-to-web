@@ -1,0 +1,239 @@
+<div id="phh-arch-root" class="h-[100dvh] flex flex-col overflow-hidden select-none">
+  <!-- Phủ Hách Hòa bar: way back to the main page, which plan is open, and saving -->
+  <div id="archTopBar" class="shrink-0 z-30 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[#d4b57b]/40 bg-[#244c3f] px-3 py-2 text-[#f3ede0]">
+    <div id="archTitleRow" class="flex min-w-0 items-center gap-3">
+      <a id="archBack" href="/" class="shrink-0 rounded-[2px] border border-[#d4b57b]/50 px-2.5 py-1.5 text-xs font-semibold text-[#e2ca9e] hover:bg-[#2e5f4f]">‹ Phủ Hách Hòa</a>
+      <span class="font-cjk hidden text-xl font-bold text-[#d4b57b] sm:inline" aria-hidden="true">營造</span>
+      <div class="min-w-0">
+        <h1 class="font-serif-title truncate text-sm font-bold leading-tight text-[#e2ca9e]">Doanh Tạo Kiến Trúc</h1>
+        <p id="archSubtitle" class="truncate text-[11px] leading-tight text-[#d8e2d9]">Hậu viện cá nhân &amp; phủ đệ gia tộc</p>
+      </div>
+    </div>
+    <div id="archPlanBox" class="flex flex-wrap items-center gap-2">
+      <label for="archPlanSelect" class="text-[11px] text-[#d8e2d9]">Bản vẽ</label>
+      <select id="archPlanSelect" class="max-w-[13rem] rounded-[2px] border border-[#d4b57b]/50 bg-[#f2eadc] px-2 py-1.5 text-xs font-medium text-[#1e2d27] focus:outline-none"></select>
+      <input id="archPlanName" type="text" maxlength="80" placeholder="Tên công trình" aria-label="Tên công trình" class="w-40 rounded-[2px] border border-[#d4b57b]/50 bg-[#f2eadc] px-2 py-1.5 text-xs text-[#1e2d27] placeholder:text-[#46574f]/70 focus:outline-none" />
+      <button id="archSave" type="button" class="rounded-[2px] bg-[#9b2f2c] px-3 py-1.5 text-xs font-bold text-[#f3ede0] hover:bg-[#aa3c38] disabled:cursor-not-allowed disabled:opacity-50">Lưu bản vẽ</button>
+      <span id="archSaveStatus" role="status" class="text-[11px] text-[#d8e2d9]"></span>
+    </div>
+  </div>
+
+  <header id="archToolbar" class="bg-[#f2eadc] border-b border-[#dfd4bf] px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0">
+    <div id="archBrand" class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-[#9b2f2c] text-white flex items-center justify-center shadow-sm">
+        <i data-lucide="landmark" class="w-4 h-4"></i>
+      </div>
+      <div>
+        <h2 class="font-serif-title text-sm font-bold leading-tight text-[#1e2d27]">Bản thảo kiến trúc</h2>
+        <p class="text-[11px] text-[#46574f] leading-tight">391 mẫu · 10 nhóm tài nguyên</p>
+      </div>
+    </div>
+
+    <!-- Primary Tools -->
+    <div id="archTools" class="flex items-center gap-1 bg-[#e5d8c0] p-1 rounded-lg border border-[#dfd4bf]">
+      <button id="toolPlace" class="tool-btn active px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition" title="Đặt kiến trúc / Lát nền (B)">
+        <i data-lucide="hammer" class="w-3.5 h-3.5"></i>
+        <span>Đặt</span>
+      </button>
+      <button id="toolSelect" class="tool-btn px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 text-[#33453d] hover:bg-white/60 transition" title="Chọn & Di chuyển (V)">
+        <i data-lucide="mouse-pointer-2" class="w-3.5 h-3.5"></i>
+        <span>Chọn</span>
+      </button>
+      <button id="toolErase" class="tool-btn px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 text-[#33453d] hover:bg-white/60 transition" title="Xóa khối / Xóa nền (E)">
+        <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+        <span>Xóa</span>
+      </button>
+      <button id="toolPan" class="tool-btn px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 text-[#33453d] hover:bg-white/60 transition" title="Kéo bản đồ (H)">
+        <i data-lucide="hand" class="w-3.5 h-3.5"></i>
+        <span>Kéo</span>
+      </button>
+      <button id="toolZone" class="tool-btn px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 text-[#33453d] hover:bg-white/60 transition" title="Quy hoạch phân khu phủ đệ (Z)">
+        <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-[#2e5f4f]"></i>
+        <span>Phân khu</span>
+      </button>
+    </div>
+
+    <!-- Transform & History Actions -->
+    <div id="archActions" class="flex items-center gap-1.5 flex-wrap">
+
+      <button id="btnFlip" class="px-2.5 py-1.5 rounded-lg border border-[#cdbf9f] bg-[#f8f3e8] hover:bg-[#eae1cf] text-xs font-medium flex items-center gap-1.5 transition" title="Lật hướng (R)">
+        <i data-lucide="flip-horizontal-2" class="w-3.5 h-3.5 text-[#9b2f2c]"></i>
+        <span id="flipLabel">Lật hướng</span>
+        <span id="flipBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-[#e5d8c0] text-[#46574f]">Đông-Tây</span>
+      </button>
+
+      <div class="flex items-center border border-[#cdbf9f] rounded-lg bg-[#f8f3e8] overflow-hidden">
+        <button id="btnUndo" class="px-2 py-1.5 hover:bg-[#eae1cf] disabled:opacity-40 transition" title="Hoàn tác (Ctrl+Z)">
+          <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+        </button>
+        <div class="w-px h-4 bg-[#dfd4bf]"></div>
+        <button id="btnRedo" class="px-2 py-1.5 hover:bg-[#eae1cf] disabled:opacity-40 transition" title="Làm lại (Ctrl+Y)">
+          <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <select id="gridSizeSelect" class="px-2 py-1.5 rounded-lg border border-[#cdbf9f] bg-[#f8f3e8] text-xs font-medium text-[#1e2d27] focus:outline-none">
+        <option value="12">Lưới 12×12</option>
+        <option value="16">Lưới 16×16</option>
+        <option value="18">Lưới 18×18</option>
+        <option value="20" selected>Lưới 20×20</option>
+        <option value="24">Lưới 24×24</option>
+      </select>
+      <button id="btnClear" title="Xóa hết bản vẽ" aria-label="Xóa hết bản vẽ" class="px-2.5 py-1.5 rounded-lg border border-[#cdbf9f] bg-[#f8f3e8] hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-xs font-medium flex items-center gap-1 transition">
+        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        <span class="hidden md:inline">Xóa hết</span>
+      </button>
+
+      <div class="flex items-center gap-1">
+        <button id="btnExportPNG" class="px-2.5 py-1.5 rounded-lg bg-[#244c3f] hover:bg-[#2e5f4f] text-white text-xs font-medium flex items-center gap-1 transition" title="Xuất ảnh PNG" aria-label="Xuất ảnh PNG">
+          <i data-lucide="image-down" class="w-3.5 h-3.5"></i>
+          <span class="hidden lg:inline">PNG</span>
+        </button>
+        <button id="btnToggleLogicMobile" aria-label="Chi tiết khối đang chọn" class="lg:hidden px-2.5 py-1.5 rounded-lg border border-[#cdbf9f] bg-[#f8f3e8] text-xs font-medium flex items-center gap-1">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span>Chi tiết</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex min-h-0 relative overflow-hidden">
+
+    <!-- Left Sidebar: Asset Palette -->
+    <aside id="leftSidebar" class="w-64 sm:w-72 bg-[#f2eadc] border-r border-[#dfd4bf] flex flex-col shrink-0 z-10">
+      <div class="p-3 border-b border-[#dfd4bf] space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span id="assetCountLabel" class="text-xs font-semibold uppercase tracking-wider text-[#46574f]">Tài nguyên (51)</span>
+          <span id="loadingStatus" class="ml-auto text-[11px] text-[#2e5f4f] font-medium">Đang tải...</span>
+          <button id="btnClosePalette" type="button" aria-label="Đóng bảng mẫu" class="md:hidden w-9 h-9 -my-1.5 -mr-1.5 flex items-center justify-center rounded-lg text-[#46574f] hover:bg-[#e5d8c0]">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <input id="assetSearch" type="text" placeholder="Tìm nhanh (VD: cổng, rào, hoàng thất...)" class="w-full px-2.5 py-1.5 rounded-lg border border-[#cdbf9f] bg-[#f8f3e8] text-xs focus:outline-none focus:border-[#9b2f2c]" />
+
+        <div id="categoryTabs" class="flex flex-wrap gap-1">
+          <button data-cat="all" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#244c3f] text-white">Tất cả</button>
+          <button data-cat="ground" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Lát nền</button>
+          <button data-cat="wall" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Tường</button>
+          <button data-cat="rail" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Rào</button>
+          <button data-cat="gate" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Cổng</button>
+          <button data-cat="flower" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Bồn hoa</button>
+          <button data-cat="tree" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Cây cỏ</button>
+          <button data-cat="decor" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Trang trí</button>
+          <button data-cat="building" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Công trình</button>
+          <button data-cat="building_bt" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Bách tính</button>
+          <button data-cat="building_tl" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Trung lưu</button>
+          <button data-cat="building_ht" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Hoàng thất</button>
+          <button data-cat="component" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Cấu kiện</button>
+          <button data-cat="roof" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Mái cổ</button>
+          <button data-cat="interior" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Nội thất</button>
+          <button data-cat="landscape" class="cat-tab px-2 py-1 rounded text-[11px] font-medium bg-[#e5d8c0] text-[#46574f] hover:bg-[#dfd4bf]">Cảnh quan</button>
+        </div>
+
+        <!-- Zone Picker (Visible when tool === 'zone') -->
+        <div id="zonePickerBox" class="hidden p-2 rounded-lg bg-[#eae1cf] border border-[#cdbf9f] space-y-1.5">
+          <div class="text-[11px] font-semibold text-[#1e2d27] flex items-center justify-between">
+            <span>Chọn phân khu quy hoạch</span>
+            <button id="btnClearZoneBrush" class="text-[10px] text-[#9b2f2c] hover:underline">Xóa ô khu</button>
+          </div>
+          <div id="zoneBrushList" class="grid grid-cols-2 gap-1 text-[10px]"></div>
+        </div>
+      </div>
+
+      <div id="assetList" class="flex-1 overflow-y-auto p-2.5 space-y-2 scrollbar-thin">
+        <!-- Populated by JS -->
+      </div>
+    </aside>
+
+    <!-- Center Isometric Canvas -->
+    <main class="flex-1 relative canvas-bg flex flex-col min-w-0">
+      <canvas id="isoCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+      <!-- Atmosphere & Visual Controls (Top-Left of Canvas) -->
+      <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1 bg-[#f2eadc]/95 backdrop-blur border border-[#cdbf9f] rounded-xl p-1 shadow-sm z-10">
+        <button id="btnToggleZones" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-[#e3ebe0] text-[#2e5f4f] transition" title="Hiện lớp phủ phân khu">Phân khu</button>
+      </div>
+
+      <!-- Floating Zoom & View Controls -->
+      <div id="archViewControls" class="absolute top-3 right-3 flex flex-col gap-1.5 bg-[#f2eadc]/95 backdrop-blur border border-[#cdbf9f] rounded-xl p-1.5 shadow-sm">
+        <button id="btnZoomIn" class="w-8 h-8 rounded-lg hover:bg-[#e5d8c0] flex items-center justify-center text-[#1e2d27]" title="Phóng to">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+        </button>
+        <button id="btnZoomReset" class="w-8 h-7 rounded-lg hover:bg-[#e5d8c0] text-[10px] font-semibold text-[#46574f]" title="Về 100%">100%</button>
+        <button id="btnZoomOut" class="w-8 h-8 rounded-lg hover:bg-[#e5d8c0] flex items-center justify-center text-[#1e2d27]" title="Thu nhỏ">
+          <i data-lucide="minus" class="w-4 h-4"></i>
+        </button>
+        <div class="h-px bg-[#dfd4bf] my-0.5"></div>
+        <button id="btnToggleGrid" class="w-8 h-8 rounded-lg bg-[#244c3f] text-white flex items-center justify-center" title="Ẩn/Hiện lưới">
+          <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+        </button>
+        <button id="btnToggleSnap" aria-pressed="true" class="w-8 h-8 rounded-lg bg-[#244c3f] text-white flex items-center justify-center" title="Hút dính: đồ tự khít vào nhau khi đặt (G)" aria-label="Hút dính">
+          <i data-lucide="magnet" class="w-4 h-4"></i>
+        </button>
+        <button id="btnToggleFootprint" title="Hiện/ẩn ô chiếm dụng của vật thể" class="w-8 h-8 rounded bg-[#2e5f4f] text-white flex items-center justify-center text-[11px] font-bold">Ô</button>
+        <button id="btnCenterView" class="w-8 h-8 rounded-lg hover:bg-[#e5d8c0] flex items-center justify-center text-[#1e2d27]" title="Canh giữa bản đồ">
+          <i data-lucide="crosshair" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Bottom Status Pill -->
+      <div id="archBottomBar" class="absolute bottom-3 left-3 right-3 pointer-events-none flex flex-wrap items-center justify-between gap-2">
+        <button id="btnOpenPalette" type="button" aria-controls="leftSidebar" aria-expanded="false" class="md:hidden pointer-events-auto shrink-0 rounded-xl bg-[#9b2f2c] px-3.5 py-2.5 text-xs font-bold text-[#f3ede0] shadow-md flex items-center gap-1.5">
+          <i data-lucide="shapes" class="w-4 h-4"></i>
+          <span>Chọn mẫu</span>
+        </button>
+        <div id="archStatusPill" class="pointer-events-auto min-w-0 bg-[#f2eadc]/95 backdrop-blur border border-[#cdbf9f] rounded-xl px-3 py-1.5 shadow-sm flex items-center gap-3 text-xs">
+          <span class="hidden sm:inline font-mono text-[#46574f]" id="coordReadout">Ô: (-, -)</span>
+          <span class="hidden sm:inline w-px h-3.5 bg-[#cdbf9f]"></span>
+          <span id="activeItemReadout" class="min-w-0 truncate font-medium text-[#1e2d27]">Đang chọn: Cổng vòm ngói đen</span>
+          <span class="w-px h-3.5 bg-[#cdbf9f] hidden sm:inline"></span>
+          <span id="placementStatus" class="hidden sm:inline text-[#2e5f4f] font-medium">Sẵn sàng đặt</span>
+        </div>
+
+        <div id="archKeyHints" class="hidden xl:flex pointer-events-auto bg-[#244c3f]/85 text-[#eae1cf] rounded-xl px-3 py-1.5 text-[11px] gap-3">
+          <span><b>Click / Kéo:</b> Đặt</span>
+          <span><b>R:</b> Lật hướng</span>
+          <span><b>G:</b> Hút dính</span>
+          <span><b>Alt:</b> Đặt tự do</span>
+          <span><b>Chuột phải:</b> Kéo map</span>
+          <span><b>Cuộn:</b> Thu phóng</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Sidebar: khối đang chọn -->
+    <aside id="rightSidebar" class="w-80 bg-[#f2eadc] border-l border-[#dfd4bf] flex flex-col shrink-0 z-20 hidden lg:flex">
+      <div class="p-3 border-b border-[#dfd4bf] flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#46574f]">Khối đang chọn</span>
+        <button id="btnCloseRightMobile" type="button" aria-label="Đóng chi tiết" class="lg:hidden w-9 h-9 -my-2 -mr-2 flex items-center justify-center rounded-lg text-[#46574f] hover:bg-[#e5d8c0]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3 space-y-4 scrollbar-thin">
+        <p id="inspectorEmpty" class="text-xs text-[#46574f]">Bấm vào một khối trên bản vẽ để xem chi tiết.</p>
+        <!-- Selected Structure Inspector -->
+        <div id="inspectorBox" class="bg-[#f8f3e8] border border-[#dfd4bf] rounded-xl p-3 hidden">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-semibold text-[#1e2d27]">Chi tiết khối đang chọn</h2>
+            <button id="btnDeleteSelected" class="text-[11px] text-red-600 hover:underline font-medium">Xóa khối</button>
+          </div>
+          <div id="inspectorContent" class="text-xs space-y-1.5 text-[#46574f]"></div>
+          <div class="mt-2.5 flex gap-1.5">
+            <button id="btnFlipSelected" class="flex-1 py-1.5 rounded-lg border border-[#cdbf9f] hover:bg-[#eae1cf] text-xs font-medium">Lật hướng</button>
+            <button id="btnMoveSelected" class="flex-1 py-1.5 rounded-lg bg-[#244c3f] text-white hover:bg-[#2e5f4f] text-xs font-medium">Di chuyển</button>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-14 left-1/2 -translate-x-1/2 bg-[#244c3f] text-white text-xs font-medium px-3.5 py-2 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+</div>

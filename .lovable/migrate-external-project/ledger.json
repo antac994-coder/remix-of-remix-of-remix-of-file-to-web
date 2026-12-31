@@ -1,0 +1,79 @@
+[
+ {
+  "capability": "code",
+  "source": "TanStack Start app + vanilla pages in content/ and public/phh/",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "None"
+ },
+ {
+  "capability": "schema",
+  "source": "database/01..08 SQL",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "None"
+ },
+ {
+  "capability": "records",
+  "source": "Seed rows inside 01_init.sql; package states no members existed on 2026-12-26",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "Import only if members joined the old site after 2026-12-26"
+ },
+ {
+  "capability": "auth identities",
+  "source": "None in the package",
+  "outcome": "migrate",
+  "status": "not_applicable",
+  "next_action": "Import only if members joined the old site"
+ },
+ {
+  "capability": "authorization",
+  "source": "RLS, triggers, security definer functions, admin_invites",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "First Siêu QTV signs in with the invited email"
+ },
+ {
+  "capability": "uploaded file bytes",
+  "source": "public/__l5e/assets-v1",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "None"
+ },
+ {
+  "capability": "external providers",
+  "source": "Google Fonts",
+  "outcome": "preserve",
+  "status": "verified",
+  "next_action": "None"
+ },
+ {
+  "capability": "public endpoints, callbacks, webhooks, schedules",
+  "source": "none found",
+  "outcome": "none",
+  "status": "not_applicable",
+  "next_action": "None"
+ },
+ {
+  "capability": "secrets",
+  "source": "only platform-managed",
+  "outcome": "none",
+  "status": "not_applicable",
+  "next_action": "None"
+ },
+ {
+  "capability": "cutover",
+  "source": "new address",
+  "outcome": "pending",
+  "status": "pending",
+  "next_action": "Publish"
+ },
+ {
+  "capability": "verification",
+  "source": "",
+  "outcome": "pending",
+  "status": "partial",
+  "next_action": "Real confirmation email and Google/Lovable sign-in need a real person"
+ }
+]
