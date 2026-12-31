@@ -146,8 +146,9 @@ export type Database = {
           id: string
           updated_at: string
           version: number
+          phh_clan_payload: Json | null
         }
-        ComputedFields: never
+        ComputedFields: "phh_clan_payload"
         Insert: {
           created_at?: string
           data?: NonNullable<Json>
@@ -304,6 +305,48 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      phh_scenes: {
+        Row: {
+          created_at: string
+          ends_at: string
+          id: string
+          note: string
+          place: string
+          place_key: string
+          starts_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ends_at: string
+          id?: string
+          note?: string
+          place: string
+          place_key: string
+          starts_at: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          id?: string
+          note?: string
+          place?: string
+          place_key?: string
+          starts_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "phh_scenes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       phh_tqtp_history: {
         Row: {
@@ -700,12 +743,57 @@ export type Database = {
         Returns: Json
       }
       bank_week: { Args: { _data: Json }; Returns: Json }
+      cgc_adjust_merit: {
+        Args: { _clan: boolean; _delta: number; _note: string; _target: string }
+        Returns: number
+      }
+      cgc_claim_merit: { Args: Record<PropertyKey, never>; Returns: Json }
       cgc_grant_spins: {
         Args: { _delta: number; _username: string }
         Returns: number
       }
+      cgc_roster: { Args: Record<PropertyKey, never>; Returns: Json }
+      cgc_set_rite: {
+        Args: { _open: boolean; _username: string }
+        Returns: boolean
+      }
+      cgc_use_voucher: {
+        Args: { _kind: string; _username: string }
+        Returns: boolean
+      }
+      clan_claim_merit: { Args: { _clan_id: string }; Returns: Json }
+      clan_guard_assign: {
+        Args: {
+          _clan_id: string
+          _guard_id: string
+          _qty: number
+          _target: string
+        }
+        Returns: Json
+      }
       clan_plan_access: {
         Args: { _clan_id: string; _write: boolean }
+        Returns: boolean
+      }
+      clan_voucher_give: {
+        Args: { _clan_id: string; _kind: string; _username: string }
+        Returns: Json
+      }
+      dhc_board: { Args: Record<PropertyKey, never>; Returns: Json }
+      dhc_decide: {
+        Args: { _approve: boolean; _order_id: string; _username: string }
+        Returns: boolean
+      }
+      dhc_hire: {
+        Args: { _qty: number; _reason: string; _unit: string }
+        Returns: Json
+      }
+      dhc_transfer: {
+        Args: { _qty: number; _unit: string; _username: string }
+        Returns: Json
+      }
+      dhc_use: {
+        Args: { _qty: number; _unit: string; _username: string }
         Returns: boolean
       }
       grant_admin_by_username: { Args: { _username: string }; Returns: string }
@@ -723,6 +811,7 @@ export type Database = {
       is_clan_head: { Args: { _data: Json }; Returns: boolean }
       is_clan_manager: { Args: { _data: Json }; Returns: boolean }
       is_clan_member: { Args: { _data: Json }; Returns: boolean }
+      is_clan_steward: { Args: { _data: Json }; Returns: boolean }
       lot_order_cancel: { Args: { _order_id: string }; Returns: Json }
       lot_order_submit: {
         Args: {
@@ -748,6 +837,10 @@ export type Database = {
         Returns: Json
       }
       matvong_open: { Args: { _box: number }; Returns: Json }
+      matvong_score_case: {
+        Args: { _id: string; _note: string; _score: number; _valid: boolean }
+        Returns: Json
+      }
       matvong_submit_deduction: {
         Args: { _clues: string; _content: string; _title: string }
         Returns: Json
@@ -766,11 +859,35 @@ export type Database = {
         }
         Returns: Json
       }
+      phh_add_assassin: {
+        Args: { _data: Json; _qty: number; _unit: string }
+        Returns: Json
+      }
       phh_add_guard: {
         Args: { _data: Json; _qty: number; _unit: string }
         Returns: Json
       }
+      phh_add_spins: { Args: { _data: Json; _qty: number }; Returns: Json }
+      phh_add_tokens: { Args: { _extras: Json; _qty: number }; Returns: Json }
+      phh_add_voucher: {
+        Args: { _data: Json; _kind: string; _qty: number }
+        Returns: Json
+      }
       phh_admin_state_view: { Args: { _doc: Json }; Returns: Json }
+      phh_assassin_orders: { Args: { _data: Json }; Returns: Json }
+      phh_clan_add_guard: {
+        Args: { _data: Json; _place: string; _qty: number; _unit: string }
+        Returns: Json
+      }
+      phh_clan_payload: {
+        Args: {
+          _c: Omit<
+            Database["public"]["Tables"]["clans"]["Row"],
+            Database["public"]["Tables"]["clans"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       phh_clues_live: {
         Args: { _all: boolean }
         Returns: {
@@ -778,13 +895,37 @@ export type Database = {
           id: number
         }[]
       }
+      phh_guard_info: {
+        Args: { _unit: string }
+        Returns: {
+          label: string
+          placed: boolean
+          pts: number
+        }[]
+      }
+      phh_in_clan: {
+        Args: { _data: Json; _username: string }
+        Returns: boolean
+      }
       phh_is_auto_username: { Args: { _username: string }; Returns: boolean }
+      phh_main_route: { Args: { _id: string }; Returns: boolean }
       phh_matvong_defaults: { Args: Record<PropertyKey, never>; Returns: Json }
       phh_matvong_normalize: { Args: { _state: Json }; Returns: Json }
       phh_matvong_store_self: { Args: { _state: Json }; Returns: Json }
       phh_matvong_week_key: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      phh_merit_steps: { Args: { _clan: boolean }; Returns: Json }
+      phh_money: {
+        Args: {
+          _category: string
+          _data: Json
+          _delta: number
+          _key: string
+          _reason: string
+        }
+        Returns: Json
       }
       phh_order_status: {
         Args: { _data: Json; _order_id: string; _status: string }
@@ -875,6 +1016,12 @@ export type Database = {
       roulette_set_tqtp_weights: { Args: { _weights: Json }; Returns: boolean }
       roulette_spin_mv_demo: { Args: { _overstep: boolean }; Returns: boolean }
       roulette_spin_tqtp: { Args: Record<PropertyKey, never>; Returns: Json }
+      scene_cancel: { Args: { _id: string }; Returns: Json }
+      scene_list: { Args: Record<PropertyKey, never>; Returns: Json }
+      scene_register: {
+        Args: { _hours: number; _note: string; _place: string; _start: string }
+        Returns: Json
+      }
       set_admin_role: {
         Args: { _enabled: boolean; _user_id: string }
         Returns: undefined

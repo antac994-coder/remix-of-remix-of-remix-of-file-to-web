@@ -24,7 +24,7 @@ const DESCRIPTION =
   "Cổng thông tin Phủ Hách Hòa (GHA) — Triều Đại Hòa, kinh thành Trường An: hậu cung, triều đình, cơ chế, địa đồ, nội quy và hướng dẫn cho thành viên.";
 
 // motion.js comes last: it adds scroll reveals to the markup the page scripts have finished with.
-const APP_SCRIPTS = ["/phh/map-labels.js", "/phh/map-view.js", ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `/phh/app-${n}.js`), "/phh/tables.js", "/phh/motion.js"];
+const APP_SCRIPTS = ["/phh/map-labels.js", "/phh/map-view.js", "/phh/rules-ui.js", ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `/phh/app-${n}.js`), "/phh/tables.js", "/phh/motion.js"];
 
 // What search engines read about the site as a whole; it states only what the page itself says.
 const SITE_JSON_LD = JSON.stringify({

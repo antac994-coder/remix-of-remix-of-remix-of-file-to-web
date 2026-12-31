@@ -96,6 +96,30 @@ export interface PhhAdminApi {
   setActive(userId: string, active: boolean): Promise<AdminResult>;
   remove(userId: string): Promise<AdminResult>;
 }
+const RULE_ACTIONS = [
+  "dhc_hire",
+  "dhc_transfer",
+  "cgc_claim_merit",
+  "clan_claim_merit",
+  "clan_voucher_give",
+  "clan_guard_assign",
+  "matvong_score_case",
+] as const;
+type RuleAction = (typeof RULE_ACTIONS)[number];
+const RULE_QUERIES = [
+  "dhc_board",
+  "dhc_decide",
+  "dhc_use",
+  "cgc_roster",
+  "cgc_set_rite",
+  "cgc_adjust_merit",
+  "cgc_use_voucher",
+  "scene_list",
+  "scene_register",
+  "scene_cancel",
+] as const;
+type RuleQuery = (typeof RULE_QUERIES)[number];
+
 type BankResult = { ok: true } | { ok: false; reason: BankFailure };
 
 /** Money changes are computed by the database; the page only asks for them. */
@@ -114,6 +138,14 @@ export interface PhhBankApi {
   transfer(username: string, amount: number, note: string): Promise<BankResult>;
   /** Hires guards; with `family` the clan fund pays the HB part after its manager approves. */
   hire(unit: string, quantity: number, family: boolean, note: string): Promise<BankResult>;
+}
+
+/** Rules the database decides: assassins, clan guards, merit rewards, scene bookings, case scoring. */
+export interface PhhRulesApi {
+  /** A change to the caller's wallet, clan or the shared staff document; the page is refreshed from the answer. */
+  run(name: RuleAction, args?: Record<string, unknown>): Promise<BankResult>;
+  /** A list or a staff action that returns its own answer; null when refused. */
+  ask(name: RuleQuery, args?: Record<string, unknown>): Promise<{ ok: true; data: unknown } | { ok: false; reason: BankFailure }>;
 }
 
 /** Land orders are checked and priced by the database; the page only sends the request. */
@@ -212,6 +244,7 @@ export interface PhhCloudApi {
   admin: PhhAdminApi;
   flush(): Promise<void>;
   bank: PhhBankApi;
+  rules: PhhRulesApi;
   market: PhhMarketApi;
   roulette: PhhRouletteApi;
   matvong: PhhMatVongApi;
@@ -1310,6 +1343,29 @@ function createApi(): PhhCloudApi {
         runBankOperation(() =>
           supabase.rpc("tcl_hire", { _unit: unit, _qty: quantity, _family: family, _note: note }),
         ),
+    },
+
+    rules: {
+      run: (name, args) => {
+        if (!RULE_ACTIONS.includes(name)) return Promise.resolve({ ok: false, reason: "not_allowed" });
+        return runBankOperation(async () => {
+          const answer = await supabase.rpc(name as never, (args ?? {}) as never);
+          const payload = asObject(answer.data);
+          if (!answer.error && payload["admin_state"]) applyAdminRouletteState(payload["admin_state"]);
+          return answer as { data: unknown; error: { message: string } | null };
+        });
+      },
+      async ask(name, args) {
+        if (!active || !userId || !RULE_QUERIES.includes(name)) return { ok: false, reason: "not_allowed" };
+        await flushAll();
+        const { data, error } = await supabase.rpc(name as never, (args ?? {}) as never);
+        if (error) {
+          const reason = bankFailureReason((error as { message: string }).message);
+          if (reason === "failed") console.error("[phh-cloud] rule refused", (error as { message: string }).message);
+          return { ok: false, reason };
+        }
+        return { ok: true, data: data as unknown };
+      },
     },
 
     market: {

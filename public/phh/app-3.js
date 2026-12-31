@@ -343,6 +343,7 @@
       sell_quota: 'Đã chạm mức bán lại tối đa 5.000 HB trong tuần.',
       rite_quota: 'Bạn đã dâng đủ 2 lễ trong tuần này.',
       rite_full: 'Lễ hôm nay sẽ vượt 100 Công Đức. Hãy chọn lễ vật ít Công Đức hơn.',
+      rite_locked: 'QTV chưa mở khóa dâng lễ trên web cho bạn. Hãy liên hệ QTV Chính Giác Cung.',
       clan_not_found: 'Bạn chưa thuộc gia tộc nào.',
       clan_locked: 'Công quỹ gia tộc đang bị khóa.',
       too_many_pending: 'Bạn đang có quá nhiều đề nghị chờ duyệt.'
@@ -943,6 +944,7 @@
           <button type="button" data-acc-sub="defense" class="acc-pill ${activeSub==='defense'?'active':''}">Điểm bảo hộ &amp; Trường Canh (${fmtScore(protCalc.totalDBH)}đ)</button>
           <button type="button" data-acc-sub="traple" class="acc-pill ${activeSub==='traple'?'active':''}">Tráp Lễ Chính Giác (${trapCount})</button>
           <button type="button" data-acc-sub="quests" class="acc-pill ${activeSub==='quests'?'active':''}">Nhiệm vụ của tôi (${questOpen})</button>
+          ${isServerWallet(acc) ? `<button type="button" data-acc-sub="scenes" class="acc-pill ${activeSub==='scenes'?'active':''}">Lịch bài chính tuyến</button>` : ''}
           <button type="button" data-acc-sub="noingu" class="acc-pill ${activeSub==='noingu'?'active':''}">Nơi Ngụ (Trang trí)</button>
         </div>
 
@@ -961,7 +963,14 @@
       else if (activeSub === 'defense') renderSubDefense(acc);
       else if (activeSub === 'traple') renderSubTrapLe(acc);
       else if (activeSub === 'quests') renderSubQuests(acc);
+      else if (activeSub === 'scenes') renderSubScenes(acc);
       else if (activeSub === 'noingu') renderSubNoiNgu(acc);
+    }
+
+    function renderSubScenes(acc) {
+      const box = document.getElementById('acc-sub-body');
+      box.innerHTML = '<div data-rules="scenes"></div>';
+      if (window.PHH_RULES_UI) window.PHH_RULES_UI.scan(box, { acc, say: toast, staff: Boolean(cloudApi() && cloudApi().can('mod:posts')) });
     }
 
     // ---- SUB 1: HỒ SƠ CÁ NHÂN ----
@@ -1012,7 +1021,8 @@
                 </div>
                 <div>
                   <label class="acc-label">Mảng</label>
-                  <select name="faction" class="acc-input">
+                  ${canEditOwnLedger(acc) ? '' : `<input type="hidden" name="faction" value="${esc(acc.faction)}" />`}
+                  <select name="faction" class="acc-input" ${canEditOwnLedger(acc) ? '' : 'disabled title="QTV đổi mảng giúp bạn"'}>
                     ${FACTIONS.map(f => `<option value="${f}" ${acc.faction===f?'selected':''}>${f}</option>`).join('')}
                   </select>
                 </div>
@@ -1264,6 +1274,7 @@
       const totalBagQty = bag.reduce((s, it) => s + (Number(it.qty) || 0), 0);
 
       box.innerHTML = `
+        ${isServerWallet(acc) ? '<div data-rules="merit" class="mb-6"></div>' : ''}
         <div class="grid gap-6 lg:grid-cols-12 items-start">
           <!-- Bag contents -->
           <div class="lg:col-span-6 paper-card p-6 space-y-4 border-t-4 border-t-seal">
@@ -1314,6 +1325,7 @@
           </div>
         </div>
       `;
+      if (window.PHH_RULES_UI) window.PHH_RULES_UI.scan(box, { acc, say: toast });
 
       box.querySelectorAll('[data-trap-add]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2002,8 +2014,10 @@
                 </table>
               </div>` : `<p class="text-xs text-ink-muted">Chưa có đơn Trường Canh Lệnh nào được ghi nhận.</p>`}
           </div>
+          ${isServerWallet(acc) ? '<div data-rules="dhc"></div>' : ''}
         </div>
       `;
+      if (window.PHH_RULES_UI) window.PHH_RULES_UI.scan(box, { acc, say: toast });
 
       const updateCostPreview = () => {
         const uKey = box.querySelector('#tcl-unit-select')?.value;

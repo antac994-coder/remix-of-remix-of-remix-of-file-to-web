@@ -713,47 +713,9 @@
       `;
     }
 
-    function renderGuardsCard(clan, actor) {
-      return `
-        <div class="paper-card p-5 space-y-4">
-          <div class="border-b border-ink/15 pb-2">
-            <div class="font-bold text-pine uppercase tracking-wider text-xs">Lực lượng bảo hộ gia tộc</div>
-            <p class="mt-1 text-[11px] text-ink-muted">Tử sĩ, Ám vệ, Thị vệ chưa nhận chủ = vô hiệu (chỉ <strong>Gia chủ / Chủ mẫu</strong> mới được phân phối nhận chủ OC). Hộ vệ chỉ <strong>Gia chủ / Chủ mẫu</strong> điều động sang địa điểm khác. Gia đinh cố định tính vào điểm bảo hộ địa điểm.</p>
-          </div>
-          <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            ${clan.guards.map(g => {
-              const gmeta = GUARD_TYPES.find(x => x.key === g.type) || GUARD_TYPES[0];
-              const canEdit = actor.isHeadOrQTV && (gmeta.canAssignOC || gmeta.canMovePlace);
-              return `
-                <div class="rounded border border-ink/15 bg-[#faf6ee] p-3.5 text-xs space-y-1.5">
-                  <div class="flex items-center justify-between">
-                    <span class="font-bold text-pine">${esc(g.type)} (×${esc(g.count)})</span>
-                    <span class="rounded px-2 py-0.5 text-[10.5px] font-semibold cb-badge-wait">+${esc(g.defensePts)} điểm</span>
-                  </div>
-                  <div class="text-[11px] text-ink">Phân bổ: <strong>${esc(g.assignedTo)}</strong></div>
-                  <div class="text-[10.5px] text-ink-muted">${esc(gmeta.note)}</div>
-                  ${canEdit ? `
-                    <form data-cb-guard-assign="${esc(g.id)}" class="pt-1.5 flex gap-1.5">
-                      <input name="target" placeholder="${gmeta.canAssignOC ? 'Tên OC nhận chủ...' : 'Địa điểm mới...'}" class="cb-input" />
-                      <button type="submit" class="rounded bg-pine px-2.5 py-1 text-[10.5px] font-semibold text-silk-light whitespace-nowrap">Điều phối</button>
-                    </form>
-                  ` : ''}
-                </div>
-              `;
-            }).join('')}
-          </div>
-          ${actor.canManage ? `
-            <form id="cb-add-guard-form" class="pt-3 border-t border-ink/15 grid gap-2 sm:grid-cols-4">
-              <select name="type" class="cb-input">
-                ${GUARD_TYPES.map(gt => `<option value="${esc(gt.key)}">${esc(gt.key)}</option>`).join('')}
-              </select>
-              <input name="count" type="number" min="1" value="1" placeholder="Số lượng" class="cb-input" />
-              <input name="defensePts" type="number" min="1" value="15" placeholder="Điểm bảo hộ" class="cb-input" />
-              <button type="submit" class="rounded border border-pine bg-[#ebe3d2] px-3 py-1.5 text-xs font-semibold text-ink hover:bg-[#e1d6be]">+ Ghi nhận lực lượng</button>
-            </form>
-          ` : ''}
-        </div>
-      `;
+    // Guards, clan merit and its rewards are kept by the server; rules-ui.js draws and changes them.
+    function renderGuardsCard() {
+      return '<div data-rules="clan"></div>';
     }
 
     function renderAdminPanel() {
@@ -1054,40 +1016,11 @@
         });
       }
 
-      // Guards
-      root.querySelectorAll('[data-cb-guard-assign]').forEach(form => {
-        form.addEventListener('submit', e => {
-          e.preventDefault();
-          if (!actor.isHeadOrQTV) return;
-          const target = String(new FormData(form).get('target') || '').trim();
-          if (!target) return;
-          const g = clan.guards.find(x => x.id === form.dataset.cbGuardAssign);
-          if (g) {
-            g.assignedTo = target;
-            saveBank();
-            notify(`Đã điều phối ${g.type} → ${target}.`);
-            render();
-          }
-        });
-      });
-
-      const addGuardForm = root.querySelector('#cb-add-guard-form');
-      if (addGuardForm && clan && actor.canManage) {
-        addGuardForm.addEventListener('submit', e => {
-          e.preventDefault();
-          const fd = new FormData(addGuardForm);
-          const type = String(fd.get('type') || 'Tử sĩ');
-          const count = Math.max(1, Math.round(Number(fd.get('count') || 1)));
-          const pts = Math.max(1, Math.round(Number(fd.get('defensePts') || 10)));
-          clan.guards.push({
-            id: uid('grd'),
-            type, count, defensePts: pts,
-            assignedTo: (type === 'Hộ vệ' || type === 'Gia đinh') ? (clan.hq || 'Phủ đệ gia tộc') : 'Chưa nhận chủ (Vô hiệu)'
-          });
-          saveBank();
-          notify(`Đã ghi nhận ${count} ${type}.`);
-          render();
-        });
+      if (window.PHH_RULES_UI && clan) {
+        const api = window.PHH_CLOUD;
+        const me = api && api.user ? String(api.user.username || '').toLowerCase() : '';
+        const steward = (clan.members || []).some(m => String(m.name || '').toLowerCase() === me && String(m.title || '').toLowerCase().startsWith('chủ mẫu'));
+        window.PHH_RULES_UI.scan(root, { clan, say: notify, canManage: actor.canManage, canAssign: actor.isHeadOrQTV || steward });
       }
 
       // Admin Create Clan

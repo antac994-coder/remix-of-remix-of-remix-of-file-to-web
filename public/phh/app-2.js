@@ -482,6 +482,18 @@
     }
 
     // The quest screen lives in app-8.js, which loads later and shares these helpers.
+    // Panels that read and change real accounts (rules-ui.js) sit on top of these two screens.
+    function withRulesPanel(draw, kind, perms, ctx) {
+      return function (el) {
+        draw(el);
+        if (!window.PHH_RULES_UI || !hasAnyPerm(perms)) return;
+        el.insertAdjacentHTML('afterbegin', `<div data-rules="${kind}" class="mb-5"></div>`);
+        window.PHH_RULES_UI.scan(el, Object.assign({ say: showToast }, ctx()));
+      };
+    }
+    renderAdmMtad = withRulesPanel(renderAdmMtad, 'adm-dhc', ['mtad:read', 'mtad:orders'], () => ({ canDecide: hasPerm('mtad:orders') }));
+    renderAdmCgc = withRulesPanel(renderAdmCgc, 'adm-cgc', ['cgc:offering', 'cgc:wheel', 'cgc:merit'], () => ({ canOffer: hasPerm('cgc:offering'), canWheel: hasPerm('cgc:wheel'), canMerit: hasPerm('cgc:merit') }));
+
     window.PHH_ADMIN_UI = { hasPerm, openModal, closeModal, showToast, addLog, escapeHtml, fmtNum, openTab: renderAdmTab, activeTab: () => activeAdmSub };
     function renderAdmQuests(el) {
       if (!hasPerm('quests:manage')) return renderLocked(el, 'Quản lý Nhiệm vụ', ['quests:manage']);
@@ -905,8 +917,9 @@
                   </div>
                   <div class="text-[11px]">Điểm: <strong>${d.score}/10</strong> · Thưởng: <strong class="text-seal">${d.rewardHK} HK</strong> · ${d.validClue ? 'Manh mối xác thực' : '<strong class="text-seal">Manh mối không xác thực</strong>'}</div>
                   <div class="flex flex-wrap gap-1.5">
+                    ${d.userId ? (d.status === 'Chờ xác nhận' ? `<button type="button" data-dd-score="${d.id}" class="bg-pine text-silk-light px-2.5 py-1 text-[11px] font-semibold">Đọc bài và chấm điểm</button>` : (d.content ? `<button type="button" data-dd-read="${d.id}" class="border border-ink/25 px-2.5 py-1 text-[11px]">Đọc bài</button>` : '')) : `
                     <button type="button" data-dd-status="Đã thưởng" data-id="${d.id}" class="bg-pine text-silk-light px-2 py-0.5 text-[10px] font-semibold">Xác nhận thưởng HK</button>
-                    <button type="button" data-dd-status="Đã hủy" data-id="${d.id}" class="border border-seal/40 text-seal px-2 py-0.5 text-[10px]">Hủy bài (sai manh mối)</button>
+                    <button type="button" data-dd-status="Đã hủy" data-id="${d.id}" class="border border-seal/40 text-seal px-2 py-0.5 text-[10px]">Hủy bài (sai manh mối)</button>`}
                     <button type="button" data-dd-del="${d.id}" class="text-seal text-[10px] ml-auto">Xóa</button>
                   </div>
                 </div>`).join('')}
@@ -1133,6 +1146,15 @@
         if (d.status === 'Đã hủy') d.rewardHK = 0;
         addLog('Mật Vọng', 'Cập nhật suy luận', `${d.author}: ${d.status}`);
         renderAdmMatVong(el);
+      }));
+
+      el.querySelectorAll('[data-dd-score]').forEach(btn => btn.addEventListener('click', () => {
+        const d = state.deductions.find(x => x.id === btn.dataset.ddScore);
+        if (d && window.PHH_RULES_UI) window.PHH_RULES_UI.scoreCase(d, () => { loadState(); renderAdmMatVong(el); });
+      }));
+      el.querySelectorAll('[data-dd-read]').forEach(btn => btn.addEventListener('click', () => {
+        const d = state.deductions.find(x => x.id === btn.dataset.ddRead);
+        if (d) openModal(`${escapeHtml(d.author)} — ${escapeHtml(d.title)}`, `<div class="text-xs space-y-2"><div class="text-ink-muted">Manh mối viện dẫn: ${escapeHtml(d.clues || '—')}</div><div class="max-h-80 overflow-y-auto border border-ink/15 bg-[#faf6ee] p-3 whitespace-pre-wrap leading-relaxed">${escapeHtml(d.content)}</div>${d.verdict ? `<div><strong>Nhận xét:</strong> ${escapeHtml(d.verdict)}</div>` : ''}</div>`);
       }));
 
       el.querySelectorAll('[data-dd-del]').forEach(btn => btn.addEventListener('click', () => {
@@ -1489,7 +1511,7 @@
         <div class="grid gap-5 lg:grid-cols-5">
           <div class="lg:col-span-3 paper-card p-5 space-y-3 border-t-4 border-t-silk-gold">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/15 pb-2.5">
-              <h3 class="font-serif-title text-lg font-bold text-ink">Sổ người chơi Chính Giác Cung (${state.cgcPlayers.length})</h3>
+              <h3 class="font-serif-title text-lg font-bold text-ink">Sổ ghi chép tay (${state.cgcPlayers.length}) <span class="text-[11px] font-normal text-ink-muted">· không đổi tài khoản thật</span></h3>
               ${canMerit ? `<button type="button" id="adm-cgc-add-player" class="bg-pine text-silk-light px-3 py-1 text-[11px] font-semibold">+ Thêm hồ sơ</button>` : ''}
             </div>
             <div class="overflow-x-auto">

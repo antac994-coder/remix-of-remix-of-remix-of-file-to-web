@@ -112,6 +112,18 @@ export const BANK_FAILURES = [
   "rite_quota",
   "rite_full",
   "requester_short_hk",
+  "main_route_only",
+  "reason_required",
+  "top_assassin_limit",
+  "rite_locked",
+  "no_merit_step",
+  "scene_too_long",
+  "scene_bad_time",
+  "scene_self_overlap",
+  "scene_taken",
+  "bad_entry",
+  "already_scored",
+  "unknown_target",
 ] as const;
 export type BankFailure = (typeof BANK_FAILURES)[number] | "failed";
 

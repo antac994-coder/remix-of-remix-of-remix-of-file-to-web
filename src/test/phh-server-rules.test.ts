@@ -32,3 +32,27 @@ describe("rules the server owns", () => {
     expect(weights.reduce((a, b) => a + b, 0)).toBe(100);
   });
 });
+
+describe("rules the page shows match the rules the server applies", () => {
+  const sql = readFileSync("database/12_document_gaps.sql", "utf8");
+  const ui = readFileSync("public/phh/rules-ui.js", "utf8");
+
+  it("prices every Đoạn Huyền Cục rank the same on the page and on the server", () => {
+    const server = [...sql.matchAll(/"(a[1-6])":\["[^"]+",(\d+),(\d+)\]/g)].map((m) => `${m[1]}:${m[2]}:${m[3]}`);
+    const page = [...ui.matchAll(/key: '(a[1-6])', name: '[^']+', pts: \d+, hk: (\d+), hb: (\d+)/g)].map((m) => `${m[1]}:${m[2]}:${m[3]}`);
+    expect(server).toHaveLength(6);
+    expect(page).toEqual(server);
+  });
+
+  it("lists the same merit milestones as the server pays", () => {
+    const serverSteps = [...sql.matchAll(/"at":(\d+)/g)].map((m) => Number(m[1]));
+    const pageSteps = [...ui.matchAll(/\[(\d+), '/g)].map((m) => Number(m[1]));
+    expect(serverSteps).toEqual([800, 1500, 2300, 3200, 4200, 5200, 6300, 7500, 250, 500, 800, 1100, 1400, 1750, 2100, 2500]);
+    expect([...pageSteps].sort((a, b) => a - b)).toEqual([...serverSteps].sort((a, b) => a - b));
+  });
+
+  it("pays a scored case by the documented bands and caps a main-route scene at 3 hours", () => {
+    expect(sql).toContain("when _score < 6 then 35 when _score < 7 then 50 when _score < 8 then 70 when _score < 9 then 100 when _score < 10 then 200 else 300");
+    expect(sql).toContain("_hours > 3 then raise exception 'scene_too_long'");
+  });
+});
