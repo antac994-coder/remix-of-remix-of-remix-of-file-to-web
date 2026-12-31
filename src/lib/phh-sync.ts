@@ -124,6 +124,10 @@ export const BANK_FAILURES = [
   "bad_entry",
   "already_scored",
   "unknown_target",
+  "guard_fixed",
+  "heirloom",
+  "lot_not_owned",
+  "case_taken",
 ] as const;
 export type BankFailure = (typeof BANK_FAILURES)[number] | "failed";
 
@@ -165,6 +169,9 @@ export const MATVONG_FAILURES = [
   "state_missing",
   "user_not_found",
   "bad_player_state",
+  "bad_link",
+  "case_closed",
+  "case_quota",
 ] as const;
 export type MatVongFailure = (typeof MATVONG_FAILURES)[number] | "failed";
 

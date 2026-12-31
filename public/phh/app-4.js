@@ -710,6 +710,8 @@
             ` : ''}
           </div>
         </div>
+        <div data-rules="stock"></div>
+        <div data-rules="deeds"></div>
       `;
     }
 

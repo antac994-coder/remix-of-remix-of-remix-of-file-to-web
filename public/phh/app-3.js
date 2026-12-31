@@ -1130,7 +1130,7 @@
               <div><label class="acc-label" for="tr-note">Nội dung (tùy chọn)</label><input id="tr-note" name="note" maxlength="200" class="acc-input" /></div>
               <button type="submit" class="w-full rounded bg-pine py-2 text-xs font-bold text-silk-light hover:bg-pine-mid">Chuyển Hòa Bạc</button>
               <p class="text-[11px] text-ink-muted">Hòa Kim không chuyển nhượng được. Hai loại tiền không đổi qua lại.</p>
-            </form>` : ''}
+            </form><div data-rules="deeds"></div>` : ''}
             ${canEditOwnLedger(acc) ? '' : `<div class="paper-card p-6 space-y-2 border-t-4 border-t-silk-gold">
               <h4 class="font-serif-title text-base font-bold text-ink">Số dư do máy chủ quản lý</h4>
               <p class="text-xs leading-5 text-ink-muted">Số dư và lịch sử giao dịch được máy chủ tính và ghi lại. Mọi khoản cộng, trừ ngoài các thao tác trên trang do quản trị viên ghi nhận.</p>
@@ -1222,6 +1222,7 @@
         </div>
       `;
 
+      if (window.PHH_RULES_UI) window.PHH_RULES_UI.scan(box, { acc, say: toast });
       box.querySelector('#tx-filter-cur')?.addEventListener('change', (e) => {
         txFilterCurrency = e.target.value;
         renderSubAssets(acc);
@@ -1324,6 +1325,7 @@
             </div>
           </div>
         </div>
+        ${isServerWallet(acc) ? '<div data-rules="items" class="mt-6"></div>' : ''}
       `;
       if (window.PHH_RULES_UI) window.PHH_RULES_UI.scan(box, { acc, say: toast });
 
@@ -2014,7 +2016,7 @@
                 </table>
               </div>` : `<p class="text-xs text-ink-muted">Chưa có đơn Trường Canh Lệnh nào được ghi nhận.</p>`}
           </div>
-          ${isServerWallet(acc) ? '<div data-rules="dhc"></div>' : ''}
+          ${isServerWallet(acc) ? '<div data-rules="lend"></div><div data-rules="dhc"></div>' : ''}
         </div>
       `;
       if (window.PHH_RULES_UI) window.PHH_RULES_UI.scan(box, { acc, say: toast });

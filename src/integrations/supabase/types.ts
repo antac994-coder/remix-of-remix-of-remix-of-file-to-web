@@ -196,6 +196,34 @@ export type Database = {
         }
         Relationships: []
       }
+      phh_cases: {
+        Row: {
+          closed: boolean
+          clue_case: string | null
+          created_at: string
+          id: string
+          opened_on: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed?: boolean
+          clue_case?: string | null
+          created_at?: string
+          id?: string
+          opened_on: string
+          title: string
+        }
+        Update: {
+          closed?: boolean
+          clue_case?: string | null
+          created_at?: string
+          id?: string
+          opened_on?: string
+          title?: string
+        }
+        Relationships: []
+      }
       phh_clue_draws: {
         Row: {
           clue_id: number
@@ -280,6 +308,52 @@ export type Database = {
           id?: number
         }
         Relationships: []
+      }
+      phh_item_offers: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          id: string
+          item: NonNullable<Json>
+          price: number
+          qty: number
+          seller_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          id?: string
+          item: NonNullable<Json>
+          price: number
+          qty: number
+          seller_id: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          item?: NonNullable<Json>
+          price?: number
+          qty?: number
+          seller_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "phh_item_offers_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "phh_item_offers_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       phh_roulette_settings: {
         Row: {
@@ -743,6 +817,17 @@ export type Database = {
         Returns: Json
       }
       bank_week: { Args: { _data: Json }; Returns: Json }
+      case_list: { Args: Record<PropertyKey, never>; Returns: Json }
+      case_save: {
+        Args: {
+          _closed: boolean
+          _clue_case: string
+          _id: string
+          _opened_on: string
+          _title: string
+        }
+        Returns: Json
+      }
       cgc_adjust_merit: {
         Args: { _clan: boolean; _delta: number; _note: string; _target: string }
         Returns: number
@@ -771,12 +856,24 @@ export type Database = {
         }
         Returns: Json
       }
+      clan_item_decide: {
+        Args: { _approve: boolean; _clan_id: string; _req_id: string }
+        Returns: Json
+      }
+      clan_item_request: {
+        Args: { _clan_id: string; _name: string; _note: string; _qty: number }
+        Returns: Json
+      }
       clan_plan_access: {
         Args: { _clan_id: string; _write: boolean }
         Returns: boolean
       }
       clan_voucher_give: {
         Args: { _clan_id: string; _kind: string; _username: string }
+        Returns: Json
+      }
+      deed_transfer: {
+        Args: { _kind: string; _lot_id: string; _to: string }
         Returns: Json
       }
       dhc_board: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -797,6 +894,11 @@ export type Database = {
         Returns: boolean
       }
       grant_admin_by_username: { Args: { _username: string }; Returns: string }
+      guard_lend: {
+        Args: { _qty: number; _target: string; _unit: string }
+        Returns: Json
+      }
+      guard_recall: { Args: { _id: string }; Returns: Json }
       has_admin_perm: { Args: { _perm: string }; Returns: boolean }
       has_any_admin_perm: { Args: { _perms: string[] }; Returns: boolean }
       has_role: {
@@ -812,6 +914,19 @@ export type Database = {
       is_clan_manager: { Args: { _data: Json }; Returns: boolean }
       is_clan_member: { Args: { _data: Json }; Returns: boolean }
       is_clan_steward: { Args: { _data: Json }; Returns: boolean }
+      item_offer_close: {
+        Args: { _accept: boolean; _id: string }
+        Returns: Json
+      }
+      item_offers: { Args: Record<PropertyKey, never>; Returns: Json }
+      item_send: {
+        Args: { _name: string; _price: number; _qty: number; _username: string }
+        Returns: Json
+      }
+      item_to_clan: {
+        Args: { _clan_id: string; _name: string; _note: string; _qty: number }
+        Returns: Json
+      }
       lot_order_cancel: { Args: { _order_id: string }; Returns: Json }
       lot_order_submit: {
         Args: {
@@ -839,6 +954,15 @@ export type Database = {
       matvong_open: { Args: { _box: number }; Returns: Json }
       matvong_score_case: {
         Args: { _id: string; _note: string; _score: number; _valid: boolean }
+        Returns: Json
+      }
+      matvong_submit_case: {
+        Args: {
+          _case_id: string
+          _clues: string
+          _content: string
+          _link: string
+        }
         Returns: Json
       }
       matvong_submit_deduction: {
@@ -888,6 +1012,7 @@ export type Database = {
         }
         Returns: Json
       }
+      phh_clue_open: { Args: { _clue: Json }; Returns: boolean }
       phh_clues_live: {
         Args: { _all: boolean }
         Returns: {
@@ -908,6 +1033,15 @@ export type Database = {
         Returns: boolean
       }
       phh_is_auto_username: { Args: { _username: string }; Returns: boolean }
+      phh_item_of: {
+        Args: { _data: Json; _name: string; _qty: number }
+        Returns: Json
+      }
+      phh_items_add: {
+        Args: { _item: Json; _list: Json; _qty: number }
+        Returns: Json
+      }
+      phh_loans: { Args: { _data: Json }; Returns: Json }
       phh_main_route: { Args: { _id: string }; Returns: boolean }
       phh_matvong_defaults: { Args: Record<PropertyKey, never>; Returns: Json }
       phh_matvong_normalize: { Args: { _state: Json }; Returns: Json }
@@ -944,6 +1078,11 @@ export type Database = {
         Args: { _email: string; _name: string; _user_id: string }
         Returns: undefined
       }
+      phh_rumor_reaches: {
+        Args: { _rumor_id: string; _username: string }
+        Returns: boolean
+      }
+      phh_stock_log: { Args: { _data: Json }; Returns: Json }
       profile_register: {
         Args: { _meta: Json; _username: string }
         Returns: string

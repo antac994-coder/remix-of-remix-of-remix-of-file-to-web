@@ -23,7 +23,14 @@
     order_not_pending: 'Yêu cầu này đã được xử lý.',
     clan_not_found: 'Không tìm thấy gia tộc.',
     bad_request: 'Yêu cầu không hợp lệ.',
-    unknown_item: 'Không tìm thấy mục này.'
+    unknown_item: 'Không tìm thấy mục này.',
+    guard_fixed: 'Tử sĩ và Gia đinh không chuyển giao được.',
+    heirloom: 'Vật ngự ban chỉ truyền cho hậu duệ, do QTV ghi nhận.',
+    too_many_pending: 'Bạn đang có quá nhiều yêu cầu chờ xử lý.',
+    clan_locked: 'Gia tộc đang bị phong tỏa.',
+    lot_not_owned: 'Lô đất này không còn thuộc quyền sang tên của bạn.',
+    unknown_lot: 'Không tìm thấy lô đất.',
+    case_taken: 'Bộ manh mối này đã gắn với một vụ án khác.'
   };
   const ASSASSINS = [
     { key: 'a1', name: 'Thích khách phổ thông', pts: 20, hk: 30, hb: 200 },
@@ -384,6 +391,7 @@
       <form id="rx-score-form" class="space-y-3 text-xs">
         <div class="font-semibold text-ink">${esc(item.title)}</div>
         <div class="text-[11px] text-ink-muted">Manh mối viện dẫn: ${esc(item.clues || '—')}</div>
+        ${/^https?:\/\//i.test(item.link || '') ? `<a href="${esc(item.link)}" target="_blank" rel="noopener noreferrer" class="inline-block font-semibold text-pine underline break-all">Mở bài tổng hợp manh mối ↗</a>` : ''}
         <div class="max-h-64 overflow-y-auto border border-ink/15 bg-[#faf6ee] p-3 whitespace-pre-wrap leading-relaxed">${esc(item.content || item.note || '')}</div>
         <div class="grid gap-3 sm:grid-cols-2">
           <div><label class="font-semibold text-ink-muted" for="rx-score">Điểm (0–10)</label><input id="rx-score" name="score" type="number" min="0" max="10" step="0.1" required class="adm-input mt-1" /></div>
@@ -400,7 +408,188 @@
     });
   }
 
-  const KINDS = { dhc, merit, clan, scenes, 'adm-dhc': admDhc, 'adm-cgc': admCgc };
+  // ---------- Lending guards (player) ----------
+  const LENDABLE = [{ key: 'amve', name: 'Ám vệ' }, { key: 'thive', name: 'Thị vệ' }, { key: 'hove', name: 'Hộ vệ' }];
+  const unitName = (k) => (LENDABLE.find((u) => u.key === k) || { name: k }).name;
+  function lend(el, ctx) {
+    const acc = ctx.acc || {};
+    const prot = acc.protection || {};
+    const loans = Array.isArray(acc.guardLoans) ? acc.guardLoans : [];
+    const borrowed = (k) => loans.filter((l) => l.dir === 'in' && l.unit === k).reduce((s, l) => s + (Number(l.qty) || 0), 0);
+    const free = (k) => Math.max(0, (Number(prot[k]) || 0) - borrowed(k));
+    el.innerHTML = `
+      <div class="paper-card p-6 space-y-4 border-t-4 border-t-silk-gold">
+        <div class="border-b border-ink/10 pb-2.5">
+          <h4 class="font-serif-title text-lg font-bold text-ink">Chuyển giao lực lượng</h4>
+          <p class="mt-0.5 text-[11px] text-ink-muted">Ám vệ, Thị vệ giao được cho người khác; Hộ vệ điều được sang địa điểm khác. Trong lúc giao đi, điểm bảo hộ tương ứng không còn tính cho bạn; bạn thu hồi được bất cứ lúc nào. Tử sĩ và Gia đinh không chuyển giao.</p>
+        </div>
+        <form data-rx="lend" class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_5.5rem_minmax(0,1.4fr)_auto] items-end">
+          <div><label class="acc-label" for="ln-unit">Lực lượng</label><select id="ln-unit" name="unit" class="acc-input">${LENDABLE.map((u) => `<option value="${u.key}">${u.name} (có ${num(free(u.key))})</option>`).join('')}</select></div>
+          <div><label class="acc-label" for="ln-qty">Số lượng</label><input id="ln-qty" name="qty" type="number" min="1" max="99" value="1" required class="acc-input" /></div>
+          <div><label class="acc-label" for="ln-to" data-rx="tolabel"></label><input id="ln-to" name="to" required minlength="2" maxlength="120" autocomplete="off" class="acc-input" /></div>
+          <button type="submit" class="${BTN}">Chuyển giao</button>
+        </form>
+        ${loans.length ? `<div class="overflow-x-auto border border-ink/15"><table class="w-full text-left text-xs border-collapse">
+          <thead class="${HEAD}"><tr><th class="${TH}">Lực lượng</th><th class="${TH}">Tình trạng</th><th class="${TH}">Từ lúc</th><th class="${TH}"></th></tr></thead>
+          <tbody class="divide-y divide-ink/10 bg-[#f2eadc]">${loans.map((l) => `<tr><td class="px-3 py-2 font-semibold">${esc(unitName(l.unit))} × ${num(l.qty)}</td><td class="px-3 py-2">${l.dir === 'in' ? 'Nhận từ' : l.dir === 'place' ? 'Đang giữ' : 'Đang theo'} <strong>${esc(l.who)}</strong></td><td class="px-3 py-2 whitespace-nowrap">${esc(l.time)}</td><td class="px-3 py-2 text-right">${l.dir === 'in' ? '' : `<button type="button" data-rx-back="${esc(l.id)}" class="text-seal font-semibold hover:underline py-1">Thu hồi</button>`}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      </div>`;
+    const f = el.querySelector('[data-rx="lend"]');
+    const label = () => { el.querySelector('[data-rx="tolabel"]').textContent = f.unit.value === 'hove' ? 'Địa điểm mới' : 'Tên đăng nhập người nhận'; };
+    f.unit.addEventListener('change', label); label();
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      run('guard_lend', { _unit: f.unit.value, _qty: Math.round(Number(f.qty.value) || 0), _target: f.to.value }, 'Đã chuyển giao lực lượng.');
+    });
+    el.querySelectorAll('[data-rx-back]').forEach((b) => b.addEventListener('click', () => run('guard_recall', { _id: b.dataset.rxBack }, 'Đã thu hồi lực lượng.')));
+  }
+
+  // ---------- Gifting and selling offerings ----------
+  const inShop = (it) => Number(it.hb) > 0;
+  function myClans() {
+    try { return (JSON.parse(localStorage.getItem('phh_clan_bank_v1') || '{}').clans || []).filter((c) => c && c.id); } catch (e) { return []; }
+  }
+  const holds = (c, name) => [c.head, c.managerA].concat(Array.isArray(c.members) ? c.members : []).some((m) => m && String(m.name || '').toLowerCase() === name);
+  function items(el, ctx) {
+    const acc = ctx.acc || {};
+    const bag = (Array.isArray(acc.trapLe) ? acc.trapLe : []).filter((it) => Number(it.qty) > 0 && inShop(it));
+    const clans = myClans().filter((c) => holds(c, acc.username));
+    el.innerHTML = `
+      <div class="paper-card p-6 space-y-4 border-t-4 border-t-silk-gold">
+        <div class="border-b border-ink/10 pb-2.5">
+          <h4 class="font-serif-title text-lg font-bold text-ink">Tặng, bán lễ vật</h4>
+          <p class="mt-0.5 text-[11px] text-ink-muted">Tặng thì lễ vật sang tay ngay. Bán thì chờ người mua đồng ý mới trừ tiền; lễ vật được giữ riêng trong lúc chờ. Tặng hay biếu đều cần có bài role hợp lý. Vật ngự ban chỉ truyền cho hậu duệ, do QTV ghi nhận.</p>
+        </div>
+        ${bag.length ? `<form data-rx="send" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end">
+          <div><label class="acc-label" for="it-name">Lễ vật</label><select id="it-name" name="item" class="acc-input">${bag.map((it) => `<option value="${esc(it.name)}">${esc(it.name)} (có ${num(it.qty)})</option>`).join('')}</select></div>
+          <div><label class="acc-label" for="it-qty">Số lượng</label><input id="it-qty" name="qty" type="number" min="1" value="1" required class="acc-input" /></div>
+          <div><label class="acc-label" for="it-mode">Hình thức</label><select id="it-mode" name="mode" class="acc-input"><option value="gift">Tặng người chơi</option><option value="sell">Bán cho người chơi</option>${clans.map((c) => `<option value="clan:${esc(c.id)}">Gửi vào tráp lễ ${esc(c.name)}</option>`).join('')}</select></div>
+          <div data-rx="towrap"><label class="acc-label" for="it-to">Tên đăng nhập người nhận</label><input id="it-to" name="to" autocomplete="off" class="acc-input" /></div>
+          <div data-rx="pricewrap"><label class="acc-label" for="it-price">Tổng giá (HB)</label><input id="it-price" name="price" type="number" min="1" class="acc-input" /></div>
+          <div data-rx="notewrap"><label class="acc-label" for="it-note">Lý do / bài role</label><input id="it-note" name="note" maxlength="200" class="acc-input" /></div>
+          <button type="submit" class="${BTN}">Xác nhận</button>
+        </form>` : '<p class="text-xs text-ink-muted">Chưa có lễ vật nào để tặng hoặc bán.</p>'}
+        <div data-rx="offers"></div>
+      </div>`;
+    const f = el.querySelector('[data-rx="send"]');
+    if (f) {
+      const show = (name, on) => { el.querySelector(`[data-rx="${name}"]`).style.display = on ? '' : 'none'; };
+      const sync = () => { const m = f.mode.value; show('towrap', !m.startsWith('clan:')); show('pricewrap', m === 'sell'); show('notewrap', m.startsWith('clan:')); f.to.required = !m.startsWith('clan:'); f.price.required = m === 'sell'; };
+      f.mode.addEventListener('change', sync); sync();
+      f.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const m = f.mode.value; const name = f.item.value; const qty = Math.round(Number(f.qty.value) || 0);
+        if (m.startsWith('clan:')) { run('item_to_clan', { _clan_id: m.slice(5), _name: name, _qty: qty, _note: f.note.value }, 'Đã gửi vào tráp lễ gia tộc.'); return; }
+        const price = m === 'sell' ? Math.round(Number(f.price.value) || 0) : 0;
+        if (m === 'sell' && price < 1) { say(text('bad_amount')); return; }
+        run('item_send', { _name: name, _qty: qty, _username: f.to.value, _price: price }, price ? 'Đã gửi lời bán, chờ người mua đồng ý.' : 'Đã tặng lễ vật.');
+      });
+    }
+    const box = el.querySelector('[data-rx="offers"]');
+    load(box, 'item_offers', (rows) => {
+      rows = Array.isArray(rows) ? rows : [];
+      box.innerHTML = rows.length ? `<div class="space-y-2"><div class="text-[11px] font-semibold uppercase tracking-wider text-pine">Lời bán đang chờ</div>${rows.map((o) => `<div class="acc-inner-box flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+        <div><strong>${esc(o.name)} × ${num(o.qty)}</strong> · ${num(o.price)} HB<div class="text-[11px] text-ink-muted">${o.mine ? `Chờ ${esc(o.buyer)} trả lời` : `${esc(o.seller)} muốn bán cho bạn`}</div></div>
+        <div class="flex gap-2">${o.mine ? '' : `<button type="button" data-rx-yes="${esc(o.id)}" class="${BTN_SM}">Mua</button>`}<button type="button" data-rx-close="${esc(o.id)}" class="text-seal font-semibold hover:underline px-1 py-1">${o.mine ? 'Rút lại' : 'Từ chối'}</button></div></div>`).join('')}</div>` : '';
+      box.querySelectorAll('[data-rx-yes]').forEach((b) => b.addEventListener('click', () => run('item_offer_close', { _id: b.dataset.rxYes, _accept: true }, 'Đã mua lễ vật.')));
+      box.querySelectorAll('[data-rx-close]').forEach((b) => b.addEventListener('click', () => run('item_offer_close', { _id: b.dataset.rxClose, _accept: false }, 'Đã đóng lời bán.')));
+    });
+  }
+
+  // ---------- The clan's chest ----------
+  function stock(el, ctx) {
+    const c = ctx.clan || {};
+    const list = (Array.isArray(c.stock) ? c.stock : []).filter((it) => Number(it.qty) > 0);
+    const log = Array.isArray(c.stockLog) ? c.stockLog : [];
+    const state = { done: 'Đã nhập', pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Từ chối' };
+    el.innerHTML = `
+      <div class="paper-card p-5 space-y-3 mt-5">
+        <div class="font-bold text-pine uppercase tracking-wider text-xs border-b border-ink/15 pb-2">Lễ vật tộc nhân gửi vào</div>
+        <p class="text-[11px] text-ink-muted">Tộc nhân gửi lễ vật từ mục Tráp Lễ của mình. Muốn lấy ra thì gửi đề xuất, người quản lý công quỹ duyệt xong lễ vật vào Tráp Lễ cá nhân.</p>
+        ${list.length ? `<div class="flex flex-wrap gap-2">${list.map((it) => `<span class="border border-ink/15 bg-[#faf6ee] px-2.5 py-1.5 text-xs"><strong>${esc(it.name)}</strong> × ${num(it.qty)}</span>`).join('')}</div>
+        <form data-rx="ask" class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1.4fr)_auto]">
+          <select name="item" aria-label="Lễ vật" class="cb-input">${list.map((it) => `<option value="${esc(it.name)}">${esc(it.name)} (còn ${num(it.qty)})</option>`).join('')}</select>
+          <input name="qty" type="number" min="1" value="1" required aria-label="Số lượng" class="cb-input" />
+          <input name="note" required maxlength="200" placeholder="Dùng vào việc gì, bài role nào" class="cb-input" />
+          <button type="submit" class="${BTN_SM}">Đề xuất lấy</button>
+        </form>` : '<p class="text-xs text-ink-muted italic">Chưa có lễ vật nào được gửi vào.</p>'}
+        ${log.length ? `<div class="overflow-x-auto border border-ink/15"><table class="w-full text-left text-xs border-collapse"><tbody class="divide-y divide-ink/10 bg-[#f2eadc]">${log.slice(0, 40).map((r) => `<tr><td class="px-3 py-2 whitespace-nowrap text-ink-muted">${esc(r.time)}</td><td class="px-3 py-2"><strong>${esc(r.by)}</strong> ${r.kind === 'in' ? 'gửi' : 'xin lấy'} ${esc(r.name)} × ${num(r.qty)}${r.note ? `<div class="text-[11px] text-ink-muted">${esc(r.note)}</div>` : ''}</td><td class="px-3 py-2 whitespace-nowrap">${state[r.status] || esc(r.status)}</td><td class="px-3 py-2 text-right whitespace-nowrap">${r.status === 'pending' && ctx.canManage ? `<button type="button" data-rx-yes="${esc(r.id)}" class="text-pine font-semibold hover:underline px-1 py-1">Duyệt</button> <button type="button" data-rx-no="${esc(r.id)}" class="text-seal font-semibold hover:underline px-1 py-1">Từ chối</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      </div>`;
+    const f = el.querySelector('[data-rx="ask"]');
+    if (f) f.addEventListener('submit', (e) => { e.preventDefault(); run('clan_item_request', { _clan_id: c.id, _name: f.item.value, _qty: Math.round(Number(f.qty.value) || 0), _note: f.note.value }, 'Đã gửi đề xuất cho người quản lý.'); });
+    const decide = (id, ok) => run('clan_item_decide', { _clan_id: c.id, _req_id: id, _approve: ok }, ok ? 'Đã duyệt, lễ vật vào tráp người xin.' : 'Đã từ chối.');
+    el.querySelectorAll('[data-rx-yes]').forEach((b) => b.addEventListener('click', () => decide(b.dataset.rxYes, true)));
+    el.querySelectorAll('[data-rx-no]').forEach((b) => b.addEventListener('click', () => decide(b.dataset.rxNo, false)));
+  }
+
+  // ---------- Land deeds: a person's own lots, or a clan's for its managers ----------
+  function deeds(el, ctx) {
+    let lots = {};
+    try { lots = JSON.parse(localStorage.getItem('phh_lot_market_v1') || '{}').lots || {}; } catch (e) { /* no market loaded */ }
+    const acc = ctx.acc || {};
+    const clan = ctx.clan;
+    const mine = Object.keys(lots).filter((id) => { const l = lots[id] || {}; return l.status === 'owned' && (clan ? l.ownerType === 'clan' && l.clanId === clan.id : l.ownerType === 'personal' && l.buyerAccountId === acc.id); });
+    if (!mine.length || (clan && !ctx.canManage)) { el.innerHTML = ''; return; }
+    const targets = clan ? [] : myClans().filter((c) => holds(c, acc.username));
+    const input = clan ? 'cb-input' : 'acc-input';
+    const code = (id) => id.replace(/^p-/, '').toUpperCase();
+    el.innerHTML = `
+      <form data-rx="deed" class="paper-card p-6 space-y-3 border-t-4 border-t-pine ${clan ? 'mt-5' : ''}">
+        <h4 class="font-serif-title text-base font-bold text-ink">Sang tên địa bạ${clan ? ' của gia tộc' : ''}</h4>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div><label class="acc-label" for="dd-lot">Lô đất</label><select id="dd-lot" name="lot" class="${input}">${mine.map((id) => `<option value="${esc(id)}">Lô ${esc(code(id))} · ${num(lots[id].priceHB)} HB</option>`).join('')}</select></div>
+          <div><label class="acc-label" for="dd-kind">Sang tên cho</label><select id="dd-kind" name="kind" class="${input}"><option value="player">Người chơi</option>${targets.map((c) => `<option value="${esc(c.id)}">Gia tộc ${esc(c.name)}</option>`).join('')}</select></div>
+        </div>
+        <div data-rx="towrap"><label class="acc-label" for="dd-to">Tên đăng nhập người nhận</label><input id="dd-to" name="to" autocomplete="off" class="${input}" /></div>
+        <button type="submit" class="${BTN} w-full">Sang tên</button>
+        <p class="text-[11px] text-ink-muted">Địa bạ không cầm cố, không cho thuê. Tiền mua bán hai bên tự chuyển bằng Hòa Bạc. Sang tên xong không tự lấy lại được.</p>
+      </form>`;
+    const f = el.querySelector('[data-rx="deed"]');
+    const sync = () => { const p = f.kind.value === 'player'; el.querySelector('[data-rx="towrap"]').style.display = p ? '' : 'none'; f.to.required = p; };
+    f.kind.addEventListener('change', sync); sync();
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const p = f.kind.value === 'player';
+      const to = p ? f.to.value.trim() : f.kind.value;
+      if (!confirm(`Sang tên lô ${code(f.lot.value)} cho ${p ? to : f.kind.options[f.kind.selectedIndex].text}?`)) return;
+      run('deed_transfer', { _lot_id: f.lot.value, _kind: p ? 'player' : 'clan', _to: to }, 'Đã sang tên địa bạ.');
+    });
+  }
+
+  // ---------- Staff: cases ----------
+  const dmy = (iso) => String(iso || '').split('-').reverse().join('/');
+  function admCases(el) {
+    let editing = null;
+    const draw = (data) => {
+      const cases = (data && data.cases) || [];
+      const sets = (data && data.clueCases) || [];
+      const cur = cases.find((c) => c.id === editing) || {};
+      el.innerHTML = `
+        <div class="paper-card p-5 space-y-3 border-t-4 border-t-pine">
+          <div class="border-b border-ink/15 pb-2">
+            <h3 class="font-serif-title text-lg font-bold text-ink">Vụ án đang mở (${cases.filter((c) => !c.closed).length})</h3>
+            <p class="text-[11px] text-ink-muted">Người chơi chọn vụ án ở đây khi nộp suy luận, tối đa 2 lần mỗi vụ. Gắn bộ manh mối thì các manh mối "Ngày 1 - Ngày 4"… tự mở và tự hết hạn tính từ ngày mở án; đóng án là toàn bộ manh mối của án ngừng phát. Bộ chưa gắn vụ án nào thì không giới hạn ngày.</p>
+          </div>
+          <form data-rx="case" class="grid gap-3 sm:grid-cols-2 text-xs">
+            <label class="font-semibold text-ink-muted">Tên vụ án (người chơi thấy)<input name="title" required minlength="3" maxlength="160" value="${esc(cur.title || '')}" class="adm-input mt-1" /></label>
+            <label class="font-semibold text-ink-muted">Ngày mở án (Ngày 1)<input name="day" type="date" required value="${esc(cur.openedOn || (data && data.today) || '')}" class="adm-input mt-1" /></label>
+            <label class="font-semibold text-ink-muted sm:col-span-2">Bộ manh mối (chỉ QTV thấy)<select name="clue" class="adm-input mt-1"><option value="">— Không gắn —</option>${sets.map((s) => `<option value="${esc(s)}" ${cur.clueCase === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+            <div class="sm:col-span-2 flex flex-wrap gap-2"><button type="submit" class="bg-pine text-silk-light px-3 py-2 text-xs font-bold">${editing ? 'Lưu vụ án' : 'Mở vụ án'}</button>${editing ? '<button type="button" data-rx="new" class="border border-ink/25 px-3 py-2 text-xs">Thôi sửa</button>' : ''}</div>
+          </form>
+          ${cases.length ? `<div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse"><tbody class="divide-y divide-ink/10">${cases.map((c) => `<tr><td class="px-2 py-2"><strong>${esc(c.title)}</strong><div class="text-[11px] text-ink-muted">${esc(c.clueCase || 'Không gắn bộ manh mối')}</div></td><td class="px-2 py-2 whitespace-nowrap">Từ ${esc(dmy(c.openedOn))}</td><td class="px-2 py-2"><span class="adm-badge ${c.closed ? 'adm-badge-bad' : 'adm-badge-ok'}">${c.closed ? 'Đã đóng' : 'Đang mở'}</span></td><td class="px-2 py-2 text-right whitespace-nowrap space-x-2"><button type="button" data-rx-edit="${esc(c.id)}" class="text-pine font-semibold hover:underline py-1">Sửa</button><button type="button" data-rx-shut="${esc(c.id)}" class="text-seal font-semibold hover:underline py-1">${c.closed ? 'Mở lại' : 'Đóng án'}</button></td></tr>`).join('')}</tbody></table></div>` : ''}
+        </div>`;
+      const f = el.querySelector('[data-rx="case"]');
+      const save = (c, msg) => ask('case_save', { _id: c.id || null, _title: c.title, _clue_case: c.clueCase || '', _opened_on: c.openedOn, _closed: Boolean(c.closed) }, msg, (next) => { editing = null; draw(next); });
+      f.addEventListener('submit', (e) => { e.preventDefault(); save({ id: editing, title: f.title.value, clueCase: f.clue.value, openedOn: f.day.value, closed: cur.closed }, 'Đã lưu vụ án.'); });
+      const fresh = el.querySelector('[data-rx="new"]');
+      if (fresh) fresh.addEventListener('click', () => { editing = null; draw(data); });
+      el.querySelectorAll('[data-rx-edit]').forEach((b) => b.addEventListener('click', () => { editing = b.dataset.rxEdit; draw(data); }));
+      el.querySelectorAll('[data-rx-shut]').forEach((b) => b.addEventListener('click', () => { const c = cases.find((x) => x.id === b.dataset.rxShut); save({ ...c, closed: !c.closed }, c.closed ? 'Đã mở lại vụ án.' : 'Đã đóng vụ án.'); }));
+    };
+    el.innerHTML = '<p class="text-xs text-ink-muted">Đang tải…</p>';
+    load(el, 'case_list', draw);
+  }
+
+  const KINDS = { dhc, merit, clan, scenes, lend, items, stock, deeds, 'adm-dhc': admDhc, 'adm-cgc': admCgc, 'adm-cases': admCases };
   window.PHH_RULES_UI = {
     scan(root, ctx) {
       if (!root) return;

@@ -3344,10 +3344,13 @@
             <div class="paper-card p-5 space-y-3 border-t-4 border-t-pine lg:col-span-6 text-xs">
               <div class="border-b border-ink/15 pb-2">
                 <h4 class="font-serif-title text-lg font-bold text-ink">Gửi bài Xác nhận suy luận (Toàn bộ vụ án)</h4>
-                <p class="text-[11px] text-ink-muted mt-0.5">Chỉ dùng khi xác nhận <strong>sự thật của toàn bộ vụ án</strong>. Các suy luận nhỏ lẻ phải lên bài role riêng. Giới hạn: <strong>2 lần/tuần</strong>.</p>
+                <p class="text-[11px] text-ink-muted mt-0.5">Chỉ dùng khi xác nhận <strong>sự thật của toàn bộ vụ án</strong>. Các suy luận nhỏ lẻ phải lên bài role riêng. Giới hạn: <strong>2 lần/tuần</strong>, <strong>2 lần cho mỗi vụ án</strong>.</p>
               </div>
-              <label class="block font-semibold">Tiêu đề / Vụ án cần xác nhận
-                <input id="mv-dd-title" type="text" placeholder="VD: Chân tướng vụ án Hậu cung & Chùa Thái Bình Đạo" class="mt-1 w-full border border-ink/20 bg-[#faf6ee] px-2.5 py-2 text-xs" />
+              <label class="block font-semibold">Vụ án cần xác nhận
+                <select id="mv-dd-case" class="mt-1 w-full border border-ink/20 bg-[#faf6ee] px-2.5 py-2 text-xs"><option value="">Đang tải danh sách vụ án…</option></select>
+              </label>
+              <label class="block font-semibold">Đường dẫn bài tổng hợp manh mối (ở mục sự kiện của án)
+                <input id="mv-dd-link" type="url" inputmode="url" placeholder="https://www.facebook.com/..." class="mt-1 w-full border border-ink/20 bg-[#faf6ee] px-2.5 py-2 text-xs" />
               </label>
               <label class="block font-semibold">Manh mối xác thực đã trích dẫn (mã phiếu / bài role)
                 <input id="mv-dd-clues" type="text" placeholder="VD: MVL-XXXXX, bài role suy luận ngày..." class="mt-1 w-full border border-ink/20 bg-[#faf6ee] px-2.5 py-2 text-xs" />
@@ -3406,13 +3409,24 @@
           });
         });
 
+        const caseSel = document.getElementById('mv-dd-case');
+        const noCase = (label) => { if (caseSel.isConnected) caseSel.innerHTML = `<option value="">${label}</option>`; };
+        const rules = window.PHH_CLOUD && window.PHH_CLOUD.rules;
+        if (!rules) noCase('Đăng nhập để chọn vụ án');
+        else rules.ask('case_list').then((res) => {
+          const open = res.ok ? ((res.data && res.data.cases) || []).filter((c) => !c.closed) : [];
+          if (!open.length) { noCase(res.ok ? 'QTV chưa mở vụ án nào' : 'Đăng nhập để chọn vụ án'); return; }
+          if (caseSel.isConnected) caseSel.innerHTML = open.map((c) => `<option value="${mvEsc(c.id)}">${mvEsc(c.title)} (đã nộp ${Number(c.used) || 0}/2)</option>`).join('');
+        });
+
         document.getElementById('mv-dd-submit').addEventListener('click', async () => {
-          const title = (document.getElementById('mv-dd-title').value || '').trim();
+          const caseId = document.getElementById('mv-dd-case').value;
+          const link = (document.getElementById('mv-dd-link').value || '').trim();
           const clues = (document.getElementById('mv-dd-clues').value || '').trim();
           const content = (document.getElementById('mv-dd-body').value || '').trim();
           const msg = document.getElementById('mv-dd-msg');
-          if (!title || !content) { msg.innerHTML = '<span class="text-seal font-semibold">Vui lòng nhập đầy đủ tiêu đề vụ án và nội dung suy luận.</span>'; return; }
-          const ok = await window.PHH_CLOUD?.matvong.submitDeduction({ title, clues, content });
+          if (!caseId || !content || !/^https?:\/\//i.test(link)) { msg.innerHTML = '<span class="text-seal font-semibold">Vui lòng chọn vụ án, dán đường dẫn bài tổng hợp manh mối và nhập nội dung suy luận.</span>'; return; }
+          const ok = await window.PHH_CLOUD?.matvong.submitDeduction({ caseId, link, clues, content });
           if (!ok) return;
           renderMatVong();
         });

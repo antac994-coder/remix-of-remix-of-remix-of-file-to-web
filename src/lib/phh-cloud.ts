@@ -104,6 +104,14 @@ const RULE_ACTIONS = [
   "clan_voucher_give",
   "clan_guard_assign",
   "matvong_score_case",
+  "guard_lend",
+  "guard_recall",
+  "item_send",
+  "item_offer_close",
+  "item_to_clan",
+  "clan_item_request",
+  "clan_item_decide",
+  "deed_transfer",
 ] as const;
 type RuleAction = (typeof RULE_ACTIONS)[number];
 const RULE_QUERIES = [
@@ -117,6 +125,9 @@ const RULE_QUERIES = [
   "scene_list",
   "scene_register",
   "scene_cancel",
+  "item_offers",
+  "case_list",
+  "case_save",
 ] as const;
 type RuleQuery = (typeof RULE_QUERIES)[number];
 
@@ -194,7 +205,7 @@ export interface PhhMatVongApi {
   submitTrace(input: { action: string; level: string; target: string; count: number; reason: string }): Promise<boolean>;
   submitRumor(input: { scope: string; content: string; overstep: boolean }): Promise<boolean>;
   investigateRumor(rumorId: string): Promise<{ code: string; result: string; won: boolean; costHK: number } | null>;
-  submitDeduction(input: { title: string; clues: string; content: string }): Promise<boolean>;
+  submitDeduction(input: { caseId: string; link: string; clues: string; content: string }): Promise<boolean>;
   adminGetTokens(userId: string): Promise<number | null>;
   adminSetTokens(userId: string, tokens: number): Promise<number | null>;
 }
@@ -400,6 +411,9 @@ function notifyMatVongFailure(message: string): void {
     not_allowed: "Hãy đăng nhập bằng tài khoản người chơi đã được duyệt.",
     bad_entry: "Thông tin gửi lên chưa đầy đủ hoặc quá dài.",
     main_route_only: "Chỉ người chơi Chính tuyến dùng được tính năng này.",
+    bad_link: "Đường dẫn bài tổng hợp manh mối chưa đúng, cần bắt đầu bằng https://.",
+    case_closed: "Vụ án này đã đóng hoặc chưa mở.",
+    case_quota: "Bạn đã nộp đủ 2 bài suy luận cho vụ án này.",
     no_clue: "Không còn manh mối phù hợp. Hãy thử từ khóa hoặc bậc khác.",
     clue_full: "Manh mối này đã đủ người tiếp cận. Hãy rút lại hộp khác.",
     bad_level: "Bậc điều tra không hợp lệ.",
@@ -1604,8 +1618,9 @@ function createApi(): PhhCloudApi {
       async submitDeduction(input) {
         return Boolean(
           await runMatVongOperation(() =>
-            supabase.rpc("matvong_submit_deduction", {
-              _title: input.title,
+            supabase.rpc("matvong_submit_case", {
+              _case_id: input.caseId,
+              _link: input.link,
               _clues: input.clues,
               _content: input.content,
             }),

@@ -494,6 +494,8 @@
     renderAdmMtad = withRulesPanel(renderAdmMtad, 'adm-dhc', ['mtad:read', 'mtad:orders'], () => ({ canDecide: hasPerm('mtad:orders') }));
     renderAdmCgc = withRulesPanel(renderAdmCgc, 'adm-cgc', ['cgc:offering', 'cgc:wheel', 'cgc:merit'], () => ({ canOffer: hasPerm('cgc:offering'), canWheel: hasPerm('cgc:wheel'), canMerit: hasPerm('cgc:merit') }));
 
+    renderAdmMatVong = withRulesPanel(renderAdmMatVong, 'adm-cases', ['matvong:clues', 'matvong:deduction'], () => ({}));
+
     window.PHH_ADMIN_UI = { hasPerm, openModal, closeModal, showToast, addLog, escapeHtml, fmtNum, openTab: renderAdmTab, activeTab: () => activeAdmSub };
     function renderAdmQuests(el) {
       if (!hasPerm('quests:manage')) return renderLocked(el, 'Quản lý Nhiệm vụ', ['quests:manage']);

@@ -26,3 +26,10 @@
 - [ ] Nhập dữ liệu và tài khoản người chơi từ trang cũ (chờ chủ trang gửi tệp xuất)
 - [x] Mật Vọng: vòng quay hộp bí mật hiện ngay khi mở mục, có hiệu ứng xáo và quay chọn hộp
 - [x] Lời hướng dẫn đăng nhập khớp với cách đăng nhập bằng mã qua email hoặc Google
+- [x] Đối chiếu lại toàn bộ Drive (31/12/2026): nội dung cho người chơi đủ; sơ đồ lô Thụy, Lương, Giang Châu theo bảng mới
+- [x] Đoạn Huyền Cục, lực lượng gia tộc, mốc công đức, lịch bài chính tuyến, Quy định role án
+- [x] Chuyển giao Ám vệ / Thị vệ, điều Hộ vệ, thu hồi
+- [x] Tặng, bán lễ vật giữa người chơi; tráp lễ gia tộc có đề xuất và duyệt
+- [x] Sang tên địa bạ cá nhân và gia tộc
+- [x] Vụ án do QTV mở: suy luận kèm đường dẫn, 2 lần mỗi vụ; manh mối tự hết hạn
+- [x] Tin đồn Thế gia vọng tộc tới ngẫu nhiên 15 người

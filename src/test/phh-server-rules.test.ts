@@ -56,3 +56,26 @@ describe("rules the page shows match the rules the server applies", () => {
     expect(sql).toContain("_hours > 3 then raise exception 'scene_too_long'");
   });
 });
+
+describe("player transfers and case files", () => {
+  const sql = readFileSync("database/13_player_transfers.sql", "utf8");
+  const ui = readFileSync("public/phh/rules-ui.js", "utf8");
+  const body = (name: string) => sql.slice(sql.indexOf(`FUNCTION public.${name}(`), sql.indexOf("$function$;", sql.indexOf(`FUNCTION public.${name}(`)));
+
+  it("never lets Tử sĩ or Gia đinh change hands, on the page or on the server", () => {
+    expect(body("guard_lend")).toContain("_unit in ('tusi', 'giadinh') then raise exception 'guard_fixed'");
+    const lendable = [...(/const LENDABLE = \[(.*)\];/.exec(ui)?.[1] ?? "").matchAll(/key: '(\w+)'/g)].map((m) => m[1]);
+    expect(lendable).toEqual(["amve", "thive", "hove"]);
+  });
+
+  it("accepts two case files per player and case, each with a web link", () => {
+    expect(body("matvong_submit_case")).toContain(">= 2 then raise exception 'case_quota'");
+    expect(body("matvong_submit_case")).toContain("raise exception 'bad_link'");
+    expect(sql).toContain("REVOKE ALL ON FUNCTION public.matvong_submit_deduction(text, text, text) FROM PUBLIC, anon, authenticated;");
+  });
+
+  it("draws a Thế gia vọng tộc rumor for 15 people of the Đại tộc and Trung tộc", () => {
+    expect(body("phh_rumor_reaches")).toContain("in ('Đại tộc', 'Trung tộc')");
+    expect(body("phh_rumor_reaches")).toContain("limit 15");
+  });
+});
