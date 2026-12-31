@@ -22,3 +22,5 @@
 - [ ] Tiền: chuyển Hòa Bạc, bán lại 70%, bổng lộc tuần, 10 HK tân thủ, giới hạn dâng lễ
 - [ ] Phân lô hai phủ: sơ đồ lô từng huyện
 - [ ] Tiểu sử OC Hoàng thất, bỏ phần kín
+- [x] Chuyển trang sang dự án này: dữ liệu, tài khoản, ảnh, nhạc, phông chữ
+- [ ] Nhập dữ liệu và tài khoản người chơi từ trang cũ (chờ chủ trang gửi tệp xuất)

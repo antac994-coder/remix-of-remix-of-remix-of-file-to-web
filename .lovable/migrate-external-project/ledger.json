@@ -1,7 +1,7 @@
 [
  {
   "capability": "code",
-  "source": "TanStack Start app + vanilla pages in content/ and public/phh/",
+  "source": "app + trang gốc trong content/ và public/phh/",
   "outcome": "migrate",
   "status": "verified",
   "next_action": "None"
@@ -14,66 +14,66 @@
   "next_action": "None"
  },
  {
-  "capability": "records",
-  "source": "Seed rows inside 01_init.sql; package states no members existed on 2026-12-26",
-  "outcome": "migrate",
+  "capability": "quests and push schema",
+  "source": "không có trong file; dựng lại từ mã giao diện",
+  "outcome": "rebuild",
   "status": "verified",
-  "next_action": "Import only if members joined the old site after 2026-12-26"
+  "next_action": "None"
+ },
+ {
+  "capability": "records",
+  "source": "dòng khởi tạo trong 01_init.sql; không có dữ liệu người chơi",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "Nhận tệp xuất dữ liệu người chơi từ trang cũ nếu có"
  },
  {
   "capability": "auth identities",
-  "source": "None in the package",
+  "source": "không có trong file",
   "outcome": "migrate",
-  "status": "not_applicable",
-  "next_action": "Import only if members joined the old site"
+  "status": "pending",
+  "next_action": "Nhận danh sách tài khoản từ trang cũ nếu có"
  },
  {
   "capability": "authorization",
-  "source": "RLS, triggers, security definer functions, admin_invites",
+  "source": "RLS, trigger, hàm bảo mật",
   "outcome": "migrate",
   "status": "verified",
-  "next_action": "First Siêu QTV signs in with the invited email"
+  "next_action": "None"
  },
  {
   "capability": "uploaded file bytes",
-  "source": "public/__l5e/assets-v1",
+  "source": "67 tệp ảnh, nhạc, phông chữ",
   "outcome": "migrate",
   "status": "verified",
-  "next_action": "None"
- },
- {
-  "capability": "external providers",
-  "source": "Google Fonts",
-  "outcome": "preserve",
-  "status": "verified",
-  "next_action": "None"
- },
- {
-  "capability": "public endpoints, callbacks, webhooks, schedules",
-  "source": "none found",
-  "outcome": "none",
-  "status": "not_applicable",
   "next_action": "None"
  },
  {
   "capability": "secrets",
-  "source": "only platform-managed",
-  "outcome": "none",
-  "status": "not_applicable",
+  "source": "PHH_PUSH_KEY_SEED tạo mới",
+  "outcome": "migrate",
+  "status": "verified",
   "next_action": "None"
  },
  {
+  "capability": "push delivery",
+  "source": "web push",
+  "outcome": "migrate",
+  "status": "partial",
+  "next_action": "Cần một thiết bị thật bật thông báo"
+ },
+ {
+  "capability": "sign-in",
+  "source": "Lovable Auth",
+  "outcome": "migrate",
+  "status": "partial",
+  "next_action": "Đăng ký, đăng nhập thật trên địa chỉ xem thử"
+ },
+ {
   "capability": "cutover",
-  "source": "new address",
+  "source": "địa chỉ mới",
   "outcome": "pending",
   "status": "pending",
   "next_action": "Publish"
- },
- {
-  "capability": "verification",
-  "source": "",
-  "outcome": "pending",
-  "status": "partial",
-  "next_action": "Real confirmation email and Google/Lovable sign-in need a real person"
  }
 ]
