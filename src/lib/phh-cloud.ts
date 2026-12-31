@@ -110,7 +110,10 @@ export interface PhhBankApi {
   clanDecide(clanId: string, invoiceId: string, approve: boolean, note: string): Promise<BankResult>;
   /** The head, the appointed manager or an admin adds to or takes from the fund directly. */
   clanAdjust(clanId: string, mode: "add" | "sub", amount: number, note: string): Promise<BankResult>;
-  offering(action: "buy" | "offer" | "remove", name: string): Promise<BankResult>;
+  offering(action: "buy" | "offer" | "remove" | "sell", name: string): Promise<BankResult>;
+  transfer(username: string, amount: number, note: string): Promise<BankResult>;
+  /** Hires guards; with `family` the clan fund pays the HB part after its manager approves. */
+  hire(unit: string, quantity: number, family: boolean, note: string): Promise<BankResult>;
 }
 
 /** Land orders are checked and priced by the database; the page only sends the request. */
@@ -138,6 +141,7 @@ export interface PhhRouletteApi {
   refreshSettings(): Promise<boolean>;
   testMvSpin(overstep: boolean): Promise<boolean | null>;
   spinTqtp(): Promise<number | null>;
+  grantSpins(username: string, delta: number): Promise<number | null>;
   clearTqtpHistory(): Promise<boolean>;
   setMvRates(normal: number, overstep: number): Promise<boolean>;
   resetMvRates(): Promise<boolean>;
@@ -148,7 +152,12 @@ export interface PhhRouletteApi {
 }
 
 export interface PhhMatVongApi {
-  drawClue(entry: JsonObject): Promise<JsonObject | null>;
+  /** The base clue set, for staff only; empty for everyone else. */
+  vault: JsonObject[];
+  /** Draws boxes for a keyword and returns their labels. */
+  offerClues(input: { kw: string; lvl: string; reason: string }): Promise<string[] | null>;
+  /** Opens one box (from 1) of the last draw, paying its orders. */
+  openClue(box: number): Promise<JsonObject | null>;
   clearHistory(): Promise<boolean>;
   submitTrace(input: { action: string; level: string; target: string; count: number; reason: string }): Promise<boolean>;
   submitRumor(input: { scope: string; content: string; overstep: boolean }): Promise<boolean>;
@@ -250,6 +259,8 @@ let savedTopLog: string | null = null;
 let savedLogCount = 0;
 let extrasJson = "";
 const rouletteSettings: PhhRouletteApi["settings"] = { mvRates: null, tqtpWeights: null };
+/** Number of prizes on the Thiên Quan Tứ Phúc wheel; the database holds the same list. */
+const TQTP_PRIZES = 31;
 const tqtpHistory: PhhRouletteApi["history"] = [];
 
 const pendingNotices: string[] = [];
@@ -338,8 +349,11 @@ function notifyRouletteFailure(message: string): void {
   const labels: Record<RouletteFailure, string> = {
     not_allowed: "Tài khoản không có quyền thực hiện thao tác này.",
     bad_rates: "Tỷ lệ quay không hợp lệ.",
-    bad_weights: "Bảng trọng số phải có đủ 16 ô và tổng lớn hơn 0.",
+    bad_weights: "Bảng trọng số phải có đủ 31 mức thưởng và tổng lớn hơn 0.",
     unknown_target: "Không tìm thấy mục cần quay.",
+    no_spins: "Bạn đã hết lượt quay. QTV cấp lượt từ các hoạt động sự kiện.",
+    user_not_found: "Không tìm thấy tài khoản này.",
+    bad_amount: "Số lượt không hợp lệ.",
     state_missing: "Dữ liệu vòng quay chưa sẵn sàng trên máy chủ.",
     failed: "Chưa thực hiện được vòng quay. Hãy thử lại.",
   };
@@ -352,11 +366,14 @@ function notifyMatVongFailure(message: string): void {
   const labels: Record<MatVongFailure, string> = {
     not_allowed: "Hãy đăng nhập bằng tài khoản người chơi đã được duyệt.",
     bad_entry: "Thông tin gửi lên chưa đầy đủ hoặc quá dài.",
+    main_route_only: "Chỉ người chơi Chính tuyến dùng được tính năng này.",
+    no_clue: "Không còn manh mối phù hợp. Hãy thử từ khóa hoặc bậc khác.",
+    clue_full: "Manh mối này đã đủ người tiếp cận. Hãy rút lại hộp khác.",
     bad_level: "Bậc điều tra không hợp lệ.",
     bad_amount: "Số lượng vượt giới hạn cho phép.",
     bad_scope: "Phạm vi tin đồn không hợp lệ.",
     quota_exhausted: "Bạn đã dùng hết lượt Mật Vọng của tuần này.",
-    insufficient_hk: "Số dư HK Mật Vọng riêng không đủ.",
+    insufficient_hk: "Ví của bạn không đủ Hòa Kim.",
     insufficient_tokens: "Bạn không còn đủ lệnh Mật Vọng.",
     unknown_rumor: "Không tìm thấy tin đồn này.",
     rumor_not_approved: "Tin đồn cần được QTV duyệt trước khi điều tra.",
@@ -540,6 +557,12 @@ async function load(): Promise<void> {
       api.pending = { username: own.username, email: authUser.email ?? "" };
     }
   }
+  if (own?.approved && !own.suspended) {
+    // Newcomer's gift and weekly stipend; the database decides what is due.
+    const credited = await supabase.rpc("bank_auto_credit");
+    if (credited.error) console.error("[phh-cloud] auto credit failed", credited.error.message);
+    else if (credited.data) own = await fetchOwnProfile(own.id);
+  }
   api.needsProfile = Boolean(authUser && own && AUTO_USERNAME.test(own.username));
   if (!authUser) {
     isAdmin = false;
@@ -566,13 +589,18 @@ async function load(): Promise<void> {
         0,
         tqtpHistory.length,
         ...history
-          .filter((row) => row.slot_index >= 0 && row.slot_index < 16)
+          .filter((row) => row.slot_index >= 0 && row.slot_index < TQTP_PRIZES)
           .map((row) => ({ slotIndex: row.slot_index, createdAt: row.created_at })),
       );
     }
   }
   if (active && isAdmin && (can("matvong:rates") || can("cgc:rates"))) {
     await api.roulette.refreshSettings();
+  }
+
+  if (active && isAdmin) {
+    const vault = await supabase.rpc("matvong_clue_vault");
+    if (Array.isArray(vault.data)) api.matvong.vault = vault.data.map(asObject);
   }
 
   const site = await sitePromise;
@@ -1026,6 +1054,8 @@ function applyMatVongProfile(value: unknown): void {
     extrasJson = JSON.stringify(extras);
     writeLocal(KEYS.matVong, asObject(extras["matvong"]));
   }
+  // Fees and prizes move the wallet too.
+  if (profile["data"]) applyBankResult({ profile });
 }
 
 function applyMatVongResult(value: unknown): JsonObject {
@@ -1042,7 +1072,7 @@ async function runMatVongOperation(
     notifyMatVongFailure("not_allowed");
     return null;
   }
-  await flushMatVong();
+  await flushAll();
   const { data, error } = await call();
   if (error) {
     notifyMatVongFailure(error.message);
@@ -1272,6 +1302,14 @@ function createApi(): PhhCloudApi {
         ),
       offering: (action, name) =>
         runBankOperation(() => supabase.rpc("bank_offering", { _action: action, _name: name })),
+      transfer: (username, amount, note) =>
+        runBankOperation(() =>
+          supabase.rpc("bank_transfer", { _username: normalizeUsername(username), _amount: amount, _note: note }),
+        ),
+      hire: (unit, quantity, family, note) =>
+        runBankOperation(() =>
+          supabase.rpc("tcl_hire", { _unit: unit, _qty: quantity, _family: family, _note: note }),
+        ),
     },
 
     market: {
@@ -1315,7 +1353,7 @@ function createApi(): PhhCloudApi {
         const weights = settings["tqtpWeights"];
         rouletteSettings.tqtpWeights =
           Array.isArray(weights) &&
-          weights.length === 16 &&
+          weights.length === TQTP_PRIZES &&
           weights.every((weight) => typeof weight === "number" && Number.isFinite(weight) && weight >= 0) &&
           weights.reduce((sum, weight) => sum + Number(weight), 0) > 0
             ? weights.map(Number)
@@ -1333,12 +1371,20 @@ function createApi(): PhhCloudApi {
       },
 
       async spinTqtp() {
+        if (!active || !userId) {
+          notifyRouletteFailure("not_allowed");
+          return null;
+        }
+        await flushAll();
         const { data, error } = await supabase.rpc("roulette_spin_tqtp");
         if (error) {
           notifyRouletteFailure(error.message);
           return null;
         }
-        if (typeof data !== "number" || data < 0 || data > 15) return null;
+        const payload = asObject(data);
+        applyMatVongProfile(payload["profile"]);
+        const slot = payload["slot"];
+        if (typeof slot !== "number" || slot < 0 || slot >= TQTP_PRIZES) return null;
         if (active && userId) {
           const { data: rows, error: historyError } = await supabase
             .from("phh_tqtp_history")
@@ -1353,11 +1399,30 @@ function createApi(): PhhCloudApi {
               0,
               tqtpHistory.length,
               ...rows
-                .filter((row) => row.slot_index >= 0 && row.slot_index < 16)
+                .filter((row) => row.slot_index >= 0 && row.slot_index < TQTP_PRIZES)
                 .map((row) => ({ slotIndex: row.slot_index, createdAt: row.created_at })),
             );
           }
         }
+        return slot;
+      },
+
+      async grantSpins(username, delta) {
+        await flushAll();
+        const { data, error } = await supabase.rpc("cgc_grant_spins", {
+          _username: normalizeUsername(username),
+          _delta: delta,
+        });
+        if (error) {
+          notifyRouletteFailure(error.message);
+          return null;
+        }
+        const { data: row } = await supabase
+          .from("profiles")
+          .select("id, username, data, suspended, approved, version")
+          .eq("username", normalizeUsername(username))
+          .maybeSingle();
+        if (row) applyBankResult({ profile: row });
         return data;
       },
 
@@ -1421,10 +1486,25 @@ function createApi(): PhhCloudApi {
     },
 
     matvong: {
-      async drawClue(entry) {
-        const result = await runMatVongOperation(() =>
-          supabase.rpc("matvong_draw_clue", { _entry: entry as StoredJson }),
-        );
+      vault: [],
+      async offerClues(input) {
+        if (!active) {
+          notifyMatVongFailure("not_allowed");
+          return null;
+        }
+        const { data, error } = await supabase.rpc("matvong_offer", {
+          _kw: input.kw,
+          _lvl: input.lvl,
+          _reason: input.reason,
+        });
+        if (error) {
+          notifyMatVongFailure(error.message);
+          return null;
+        }
+        return Array.isArray(data) ? data.map(String) : null;
+      },
+      async openClue(box) {
+        const result = await runMatVongOperation(() => supabase.rpc("matvong_open", { _box: box }));
         return result ? asObject(result["entry"]) : null;
       },
       async clearHistory() {

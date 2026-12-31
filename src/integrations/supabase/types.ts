@@ -195,6 +195,91 @@ export type Database = {
         }
         Relationships: []
       }
+      phh_clue_draws: {
+        Row: {
+          clue_id: number
+          code: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          clue_id: number
+          code: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          clue_id?: number
+          code?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "phh_clue_draws_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      phh_clue_offers: {
+        Row: {
+          clue_ids: number[]
+          created_at: string
+          kw: string
+          lvl: string
+          reason: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          clue_ids: number[]
+          created_at?: string
+          kw: string
+          lvl: string
+          reason: string
+          user_id: string
+        }
+        Update: {
+          clue_ids?: number[]
+          created_at?: string
+          kw?: string
+          lvl?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "phh_clue_offers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      phh_clues: {
+        Row: {
+          data: NonNullable<Json>
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          id: number
+        }
+        Update: {
+          data?: NonNullable<Json>
+          id?: number
+        }
+        Relationships: []
+      }
       phh_roulette_settings: {
         Row: {
           id: number
@@ -253,8 +338,9 @@ export type Database = {
           updated_at: string
           username: string
           version: number
+          phh_profile_payload: Json | null
         }
-        ComputedFields: never
+        ComputedFields: "phh_profile_payload"
         Insert: {
           approved?: boolean
           created_at?: string
@@ -554,6 +640,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      bank_auto_credit: { Args: Record<PropertyKey, never>; Returns: boolean }
       bank_clan_adjust: {
         Args: {
           _amount: number
@@ -603,10 +690,19 @@ export type Database = {
         }[]
       }
       bank_pick: { Args: { _data: Json; _keys: string[] }; Returns: Json }
+      bank_transfer: {
+        Args: { _amount: number; _note: string; _username: string }
+        Returns: Json
+      }
       bank_tx_id: { Args: { _prefix: string }; Returns: string }
       bank_wallet_apply: {
         Args: { _data: Json; _delta: number; _key: string; _tx: Json }
         Returns: Json
+      }
+      bank_week: { Args: { _data: Json }; Returns: Json }
+      cgc_grant_spins: {
+        Args: { _delta: number; _username: string }
+        Returns: number
       }
       clan_plan_access: {
         Args: { _clan_id: string; _write: boolean }
@@ -646,7 +742,12 @@ export type Database = {
         Returns: number
       }
       matvong_clear_history: { Args: Record<PropertyKey, never>; Returns: Json }
-      matvong_draw_clue: { Args: { _entry: Json }; Returns: Json }
+      matvong_clue_vault: { Args: Record<PropertyKey, never>; Returns: Json }
+      matvong_offer: {
+        Args: { _kw: string; _lvl: string; _reason: string }
+        Returns: Json
+      }
+      matvong_open: { Args: { _box: number }; Returns: Json }
       matvong_submit_deduction: {
         Args: { _clues: string; _content: string; _title: string }
         Returns: Json
@@ -665,7 +766,18 @@ export type Database = {
         }
         Returns: Json
       }
+      phh_add_guard: {
+        Args: { _data: Json; _qty: number; _unit: string }
+        Returns: Json
+      }
       phh_admin_state_view: { Args: { _doc: Json }; Returns: Json }
+      phh_clues_live: {
+        Args: { _all: boolean }
+        Returns: {
+          data: Json
+          id: number
+        }[]
+      }
       phh_is_auto_username: { Args: { _username: string }; Returns: boolean }
       phh_matvong_defaults: { Args: Record<PropertyKey, never>; Returns: Json }
       phh_matvong_normalize: { Args: { _state: Json }; Returns: Json }
@@ -673,6 +785,19 @@ export type Database = {
       phh_matvong_week_key: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      phh_order_status: {
+        Args: { _data: Json; _order_id: string; _status: string }
+        Returns: Json
+      }
+      phh_profile_payload: {
+        Args: {
+          _p: Omit<
+            Database["public"]["Tables"]["profiles"]["Row"],
+            Database["public"]["Tables"]["profiles"]["ComputedFields"]
+          >
+        }
+        Returns: Json
       }
       phh_provision_user: {
         Args: { _email: string; _name: string; _user_id: string }
@@ -749,12 +874,16 @@ export type Database = {
       }
       roulette_set_tqtp_weights: { Args: { _weights: Json }; Returns: boolean }
       roulette_spin_mv_demo: { Args: { _overstep: boolean }; Returns: boolean }
-      roulette_spin_tqtp: { Args: Record<PropertyKey, never>; Returns: number }
+      roulette_spin_tqtp: { Args: Record<PropertyKey, never>; Returns: Json }
       set_admin_role: {
         Args: { _enabled: boolean; _user_id: string }
         Returns: undefined
       }
       site_admin_state_read: { Args: Record<PropertyKey, never>; Returns: Json }
+      tcl_hire: {
+        Args: { _family: boolean; _note: string; _qty: number; _unit: string }
+        Returns: Json
+      }
       username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {

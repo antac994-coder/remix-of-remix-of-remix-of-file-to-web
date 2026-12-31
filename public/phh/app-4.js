@@ -288,6 +288,7 @@
       clan_not_found: 'Không tìm thấy thế lực này trên máy chủ.',
       clan_locked: 'Ngân hàng thế lực này đang bị QTV tạm khóa giao dịch.',
       invoice_not_pending: 'Đề nghị này đã được xử lý.',
+      requester_short_hk: 'Người đặt không còn đủ Hòa Kim cho đơn này.',
       bad_request: 'Vui lòng nhập đủ nội dung đề nghị.',
       too_many_pending: 'Bạn đang có quá nhiều đề nghị chờ duyệt. Hãy chờ Gia chủ / Quản lý xử lý bớt.'
     };

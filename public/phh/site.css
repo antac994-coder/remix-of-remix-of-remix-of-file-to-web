@@ -1129,8 +1129,12 @@
       color: var(--pine);
       background: rgba(230, 202, 148, 0.20);
     }
+    .tqtp-ring { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0.4rem; }
+    .tqtp-ring > .tqtp-cell { grid-area: var(--r) / var(--c); min-width: 0; overflow-wrap: anywhere; }
+    .tqtp-ring > .tqtp-hub { grid-area: 2 / 2 / 9 / 9; }
     .tqtp-cell { transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease; }
     .tqtp-cell.lit { background-color: var(--gold) !important; color: var(--pine-deep) !important; transform: scale(1.04); box-shadow: 0 0 0 2px #9b2f2c, 0 6px 14px rgba(201,168,110,0.38); z-index: 5; }
+    .tqtp-cell.won *, .tqtp-cell.lit * { color: inherit; }
     .tqtp-cell.won { background-color: var(--seal) !important; color: #e7dfd0 !important; box-shadow: 0 0 0 3px #e8cfa1, 0 12px 28px rgba(155,47,44,0.55); transform: scale(1.05); z-index: 10; }
   
     /* Upgraded Prefectures Map Styling — Harmonious Song Scroll Aesthetic */
@@ -2849,25 +2853,9 @@
 
     /* Thiên Quan Tứ Phúc ring on narrow screens: still a closed ring, 4 across and 6 down. */
     @media (max-width: 767px) {
-      .tqtp-ring.tqtp-ring { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
-      .tqtp-ring.tqtp-ring > .tqtp-hub { grid-area: 2 / 2 / 6 / 4; padding: 0.75rem 0.5rem; }
-      .tqtp-ring > .tqtp-cell { padding: 0.35rem 0.2rem; }
-      .tqtp-ring > [data-tqtp-idx='0'] { grid-area: 1 / 1; }
-      .tqtp-ring > [data-tqtp-idx='1'] { grid-area: 1 / 2; }
-      .tqtp-ring > [data-tqtp-idx='2'] { grid-area: 1 / 3; }
-      .tqtp-ring > [data-tqtp-idx='3'] { grid-area: 1 / 4; }
-      .tqtp-ring > [data-tqtp-idx='4'] { grid-area: 2 / 4; }
-      .tqtp-ring > [data-tqtp-idx='5'] { grid-area: 3 / 4; }
-      .tqtp-ring > [data-tqtp-idx='6'] { grid-area: 4 / 4; }
-      .tqtp-ring > [data-tqtp-idx='7'] { grid-area: 5 / 4; }
-      .tqtp-ring > [data-tqtp-idx='8'] { grid-area: 6 / 4; }
-      .tqtp-ring > [data-tqtp-idx='9'] { grid-area: 6 / 3; }
-      .tqtp-ring > [data-tqtp-idx='10'] { grid-area: 6 / 2; }
-      .tqtp-ring > [data-tqtp-idx='11'] { grid-area: 6 / 1; }
-      .tqtp-ring > [data-tqtp-idx='12'] { grid-area: 5 / 1; }
-      .tqtp-ring > [data-tqtp-idx='13'] { grid-area: 4 / 1; }
-      .tqtp-ring > [data-tqtp-idx='14'] { grid-area: 3 / 1; }
-      .tqtp-ring > [data-tqtp-idx='15'] { grid-area: 2 / 1; }
+      .tqtp-ring.tqtp-ring { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.3rem; }
+      .tqtp-ring > .tqtp-hub.tqtp-hub { grid-area: 2 / 2 / 13 / 5; padding: 0.75rem 0.5rem; }
+      .tqtp-ring > .tqtp-cell.tqtp-cell { grid-area: var(--mr) / var(--mc); padding: 0.3rem 0.15rem; }
     }
 
     /* Phones: tables marked by tables.js read as one card per row. */
@@ -2924,3 +2912,13 @@
     @media (min-width: 1536px) {
       #phh-root main .max-w-7xl { max-width: 84rem; }
     }
+
+/* Lot plans of the two prefectures */
+.phh-lots-scroll { overflow: auto; max-height: 80vh; background: #fffdf7; }
+.phh-lots { display: grid; min-width: calc(var(--cols) * 28px); grid-template-columns: repeat(var(--cols), minmax(28px, 1fr)); grid-template-rows: repeat(var(--rows), minmax(22px, auto)); }
+.phh-lots > div { display: flex; align-items: center; justify-content: center; text-align: center; border: 1px solid rgba(31, 41, 34, 0.22); margin: 0 -1px -1px 0; padding: 1px; font-size: 11px; line-height: 1.2; color: #1c2620; }
+.phh-lots > .phh-lots-dist { font-weight: 700; font-size: 12px; }
+.phh-lots > .phh-lots-tall { writing-mode: vertical-rl; }
+.phh-lots-tab { background: #faf6ee; color: #1c2620; min-height: 36px; }
+.phh-lots-tab.active { background: #1e3e33; color: #f2eadc; }
+.phh-lots-swatch { width: 14px; height: 14px; border: 1px solid rgba(31, 41, 34, 0.35); flex: none; }

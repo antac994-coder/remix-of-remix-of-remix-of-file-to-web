@@ -1474,6 +1474,18 @@
           <span class="adm-badge adm-badge-ok">Đúng quy ước PHH</span>
         </div>
 
+        ${canWheel ? `<form id="adm-cgc-grant-form" class="paper-card p-5 border-t-4 border-t-silk-gold space-y-3 text-xs">
+          <div>
+            <h3 class="font-serif-title text-lg font-bold text-ink">Cấp lượt quay cho tài khoản</h3>
+            <p class="text-ink-muted">Người chơi dùng lượt này ở vòng quay Thiên Quan Tứ Phúc. Nhập số âm để trừ.</p>
+          </div>
+          <div class="grid gap-2 sm:grid-cols-3">
+            <input name="username" required aria-label="Tên đăng nhập" placeholder="Tên đăng nhập" class="adm-input" />
+            <input name="delta" type="number" required min="-100" max="100" value="1" aria-label="Số lượt" class="adm-input" />
+            <button type="submit" class="bg-pine text-silk-light font-bold py-2 hover:bg-pine-mid">Cấp lượt</button>
+          </div>
+        </form>` : ''}
+
         <div class="grid gap-5 lg:grid-cols-5">
           <div class="lg:col-span-3 paper-card p-5 space-y-3 border-t-4 border-t-silk-gold">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/15 pb-2.5">
@@ -1562,6 +1574,14 @@
         </div>` : (canRates ? '<div class="paper-card p-4 text-xs text-seal">Chưa tải được bảng tỷ lệ riêng. Hãy tải lại trang.</div>' : '')}
       `;
 
+      document.getElementById('adm-cgc-grant-form')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const username = String(fd.get('username')).trim();
+        const total = await window.PHH_CLOUD?.roulette.grantSpins(username, Number(fd.get('delta')));
+        if (typeof total === 'number') showToast(`${username} hiện có ${total} lượt quay.`);
+      });
+
       document.getElementById('adm-tqtp-save')?.addEventListener('click', async () => {
         const inputs = Array.from(el.querySelectorAll('[data-tqtp-w]'));
         const weights = inputs.map(inp => {
@@ -1574,7 +1594,7 @@
         }
         const saved = await window.PHH_CLOUD?.roulette.setTqtpWeights(weights);
         if (!saved) return;
-        addLog('Chính Giác Cung', 'Cập nhật tỷ lệ quay TQTP', 'Đã lưu trọng số 16 ô trên máy chủ.');
+        addLog('Chính Giác Cung', 'Cập nhật tỷ lệ quay TQTP', 'Đã lưu trọng số 31 mức thưởng trên máy chủ.');
         if (window.PHH_REFRESH_SECRET_UI) window.PHH_REFRESH_SECRET_UI();
         showToast('Đã lưu tỷ lệ quay Thiên Quan Tứ Phúc.');
         renderAdmCgc(el);
@@ -2265,6 +2285,9 @@
         const pa = playerAccList.find(x => x.id === btn.dataset.plrEdit);
         if (!pa) return;
         const ast = pa.assets || { hb: 0, hk: 0, phuBac: 0, cd: 0, stipendHB: 0, deeds: 0 };
+        const prot = pa.protection || {};
+        const guardFields = [['tvcn', 'TVCN'], ['bhdd', 'BHDD cơ bản'], ['tusi', 'Tử sĩ'], ['amve', 'Ám vệ'], ['thive', 'Thị vệ'], ['hove', 'Hộ vệ'], ['giadinh', 'Gia đinh'], ['tucve', 'Túc vệ']];
+        const stipendRows = Object.values(BONG_LOC_FULL).flat().map(r => ({ label: [r[2], r[3], r[0]].filter(Boolean).join(' · '), pay: r[4] }));
         const body = `
           <form id="adm-plr-edit-form" class="space-y-3 text-xs">
             <div class="grid gap-2.5 sm:grid-cols-2">
@@ -2283,8 +2306,16 @@
               <div><label class="font-semibold text-ink-muted">Hòa Kim (HK)</label><input name="hk" type="number" value="${Number(ast.hk || 0)}" class="adm-input mt-1" /></div>
               <div><label class="font-semibold text-ink-muted">Phù Bạc (PB)</label><input name="phuBac" type="number" value="${Number(ast.phuBac || 0)}" class="adm-input mt-1" /></div>
               <div><label class="font-semibold text-ink-muted">Công đức (CĐ)</label><input name="cd" type="number" value="${Number(ast.cd || 0)}" class="adm-input mt-1" /></div>
-              <div><label class="font-semibold text-ink-muted">Bổng lộc / kỳ (HB)</label><input name="stipendHB" type="number" value="${Number(ast.stipendHB || 0)}" class="adm-input mt-1" /></div>
+              <div><label class="font-semibold text-ink-muted">Bổng lộc / tuần (HK)</label><input name="stipendHK" type="number" min="0" value="${Number(ast.stipendHK || 0)}" class="adm-input mt-1" /></div>
+              <div><label class="font-semibold text-ink-muted">Bổng lộc / tuần (HB)</label><input name="stipendHB" type="number" min="0" value="${Number(ast.stipendHB || 0)}" class="adm-input mt-1" /></div>
               <div><label class="font-semibold text-ink-muted">Khế ước / Lô đất</label><input name="deeds" type="number" value="${Number(ast.deeds || 0)}" class="adm-input mt-1" /></div>
+            </div>
+            <div><label class="font-semibold text-ink-muted" for="adm-plr-stipend">Điền bổng lộc theo bảng</label>
+              <input id="adm-plr-stipend" list="adm-plr-stipend-list" placeholder="Gõ tước, chức hoặc phẩm vị..." class="adm-input mt-1" />
+              <datalist id="adm-plr-stipend-list">${stipendRows.map(r => `<option value="${escapeHtml(r.label)}">${escapeHtml(r.pay)}</option>`).join('')}</datalist>
+              <p class="mt-1 text-[11px] text-ink-muted">Bổng lộc tự vào ví mỗi 7 ngày, bắt đầu 22/1.</p></div>
+            <div class="border-t border-ink/15 pt-2.5 grid gap-2.5 grid-cols-2 sm:grid-cols-4">
+              ${guardFields.map(([k, label]) => `<div><label class="font-semibold text-ink-muted">${label}</label><input name="prot_${k}" type="number" min="0" step="any" value="${Number(prot[k] || 0)}" class="adm-input mt-1" /></div>`).join('')}
             </div>
             <div><label class="font-semibold text-ink-muted">Ghi chú lý do điều chỉnh QTV</label><input name="reason" placeholder="VD: QTV duyệt hồ sơ / điều chỉnh số dư" class="adm-input mt-1" /></div>
             <div class="flex justify-end gap-2 border-t border-ink/15 pt-3">
@@ -2295,6 +2326,14 @@
         `;
         openModal(`QTV chỉnh sửa tài khoản: ${pa.username}`, body);
         document.getElementById('adm-plr-cancel')?.addEventListener('click', closeModal);
+        document.getElementById('adm-plr-stipend')?.addEventListener('change', e => {
+          const row = stipendRows.find(r => r.label === e.target.value);
+          if (!row) return;
+          const form = e.target.form;
+          const amount = unit => Number((row.pay.match(new RegExp('([\\d.]+)\\s*' + unit)) || ['', '0'])[1].replace(/\./g, '')) || 0;
+          form.elements.stipendHB.value = amount('HB');
+          form.elements.stipendHK.value = amount('HK');
+        });
         document.getElementById('adm-plr-edit-form')?.addEventListener('submit', e => {
           e.preventDefault();
           const fd = new FormData(e.target);
@@ -2304,7 +2343,10 @@
           pa.rank = String(fd.get('rank') || '').trim();
           pa.route = String(fd.get('route') || 'Phổ thông').trim();
           pa.profileStatus = String(fd.get('profileStatus') || 'Đã duyệt').trim();
+          pa.protection = Object.assign({}, prot, Object.fromEntries(guardFields.map(([k]) => [k, Math.max(0, Number(fd.get('prot_' + k)) || 0)])));
           pa.assets = {
+            ...ast,
+            stipendHK: Number(fd.get('stipendHK')) || 0,
             hb: Number(fd.get('hb')) || 0,
             hk: Number(fd.get('hk')) || 0,
             phuBac: Number(fd.get('phuBac')) || 0,

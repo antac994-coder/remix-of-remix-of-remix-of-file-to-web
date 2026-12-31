@@ -1407,7 +1407,7 @@
           <div class="mt-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-silk-gold/30 pb-2">
               <h4 class="font-serif-title text-lg font-bold text-silk-light">Tông thất &amp; Hoàng duệ công khai</h4>
-              <span class="text-[11px] text-ink-mist">Hồ sơ công khai</span>
+              <button type="button" data-ref-open="tieu-su-hoang-that" class="border border-silk-gold/50 bg-silk-gold px-3 py-1.5 text-xs font-bold text-pine-deep hover:bg-silk-light transition">Đọc tiểu sử đầy đủ</button>
             </div>
             <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               <div class="paper-card p-4 space-y-1.5 border-t-4 border-t-silk-gold">
@@ -1660,26 +1660,50 @@
     }
 
     // ==================== EMBEDDED DATASETS FROM USER ZIPS ====================
-    const MAT_VONG_DATA = [{"id": 1, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Hậu cung ma nữ", "lvl": "PHONG VĂN", "box": "BÓNG MA ÁO TRẮNG", "text": "Đêm nào đúng giờ Hợi tại hoa viên và đình cạnh ao sen cũng vang lên tiếng khóc thút thít ai oán, có bóng người mặc áo trắng lướt qua rồi biến mất.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 2, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Hậu cung ma nữ", "lvl": "PHONG VĂN", "box": "CUNG NHÂN MẤT TÍCH", "text": "Gần đây phòng giặt và phòng quét dọn liên tiếp có vài cung nhân biến mất không rõ tung tích, lời đồn trong cung đều nói bị ma nữ bắt hồn.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 3, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Hậu cung ma nữ", "lvl": "PHONG VĂN", "box": "XUẤT CUNG HÀNG THÁNG", "text": "A Trúc, cung nữ thân cận của Lan phi, mất tích ngay sau ngày cung nhân được phép xuất cung hằng tháng để mua sắm vật dụng.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 4, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Hậu cung ma nữ", "lvl": "PHONG VĂN", "box": "HƯƠNG LIỆU CỬA TÂY", "text": "Chủ quán tạp hóa đối diện cửa Tây nhớ rõ trưa hôm đó A Trúc từng ghé mua hai gói hương liệu rồi vội vã quay về hướng cổng cung.", "time": "Ngày 1 - Ngày 4", "acc": "20", "canDel": "KHÔNG", "delLim": "0"}, {"id": 5, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Hậu cung ma nữ", "lvl": "PHONG VĂN", "box": "TRẦN PHI ÉP CUNG", "text": "Trần phi từng sảy thai, vốn có hiềm khích chuyện cũ trong hậu cung nên đang lấy cớ cung nhân mất tích để gây sức ép đòi Hoàng hậu sớm khép án.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 6, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Hậu cung ma nữ", "lvl": "PHONG VĂN", "box": "MA MA SỐT SẮNG", "text": "Tào ma ma quản lý phòng giặt tỏ ra vô cùng sốt sắng hỗ trợ tìm kiếm A Trúc, nhưng lại liên tục dặn dò cung nhân không được đồn thổi chuyện ma quỷ.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 7, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Hậu cung ma nữ", "lvl": "GÀI", "box": "OÁN HỒN CUNG LẠNH", "text": "Đám thái giám quét dọn rỉ tai nhau rằng khu lãnh cung cũ có oán hồn cung phi bị xử tử từ thời Phủ Hách hiện về quấy nhiễu tân triều.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 8, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Hậu cung ma nữ", "lvl": "GÀI", "box": "TRẦN PHI BÁO THÙ", "text": "Lời đồn trà dư tửu hậu trong hậu cung cho rằng Trần phi muốn dằn mặt Hoàng hậu nên đã ngầm sai người bắt cóc cung nữ của Lan phi.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 9, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Cung nhân A Trúc", "lvl": "LƯỢC VỤ", "box": "SỔ CỬA TÂY SỬA", "text": "Sổ ghi chép xuất nhập tại cửa Tây có tên A Trúc lúc rời cung, nhưng dòng ghi giờ quay trở lại có vết cạo sửa và đè mực mới lên.", "time": "Ngày 1 - Ngày 5", "acc": "18", "canDel": "CHO PHÉP", "delLim": "10"}, {"id": 10, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Cung nhân A Trúc", "lvl": "LƯỢC VỤ", "box": "GIỎ ĐỒ AO SEN", "text": "Dưới đáy ao sen cạnh đình hoa viên vớt được chiếc giỏ mây của A Trúc còn nguyên hai gói hương liệu, mắc kèm một ống tre rỗng buộc dây gai.", "time": "Ngày 2 - Ngày 5", "acc": "18", "canDel": "CHO PHÉP", "delLim": "10"}, {"id": 11, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Cung nhân A Trúc", "lvl": "LƯỢC VỤ", "box": "ỐNG TRE THỦY ĐẠO", "text": "Khu vực quanh đình hoa viên nối thông với hệ thống ống dẫn thủy đạo cũ bỏ hoang; lính tuần từng thấy đoạn ống tre lạ giấu sát miệng cống ngầm.", "time": "Ngày 2 - Ngày 6", "acc": "15", "canDel": "CHO PHÉP", "delLim": "8"}, {"id": 12, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Cung nhân A Trúc", "lvl": "LƯỢC VỤ", "box": "GIẾNG CẠN LÃNH CUNG", "text": "Từ lối mòn hoa viên hướng về khu lãnh cung cũ có vệt bùn rêu kéo dài bất thường, dẫn thẳng tới miệng một chiếc giếng cạn ít người bén mảng.", "time": "Ngày 2 - Ngày 6", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 13, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Cung nhân A Trúc", "lvl": "LƯỢC VỤ", "box": "VẢI THÔ MÙI HƯƠNG", "text": "Ở hiện trường sót lại một mảnh vải thô màu trắng dệt theo kiểu riêng của các tín đồ đạo quán, trên sợi vải còn vương mùi hương trầm khá lạ.", "time": "Ngày 2 - Ngày 6", "acc": "15", "canDel": "CHO PHÉP", "delLim": "8"}, {"id": 14, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Cung nhân A Trúc", "lvl": "LƯỢC VỤ", "box": "HẸN HÒ HOA VIÊN", "text": "Cung nhân trực đêm từng thoáng thấy bóng một vị thân vương lén lút ra vào đình nghỉ mát ở hoa viên sau giờ Tuất, trùng lúc Hoàng hậu tạm hoãn lục soát.", "time": "Ngày 2 - Ngày 5", "acc": "12", "canDel": "KHÔNG", "delLim": "0"}, {"id": 15, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Cung nhân A Trúc", "lvl": "GÀI", "box": "LỆNH CẤM HOÀNG HẬU", "text": "Thị vệ tuần đêm rỉ tai nhau rằng Hoàng hậu từng ban mật lệnh hạn chế lính tuần bén mảng tới khu vực đình hoa viên và ao sen sau giờ Hợi.", "time": "Suốt vụ án", "acc": "20", "canDel": "KHÔNG", "delLim": "0"}, {"id": 16, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Cung nhân A Trúc", "lvl": "GÀI", "box": "THÂN PHẬN LAN PHI", "text": "Sổ sách cũ ghi nhận Lan phi thực chất là nghĩa nữ của một vị quan thời tiền triều Phủ Hách, gần đây có nhiều biểu hiện bất thường sau vụ mất tích.", "time": "Suốt vụ án", "acc": "18", "canDel": "KHÔNG", "delLim": "0"}, {"id": 17, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Chùa Thái Bình", "lvl": "PHÁ CỤC", "box": "CÂY TRÂM LIỄU MAI", "text": "Dưới khu vực lãnh cung cũ tìm thấy một cây trâm cài tóc kiểu dáng thời Phủ Hách; biên lai Nội vụ phủ ghi nhận kiểu trâm này từng cấp cho cung nhân tên Mai.", "time": "Ngày 3 - Ngày 7", "acc": "12", "canDel": "KHÔNG", "delLim": "0"}, {"id": 18, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Chùa Thái Bình", "lvl": "PHÁ CỤC", "box": "BI KỊCH NĂM XƯA", "text": "Bà Lưu, cung nhân già về hưu từ thời Phủ Hách, vẫn nhớ mười mấy năm trước từng có một cung nữ họ Liễu biến mất kỳ lạ kèm lời đồn hậu cung có ma ám.", "time": "Ngày 3 - Ngày 7", "acc": "12", "canDel": "KHÔNG", "delLim": "0"}, {"id": 19, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Chùa Thái Bình", "lvl": "PHÁ CỤC", "box": "TÍN VẬT CAO TAM", "text": "Trong phòng giặt của Tào ma ma có giấu một món tín vật cũ khắc chữ Cao theo lối chế tác thời tiền triều, dường như từng thuộc về một công tử Cao gia.", "time": "Ngày 4 - Ngày 7", "acc": "10", "canDel": "CHO PHÉP", "delLim": "5"}, {"id": 20, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Chùa Thái Bình", "lvl": "PHÁ CỤC", "box": "MẬT THƯ YẾN TIỆC", "text": "Một mảnh giấy gửi từ ngôi chùa Thái Bình Đạo ngoài thành nhắc tới việc chờ hậu cung rối loạn để thuận tiện hành sự vào đúng dịp triều đình mở yến tiệc.", "time": "Ngày 4 - Ngày 7", "acc": "10", "canDel": "CHO PHÉP", "delLim": "5"}, {"id": 21, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Chùa Thái Bình", "lvl": "PHÁ CỤC", "box": "THỊ VỆ KHAI THẬT", "text": "Thị vệ Trương gác cửa Tây gần đây bỗng dưng có khoản bạc lẻ tiêu xài bất minh và tỏ ra hoảng hốt mỗi khi có người nhắc tới cuốn sổ xuất nhập.", "time": "Ngày 3 - Ngày 7", "acc": "12", "canDel": "CHO PHÉP", "delLim": "6"}, {"id": 22, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Chùa Thái Bình", "lvl": "PHÁ CỤC", "box": "YẾN PHI TU HÀNH", "text": "Sau biến cố đầu triều, một vị cựu phi tần từng có họ hàng xa với Cao gia đã lui về tu hành tại chùa Thái Bình Đạo ngoài thành nhưng vẫn giữ liên lạc vào cung.", "time": "Ngày 4 - Ngày 7", "acc": "10", "canDel": "KHÔNG", "delLim": "0"}, {"id": 23, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Chùa Thái Bình", "lvl": "GÀI", "box": "GIÁO PHÁI MƯU PHẢN", "text": "Một bức sớ nháp tại chùa ngoài thành nhắc tới việc tập hợp tín đồ cũ của Thái Bình Đạo, dễ khiến người đọc nghi ngờ cả giáo phái đang mưu đồ lớn.", "time": "Suốt vụ án", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 24, "case": "VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO", "kw": "Chùa Thái Bình", "lvl": "GÀI", "box": "ĐỘC DƯỢC TRẦN GIA", "text": "Thầy thuốc thái y viện nhận xét trong số hương liệu vớt dưới ao sen có lẫn mùi thảo dược an thần vốn thường được dùng trong phủ đệ nhà Trần phi.", "time": "Suốt vụ án", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 25, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Bảo vật hoàng cung", "lvl": "PHONG VĂN", "box": "TIN ĐỒN BẢO VẬT", "text": "Giang hồ rộ tin đồn trong hoàng cung đang cất giữ kho báu lớn từ tiền triều, cấm quân lại lơ là nên lính canh phòng vệ các cửa rất lỏng lẻo.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 26, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Bảo vật hoàng cung", "lvl": "PHONG VĂN", "box": "YẾN TIỆC MỒI NHỬ", "text": "Triều đình bất ngờ mở đại yến trong cung, tuyên bố bất cứ hào kiệt nào vượt qua vòng lính canh tiến vào sảnh tiệc đều được ban thưởng trọng hậu.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 27, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Bảo vật hoàng cung", "lvl": "PHONG VĂN", "box": "TRUYỀN ĐƠN QUÂN KHỐ", "text": "Tại bàn quản kho ở Quân khố hoàng cung xuất hiện nhiều tờ truyền đơn phao tin ma quấy phá hậu cung, khiến tinh thần cấm quân trực đêm dao động.", "time": "Ngày 1 - Ngày 4", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 28, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Bảo vật hoàng cung", "lvl": "PHONG VĂN", "box": "PHỦ CAO NIÊM PHONG", "text": "Dinh thự Cao gia tại kinh thành bị niêm phong bỏ hoang từ sau cuộc thanh trừng đầu triều, bên ngoài vẫn còn dấu niêm phong của quân đội tân triều.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 29, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Bảo vật hoàng cung", "lvl": "PHONG VĂN", "box": "HÀN HUÂN LẬP CÔNG", "text": "Tướng quân Hàn Huân là người trực tiếp dẫn quân tiêu diệt Cao gia đầu triều và dâng sớ tố cáo gia tộc này tội mưu phản nên được trọng thưởng.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 30, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Bảo vật hoàng cung", "lvl": "PHONG VĂN", "box": "THẨM GIA QUY PHỤC", "text": "Thẩm gia vốn là thế gia quan văn tiền triều Phủ Hách, nhưng ngay khi tân triều thành lập đã lập tức quy phục và được cất nhắc vào vị trí trọng yếu.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 31, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Bảo vật hoàng cung", "lvl": "GÀI", "box": "BẢN ĐỒ KHO BÁU", "text": "Một tấm bản đồ vẽ sơ đồ hầm ngầm dưới Quân khố lan truyền ở chợ đen, chỉ dẫn vị trí được đồn là nơi cất giấu vàng bạc của tiên đế Phủ Hách.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 32, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Bảo vật hoàng cung", "lvl": "GÀI", "box": "DIỆP PHONG TỪ CHỐI", "text": "Quan văn tiền triều Diệp Phong từ chối mọi chức tước tân triều ban tặng và gần đây thường qua lại với nhóm hào kiệt giang hồ mới kéo về kinh thành.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 33, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Oan án Cao gia", "lvl": "LƯỢC VỤ", "box": "LỆNH BÀI CẤM QUÂN", "text": "Sổ sách Quân khố ghi nhận một vài lệnh bài tuần tra của cấm quân bị thất lạc và có dấu hiệu bị làm giả tuồn ra ngoài trước ngày mở đại yến.", "time": "Ngày 1 - Ngày 5", "acc": "18", "canDel": "CHO PHÉP", "delLim": "10"}, {"id": 34, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Oan án Cao gia", "lvl": "LƯỢC VỤ", "box": "MẬT CHỈ TÍCH LƯƠNG", "text": "Dưới từ đường phủ Cao gia hoang có dấu hiệu từng tồn tại một căn hầm bí mật cất giữ văn thư đóng ấn riêng của tiên đế Phủ Hách về việc tích lương.", "time": "Ngày 2 - Ngày 5", "acc": "15", "canDel": "CHO PHÉP", "delLim": "8"}, {"id": 35, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Oan án Cao gia", "lvl": "LƯỢC VỤ", "box": "NÉT CHỮ TỐ CÁO", "text": "Khi đặt bản sao tờ tố cáo Cao gia mưu phản cạnh sổ sách quân vụ cũ, người trong cuộc nhận ra lối viết và nét bút có điểm tương đồng kỳ lạ với một võ tướng đương triều.", "time": "Ngày 2 - Ngày 5", "acc": "15", "canDel": "CHO PHÉP", "delLim": "8"}, {"id": 36, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Oan án Cao gia", "lvl": "LƯỢC VỤ", "box": "BIÊN NHẬN THẨM PHỦ", "text": "Trong thư phòng phủ Thẩm gia có lưu giữ một bản sao tờ tố cáo Cao gia kèm theo ghi chép về một khoản bạc lớn chuyển tới từ một võ tướng.", "time": "Ngày 2 - Ngày 6", "acc": "14", "canDel": "CHO PHÉP", "delLim": "7"}, {"id": 37, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Oan án Cao gia", "lvl": "LƯỢC VỤ", "box": "VŨ KHÍ HÀNH LÝ", "text": "Trong đống hành lý của đoàn khách dự yến tiệc có giấu một thanh đoản đao khắc ký hiệu cổ của gia tộc họ Cao, cho thấy có người mang dấu tích Cao gia đã lọt vào cung.", "time": "Ngày 3 - Ngày 6", "acc": "14", "canDel": "CHO PHÉP", "delLim": "7"}, {"id": 38, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Oan án Cao gia", "lvl": "LƯỢC VỤ", "box": "HUYẾT THƯ HOÀI LỊCH", "text": "Kho hồ sơ mật Binh bộ còn lưu bản tấu sớ cầu viện đẫm máu gửi từ Thành An Quân năm 885 nhưng có dấu hiệu bị hoạn quan tiền triều gác lại.", "time": "Ngày 2 - Ngày 6", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 39, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Oan án Cao gia", "lvl": "GÀI", "box": "CỜ RÁCH D CHÂU", "text": "Một cựu binh Tận Trung quân lưu giữ lá cờ rách cuối cùng của Phủ Hách tại D châu, vẫn mang oán hận cho rằng Vương Việt đã bỏ mặc đồng đội năm xưa.", "time": "Suốt vụ án", "acc": "20", "canDel": "KHÔNG", "delLim": "0"}, {"id": 40, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Oan án Cao gia", "lvl": "GÀI", "box": "THÍCH KHÁCH GIANG HỒ", "text": "Lính gác cổng cung khai báo rằng đám người khả nghi lảng vảng quanh khu vực yến tiệc trông giống băng đảng thảo khấu miền Nam được thuê tới gây rối.", "time": "Suốt vụ án", "acc": "20", "canDel": "KHÔNG", "delLim": "0"}, {"id": 41, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Binh biến Hà Tây", "lvl": "PHÁ CỤC", "box": "THƯ CAO NHỊ GIA", "text": "Tại chòi người giữ mộ nghĩa trang Cao gia có cất một bức thư cũ nhắc tới việc người em thứ trong họ Cao từng qua lại với Hàn Huân vì lo cho con gái gả xa.", "time": "Ngày 3 - Ngày 7", "acc": "12", "canDel": "CHO PHÉP", "delLim": "6"}, {"id": 42, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Binh biến Hà Tây", "lvl": "PHÁ CỤC", "box": "THƯ CẦU CỨU LỜ", "text": "Trong đống thư từ cũ còn sót lại một phong thư của tiểu thư Cao gia gả sang nhà Chu Thâm gửi về kinh cầu cứu cho phụ thân nhưng không có hồi âm.", "time": "Ngày 3 - Ngày 7", "acc": "12", "canDel": "CHO PHÉP", "delLim": "6"}, {"id": 43, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Binh biến Hà Tây", "lvl": "PHÁ CỤC", "box": "CON TIN CHU KHẢI", "text": "Chiếu chỉ năm 895 trong kho hồ sơ ghi lại việc triều đình Phủ Hách từng triệu công thần Chu Khải về kinh giữa lúc chiến sự Hà Tây đang căng thẳng.", "time": "Ngày 3 - Ngày 7", "acc": "10", "canDel": "KHÔNG", "delLim": "0"}, {"id": 44, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Binh biến Hà Tây", "lvl": "PHÁ CỤC", "box": "ĐƠN THUỐC CHU THÂM", "text": "Biên bản khám nghiệm và đơn thuốc năm 899 trong kho mật Binh bộ ghi chép những chi tiết bất thường quanh cái chết của công thần Chu Thâm trước khi bị kết tội.", "time": "Ngày 3 - Ngày 7", "acc": "10", "canDel": "CHO PHÉP", "delLim": "5"}, {"id": 45, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Binh biến Hà Tây", "lvl": "PHÁ CỤC", "box": "BẤT HÒA VƯƠNG TÀI", "text": "Cựu binh Hà Tây kể lại rằng từ thời binh biến, Vương Việt và Vương Tài đã có quan điểm trái ngược nhau về việc dùng vũ lực hay hòa hoãn với Nam Quốc.", "time": "Ngày 4 - Ngày 7", "acc": "10", "canDel": "KHÔNG", "delLim": "0"}, {"id": 46, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Binh biến Hà Tây", "lvl": "PHÁ CỤC", "box": "MẬT LỆNH RÚT QUÂN", "text": "Mật lệnh điều quân biên ải năm 885 có ấn triều Phủ Hách cho thấy nguồn cơn dẫn tới thảm cảnh tại Thành An Quân trước khi Vương Việt khởi binh.", "time": "Ngày 4 - Ngày 7", "acc": "10", "canDel": "KHÔNG", "delLim": "0"}, {"id": 47, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Binh biến Hà Tây", "lvl": "GÀI", "box": "THƯ CẦU VIỆN GIẢ", "text": "Một bản sao tấu sớ lưu truyền ở quán trọ ngoại thành rêu rao rằng chính Vương Việt đã chặn đường lương thảo của Hoài Lịch để mưu đoạt binh quyền Hà Tây.", "time": "Suốt vụ án", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 48, "case": "VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH", "kw": "Binh biến Hà Tây", "lvl": "GÀI", "box": "TÀN DƯ HỌ CAO", "text": "Lời khai của một tên lính gác cổng thành cho rằng người của Cao gia vẫn đang chiêu mộ tử sĩ ngoài thành để tập kích hoàng cung thêm lần nữa.", "time": "Suốt vụ án", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 49, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Lâm Bách Thanh Châu", "lvl": "PHONG VĂN", "box": "ĐỒNG DAO TRƯỜNG SINH", "text": "Bài đồng dao trẻ con hát khắp chợ Thanh Châu mỉa mai tân đế tích lương cầu thuốc trường sinh, bòn rút từng đồng tiền cũ của dân nghèo.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 50, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Lâm Bách Thanh Châu", "lvl": "PHONG VĂN", "box": "SẠP PHÁT LƯƠNG DÂN", "text": "Lâm Bách bán sạch gia sản dựng sạp phát cháo gạo miễn phí cho dân đói Thanh Châu, ban đêm còn dạy trai tráng quyền cước tự vệ trước gia đinh Thượng gia.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 51, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Lâm Bách Thanh Châu", "lvl": "PHONG VĂN", "box": "TỜ SẤM TRÀ QUÁN", "text": "Tờ sấm truyền lời đồn trường sinh dán tại trà quán Thanh Châu có nét chữ sắc sảo kèm thói quen móc đuôi chữ đặc trưng; người rao tin khai được thuê từ phủ lớn.", "time": "Ngày 1 - Ngày 4", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 52, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Lâm Bách Thanh Châu", "lvl": "PHONG VĂN", "box": "NHÀ BỐN PHÒNG NGỦ", "text": "Nhà riêng của Lâm Bách chỉ có hai mẹ con sinh sống nhưng lại bố trí tới bốn phòng ngủ riêng biệt, trong đó có một căn phòng khóa kín phủ bụi dày.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 53, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Lâm Bách Thanh Châu", "lvl": "PHONG VĂN", "box": "QUAN PHỦ CƯỚP TIỀN", "text": "Nho sinh địa phương tố cáo quan tham Thanh Châu lợi dụng lệnh đổi tiền tỉ giá một phần ba để tịch thu trắng trợn tiền cũ của dân, phạt trượng người làm thơ than oán.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 54, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Lâm Bách Thanh Châu", "lvl": "PHONG VĂN", "box": "ĐẦU CƠ LƯƠNG THỰC", "text": "Kho lương Thượng gia tại Thanh Châu chất đầy thóc gạo, củi gỗ gom giá rẻ; Thượng gia chủ tỏ ra căm ghét Lâm Bách vì việc phát lương miễn phí làm tụt giá lúa.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 55, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Lâm Bách Thanh Châu", "lvl": "GÀI", "box": "QUAN THANH QUA LẠI", "text": "Lính tuần khai báo từng bắt gặp một viên thanh quan địa phương lén lút ra vào nhà riêng của Lâm Bách vào ban đêm như đang bàn chuyện kín.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 56, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Lâm Bách Thanh Châu", "lvl": "GÀI", "box": "BÀI THƠ PHẢN LOẠN", "text": "Trong hòm sách của nhóm nho sinh hay tụ tập gần sạp phát lương có nhiều bài thơ châm biếm thời cuộc, bị nghi là văn thư kích động dân biến.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 57, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Thân phận Lâm Bách", "lvl": "LƯỢC VỤ", "box": "BÙA XÓA CHỮ QUYỀN", "text": "Trong chiếc gối ở phòng ngủ bỏ trống của nhà Lâm Bách giấu tấm bùa bình an đã sờn, ngay dòng cầu phúc có vết dao cạo và mực nhòe xóa mất một chữ.", "time": "Ngày 1 - Ngày 5", "acc": "18", "canDel": "CHO PHÉP", "delLim": "10"}, {"id": 58, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Thân phận Lâm Bách", "lvl": "LƯỢC VỤ", "box": "BỨC HỌA LIỆT LAO", "text": "Bức tranh thủy mặc giấu dưới tủ giường phòng Lâm Thu vẽ song sắt nhà tù cùng hai biểu tượng giáo phái chồng lên nhau và hình bàn chân có chấm mực đỏ.", "time": "Ngày 2 - Ngày 5", "acc": "15", "canDel": "CHO PHÉP", "delLim": "8"}, {"id": 59, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Thân phận Lâm Bách", "lvl": "LƯỢC VỤ", "box": "HỒ SƠ NỮ TÙ", "text": "Biên bản mật tại kho hồ sơ nhà tù Liệt Lao có nhắc tới một nữ tù nhân mang bí danh \"Hoa Mùa Gặt - Hai Mảnh Ngọc\" từng bị giam giữ tại đây năm xưa.", "time": "Ngày 2 - Ngày 6", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 60, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Thân phận Lâm Bách", "lvl": "LƯỢC VỤ", "box": "NGỌC THẬT KHÁC VÂN", "text": "Nửa mặt dây chuyền ngọc mà Lâm Thu để lại cho Lâm Bách có đường vân tự nhiên sắc nét, trông có vẻ khác biệt so với miếng ngọc gửi kèm tờ tố cáo.", "time": "Ngày 2 - Ngày 5", "acc": "16", "canDel": "CHO PHÉP", "delLim": "8"}, {"id": 61, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Thân phận Lâm Bách", "lvl": "LƯỢC VỤ", "box": "SỔ ĐẦU CƠ THƯỢNG", "text": "Sổ sách phòng sư gia Thượng phủ ghi chép các khoản gom lương bất thường kèm vài phong thư trao đổi tin tức quân vụ với người thân làm tướng ngoài biên.", "time": "Ngày 2 - Ngày 6", "acc": "14", "canDel": "CHO PHÉP", "delLim": "7"}, {"id": 62, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Thân phận Lâm Bách", "lvl": "LƯỢC VỤ", "box": "LỄ HỘI TẨY TỘI", "text": "Tàn dư tín đồ tại đền Thái Bình Đạo kể rằng năm xưa ở Lễ hội tẩy tội, Lâm Thu vừa nhìn thấy Bách Hải bước lên đài liền biến sắc rồi đổ bệnh sau đó.", "time": "Ngày 2 - Ngày 6", "acc": "15", "canDel": "CHO PHÉP", "delLim": "7"}, {"id": 63, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Thân phận Lâm Bách", "lvl": "GÀI", "box": "VŨ KHÍ DƯỚI HẦM", "text": "Lời khai của một gia nhân cũ khẳng định dưới nền đất sạp phát lương của Lâm Bách có chôn giấu binh khí để chuẩn bị cho việc khởi sự.", "time": "Suốt vụ án", "acc": "20", "canDel": "KHÔNG", "delLim": "0"}, {"id": 64, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Thân phận Lâm Bách", "lvl": "GÀI", "box": "TÀN DƯ HỘI KÍN", "text": "Dân quanh đền Thái Bình Đạo bỏ hoang kể rằng thỉnh thoảng thấy bóng người có dáng dấp giống Lâm Bách lén lui tới khu vực này vào đêm khuya.", "time": "Suốt vụ án", "acc": "20", "canDel": "KHÔNG", "delLim": "0"}, {"id": 65, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Âm mưu Thanh Châu", "lvl": "PHÁ CỤC", "box": "THƯ TAY TRẦN PHI", "text": "Một mảnh thư mật thu được từ đường dây Thượng gia có đóng dấu ấn riêng của một phi tần trong cung, nhắc tới việc đẩy trách nhiệm sang Lâm Bách.", "time": "Ngày 3 - Ngày 7", "acc": "12", "canDel": "CHO PHÉP", "delLim": "6"}, {"id": 66, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Âm mưu Thanh Châu", "lvl": "PHÁ CỤC", "box": "NGÂN PHIẾU VƯƠNG LỘC", "text": "Sổ tài vụ tại một phủ thân vương ở kinh thành có ghi chép khoản ngân phiếu lớn chuyển về Thanh Châu đúng thời điểm bài đồng dao trường sinh xuất hiện.", "time": "Ngày 3 - Ngày 7", "acc": "10", "canDel": "CHO PHÉP", "delLim": "5"}, {"id": 67, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Âm mưu Thanh Châu", "lvl": "PHÁ CỤC", "box": "THẤU KÍNH DIỆU VỌNG", "text": "Trên đỉnh Diệu Vọng Tháp thuộc phế tích Chính Giác Cung còn sót lại một mảnh thấu kính pha lê lạ đặt hướng thẳng về phía mặt trời lúc giữa trưa.", "time": "Ngày 3 - Ngày 7", "acc": "12", "canDel": "CHO PHÉP", "delLim": "6"}, {"id": 68, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Âm mưu Thanh Châu", "lvl": "PHÁ CỤC", "box": "CAM KẾT HƠ LỬA", "text": "Tờ giấy cam kết tìm thấy trong hang động vùng lân cận nhắc tới việc đổi đôi mắt sáng để hộ tống sứ thần; chất giấy có mùi thuốc đặc biệt như giấu chữ ẩn.", "time": "Ngày 4 - Ngày 7", "acc": "10", "canDel": "KHÔNG", "delLim": "0"}, {"id": 69, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Âm mưu Thanh Châu", "lvl": "PHÁ CỤC", "box": "MẬT LỆNH SỨ THẦN", "text": "Tài liệu ngoại giao triều Phủ Hách có ghi chép về mật vụ liên quan tới đoàn sứ thần Bắc Quốc năm xưa, có nhắc tới danh hiệu cao nhân Vạn Phúc.", "time": "Ngày 3 - Ngày 7", "acc": "12", "canDel": "KHÔNG", "delLim": "0"}, {"id": 70, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Âm mưu Thanh Châu", "lvl": "PHÁ CỤC", "box": "DI VẬT THỊNH THÔN", "text": "Bộ hỉ phục minh hôn bỏ lại ở Vương phủ cũ cùng cuốn nhật ký chôn dưới đất tại Thịnh gia thôn hé lộ mối liên hệ giữa một cô gái họ Lâm và vùng đất này.", "time": "Ngày 4 - Ngày 7", "acc": "10", "canDel": "KHÔNG", "delLim": "0"}, {"id": 71, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Âm mưu Thanh Châu", "lvl": "GÀI", "box": "ẤN TÍN BẮC QUỐC", "text": "Tại hang đá ngoại vi Thanh Châu tìm thấy một mảnh thẻ bài bằng đồng khắc hoa văn thảo nguyên Bắc Quốc, nghi là tín vật liên lạc với ngoại bang.", "time": "Suốt vụ án", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 72, "case": "VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)", "kw": "Âm mưu Thanh Châu", "lvl": "GÀI", "box": "MẬT THƯ HOÀNG HẬU", "text": "Một phong thư không ký tên tìm thấy ở trạm dịch Thanh Châu nhắc tới việc nội cung sẽ xin giảm tội nếu kế hoạch thất bại, dễ gây hiểu lầm về người đứng sau.", "time": "Suốt vụ án", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 73, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Long Vương Hoàng Hà", "lvl": "PHONG VĂN", "box": "TỤC THỈNH LONG VƯƠNG", "text": "Dân làng Bá gia ven sông Hoàng Hà tin rằng năm nào Bá gia lập đàn thỉnh Long Vương hiển linh thì mưa thuận gió hòa, còn năm nào bỏ lễ thì đê vỡ lũ tràn.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 74, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Long Vương Hoàng Hà", "lvl": "PHONG VĂN", "box": "TIẾNG TRỐNG GÃY TAY", "text": "Lão ngư phủ làng Bá gia kể mười năm trước trong trận đại hồng thủy, nữ lang y Lý Hiểu đã đánh trống cầu cứu triều đình đến gãy tay nhưng không thấy ai tới.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 75, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Long Vương Hoàng Hà", "lvl": "PHONG VĂN", "box": "BÁ VINH HẾT THUỐC", "text": "Gia chủ Bá Vinh vốn mang bệnh nặng lâu năm, vào đúng đợt lũ lớn mười năm trước đã qua đời trong cảnh kiệt quệ vì trong phủ cạn sạch tiền mua thuốc.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 76, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Long Vương Hoàng Hà", "lvl": "PHONG VĂN", "box": "CÁI CHẾT NGÀY MƯA", "text": "Lý Hiểu, thê tử của Bá Vinh và là sư phụ của Trịnh Huy, mất tích trong một ngày mưa nhỏ khi đi kiểm tra đê hạ lưu; dân làng sau đó vớt được một thi thể nữ.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 77, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Long Vương Hoàng Hà", "lvl": "PHONG VĂN", "box": "MỘT MẢNH HỒ SƠ", "text": "Trong thư phòng phủ Bá gia cũ vẫn còn lưu giữ những phong thư cầu cứu đê điều gửi về kinh thành thời Phủ Hách nhưng bị đóng dấu trả về nguyên vẹn.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 78, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Long Vương Hoàng Hà", "lvl": "PHONG VĂN", "box": "KỶ LUẬT LÀNG BÁ", "text": "Người dân tại các thôn xóm quanh Bá phủ sống rất đoàn kết và kín tiếng, tuyệt đối không tiết lộ chuyện nội bộ trong làng hay những người từng qua lại với phu nhân.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 79, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Long Vương Hoàng Hà", "lvl": "GÀI", "box": "LỜI NGUYỀN HÀ BÁ", "text": "Thầy cúng trong vùng phao tin sở dĩ đê Hoàng Hà hay vỡ là do Lý Hiểu lúc sinh thời tự ý bãi bỏ lễ tế thần cá, chọc giận Long Vương giáng họa xuống dân làng.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 80, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Long Vương Hoàng Hà", "lvl": "GÀI", "box": "THỦY QUÁI HẠ LƯU", "text": "Đám thuyền chài kể vào những đêm sương mù ở khúc sông hạ lưu thường thấy bóng thuyền đen lướt không tiếng động, đồn rằng oan hồn vợ chồng Bá gia hiện về.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 81, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bá phủ đê điều", "lvl": "LƯỢC VỤ", "box": "HŨ THUỐC NHUỘM CÁ", "text": "Trong gian bếp bỏ hoang mười năm của Bá phủ cất giữ hàng chục hũ bột màu thực phẩm đóng mạng nhện kèm một cuốn sách cũ ghi chép về giống cá chép.", "time": "Ngày 1 - Ngày 5", "acc": "18", "canDel": "KHÔNG", "delLim": "0"}, {"id": 82, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bá phủ đê điều", "lvl": "LƯỢC VỤ", "box": "CÁ CHÉP VẢY BÙN", "text": "Kiểm tra bể thả lễ vật tại Miếu Long Vương phát hiện con cá chép màu vàng vừa được thay mới, dưới lớp vảy vẫn còn dính bùn đất của ao nuôi bình thường.", "time": "Ngày 1 - Ngày 5", "acc": "18", "canDel": "CHO PHÉP", "delLim": "9"}, {"id": 83, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bá phủ đê điều", "lvl": "LƯỢC VỤ", "box": "ĐÊ GỖ MỤC ĐẤT", "text": "Khảo sát thực địa đoạn đê Hoàng Hà cho thấy phần lõi bên trong không được kè đá kiên cố như sổ sách báo cáo mà độn nhiều gỗ mục lẫn đất bùn.", "time": "Ngày 2 - Ngày 6", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 84, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bá phủ đê điều", "lvl": "LƯỢC VỤ", "box": "SỔ RÚT TIỀN ĐÊ", "text": "Sổ sách tại Kho tiền đê ven sông ghi chép nhiều khoản chi vật liệu đắp đê không khớp thực tế, số bạc chênh lệch đều được chuyển sang một quỹ riêng.", "time": "Ngày 2 - Ngày 6", "acc": "15", "canDel": "CHO PHÉP", "delLim": "8"}, {"id": 85, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bá phủ đê điều", "lvl": "LƯỢC VỤ", "box": "CAM KẾT PHỦ HÁCH", "text": "Tờ cam kết cất trong tư phòng Bá phủ ghi rõ triều Phủ Hách hứa ứng cứu khi có tiếng trống cầu viện, phía dưới có dấu lăn tay của hai vị quan thời trước.", "time": "Ngày 2 - Ngày 6", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 86, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bá phủ đê điều", "lvl": "LƯỢC VỤ", "box": "THƯ MƯU SĨ TRẦN", "text": "Tại Kho tiền đê lưu giữ nhiều bức thư trao đổi giữa Bá gia và một mưu sĩ họ Trần, bàn về cách dẫn dụ đàn cá và giữ kỷ luật ngầm trong các thôn xóm.", "time": "Ngày 2 - Ngày 6", "acc": "14", "canDel": "CHO PHÉP", "delLim": "7"}, {"id": 87, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bá phủ đê điều", "lvl": "GÀI", "box": "BẢN VẼ ĐÊ CŨ", "text": "Một bản đồ thủy lợi cũ tìm thấy ở nha môn địa phương nhận định nguyên nhân vỡ đê mười năm trước hoàn toàn do dòng chảy đổi hướng tự nhiên.", "time": "Suốt vụ án", "acc": "20", "canDel": "KHÔNG", "delLim": "0"}, {"id": 88, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bá phủ đê điều", "lvl": "GÀI", "box": "THƯ BÁ VINH NỢ", "text": "Giấy vay nợ giả mạo mang tên Bá Vinh được cài trong hòm sách cũ nhằm hướng điều tra sang việc Bá gia chủ tự ôm tiền đê đi trả nợ cờ bạc.", "time": "Suốt vụ án", "acc": "20", "canDel": "KHÔNG", "delLim": "0"}, {"id": 89, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bí mật Lý Hiểu", "lvl": "PHÁ CỤC", "box": "HỒ CẠN HẠ LƯU", "text": "Khảo sát địa hình cho thấy nhánh sông Hoàng Hà tại đoạn Lý Hiểu mất tích vốn đổ thẳng vào một lòng hồ nhỏ từng cạn trơ đáy vào đúng mùa khô mười năm trước.", "time": "Ngày 3 - Ngày 7", "acc": "12", "canDel": "KHÔNG", "delLim": "0"}, {"id": 90, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bí mật Lý Hiểu", "lvl": "PHÁ CỤC", "box": "XÁC NỮ VÔ DANH", "text": "Biên bản khám nghiệm của dân làng mười năm trước ghi rõ thi thể nữ nhặt được trên ghềnh đá đã biến dạng khó nhận diện dung mạo, chỉ dựa vào y phục để chôn cất.", "time": "Ngày 3 - Ngày 7", "acc": "12", "canDel": "KHÔNG", "delLim": "0"}, {"id": 91, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bí mật Lý Hiểu", "lvl": "PHÁ CỤC", "box": "THƯ TÌNH VƯƠNG TÀI", "text": "Nhật ký bí mật giấu trong nhà cũ Lý Hiểu nhắc tới mối giao tình thư tín sâu đậm giữa bà và một vị tông thất thời Phủ Hách trước khi về làm dâu Bá gia.", "time": "Ngày 3 - Ngày 7", "acc": "10", "canDel": "CHO PHÉP", "delLim": "5"}, {"id": 92, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bí mật Lý Hiểu", "lvl": "PHÁ CỤC", "box": "BÁN SẢN GIẢ CHẾT", "text": "Sổ chi tiêu cá nhân cho thấy ngay trước trận lũ mười năm trước, Lý Hiểu đã bất ngờ bán sạch toàn bộ gia sản dưới danh nghĩa làm từ thiện cứu dân.", "time": "Ngày 4 - Ngày 7", "acc": "10", "canDel": "CHO PHÉP", "delLim": "5"}, {"id": 93, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bí mật Lý Hiểu", "lvl": "PHÁ CỤC", "box": "MẠNG LƯỚI DÂN BINH", "text": "Thư mật điều phối từ Kho tiền đê nhắc tới việc huấn luyện các đội tự vệ vũ trang dọc tuyến làng từ Hoàng Hà kéo dài về tới trang viên ngoại thành kinh thành.", "time": "Ngày 3 - Ngày 7", "acc": "12", "canDel": "CHO PHÉP", "delLim": "6"}, {"id": 94, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bí mật Lý Hiểu", "lvl": "PHÁ CỤC", "box": "SỰ THẬT GẠCH ĐỎ", "text": "Trong đống giấy tờ cũ ở Trịnh phủ có một bức thư cầu cứu vùng Hoàng Hà bị gạch mực đỏ, cho thấy hồ sơ này từng bị chặn lại từ bên trong triều đình.", "time": "Ngày 4 - Ngày 7", "acc": "10", "canDel": "CHO PHÉP", "delLim": "5"}, {"id": 95, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bí mật Lý Hiểu", "lvl": "GÀI", "box": "MỘ PHẦN ĐỔI CHỦ", "text": "Lời đồn từ một đạo sĩ vân du cho rằng Lý Hiểu đã được cao nhân Thái Bình Đạo cứu sống và đưa lên núi tu hành ẩn dật, không còn vướng bụi trần.", "time": "Suốt vụ án", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 96, "case": "ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU", "kw": "Bí mật Lý Hiểu", "lvl": "GÀI", "box": "DI CHÚC TRỊNH HUY", "text": "Một tờ giấy nháp nét chữ giống Trịnh Huy viết rằng mọi việc tích lương ở Hoàng Hà đều do một mình hắn tự ý làm để báo thù cho sư phụ.", "time": "Suốt vụ án", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 97, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kim Sinh Phủ Bạc", "lvl": "PHONG VĂN", "box": "ÁM THỊ PHIẾU ĐEN", "text": "Tại hẻm bến Chợ đen lưu hành loại tiền giấy và thẻ bài giao dịch ngầm gọi là Ám Thị Phiếu, khi soi dưới ánh đèn thấy dấu triện mờ hình đầu gấu ở góc khuất.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 98, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kim Sinh Phủ Bạc", "lvl": "PHONG VĂN", "box": "CHÉN VÀNG SINH TIỀN", "text": "Giang hồ kinh thành xôn xao tin đồn về Kim Sinh Chén có khả năng tự hô biến ra tiền Phủ Bạc thật, vừa xuất hiện gây náo loạn tại Phượng Hoàng Lâu và Chợ kinh thành.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 99, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kim Sinh Phủ Bạc", "lvl": "PHONG VĂN", "box": "ĐỐNG CỦI TẠO KHÓI", "text": "Trong vụ rải tiền gây bạo loạn lần hai giữa Chợ kinh thành, kẻ bịt mặt đã đốt một đống củi khô chuẩn bị sẵn tạo khói dày đặc rồi tẩu thoát về hướng ngoại thành.", "time": "Ngày 1 - Ngày 4", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 100, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kim Sinh Phủ Bạc", "lvl": "PHONG VĂN", "box": "SÁP ONG DƯỚI BÀN", "text": "Dưới gầm bàn diễn trò tại Phượng Hoàng Lâu còn sót lại mảnh giấy dầu, vết sáp ong và mùi dầu thơm đặc trưng, chứng tỏ chiếc chén vàng đã bị mang đi.", "time": "Ngày 1 - Ngày 4", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 101, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kim Sinh Phủ Bạc", "lvl": "PHONG VĂN", "box": "CHỢ ĐÊM NGÀI GẤU", "text": "Bà X ở khu phố nghèo tiết lộ sau giờ Tý tại hẻm lụp xụp gần bến có người của \"Ngài Gấu\" mặc áo đỏ sẫm thêu hình gấu đổi gạo khoai lấy Phủ Bạc tới trước 3 giờ sáng.", "time": "Ngày 1 - Ngày 5", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 102, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kim Sinh Phủ Bạc", "lvl": "PHONG VĂN", "box": "PHÔI BINH KHÍ MỚI", "text": "Tại lò rèn bỏ hoang ở ngoại thành phát hiện nhiều phôi binh khí đúc dở mép rèn còn mới tinh, làm từ đồng sắt thu gom trong dân và sắt pha kim loại lạ.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 103, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kim Sinh Phủ Bạc", "lvl": "GÀI", "box": "THẦN VẬT NAM QUỐC", "text": "Thương nhân buôn đường dài truyền tai nhau Kim Sinh Chén là bảo vật trấn quốc của Nam Quốc có linh khí tự sinh tiền bạc, ai sở hữu sẽ nắm giữ thiên mệnh.", "time": "Suốt vụ án", "acc": "30", "canDel": "KHÔNG", "delLim": "0"}, {"id": 104, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kim Sinh Phủ Bạc", "lvl": "GÀI", "box": "BĂNG CƯỚP CHỢ ĐEN", "text": "Lính tuần nha môn Phủ doãn khẳng định hai vụ náo loạn rải tiền ở Phượng Hoàng Lâu và Chợ kinh thành đều do băng đảng buôn tiền giả ở Chợ đen dàn dựng.", "time": "Suốt vụ án", "acc": "25", "canDel": "KHÔNG", "delLim": "0"}, {"id": 105, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Đường dây Sinh Kim", "lvl": "LƯỢC VỤ", "box": "TIỀN SẮT NAM CHÂM", "text": "Khi dùng đá nam châm rà qua số tiền Phủ Bạc thu được ngoài chợ, nhiều đồng tiền bị hút dính chặt do có lõi sắt pha chế khác với tiền đồng đúc thông thường.", "time": "Ngày 1 - Ngày 5", "acc": "18", "canDel": "KHÔNG", "delLim": "0"}, {"id": 106, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Đường dây Sinh Kim", "lvl": "LƯỢC VỤ", "box": "TRANG SỔ BỊ XÉ", "text": "Sổ khách quý đêm diễn trò tại Phượng Hoàng Lâu bị giật rách một trang, nhưng vết mực hằn trên trang sau để lại nét chữ ký quen thuộc của quản sự một phủ thân vương.", "time": "Ngày 2 - Ngày 5", "acc": "15", "canDel": "CHO PHÉP", "delLim": "8"}, {"id": 107, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Đường dây Sinh Kim", "lvl": "LƯỢC VỤ", "box": "SỔ PHỦ DOÃN SỬA", "text": "Sổ thu hồi tiền cũ tại Nha môn Phủ doãn bị tẩy xóa đứt đoạn ở mục tỉ lệ đổi một phần ba, có chữ ký và ấn triện của Kinh thành Phủ doãn Tôn Luận.", "time": "Ngày 2 - Ngày 5", "acc": "15", "canDel": "CHO PHÉP", "delLim": "8"}, {"id": 108, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Đường dây Sinh Kim", "lvl": "LƯỢC VỤ", "box": "TÚI VÀNG CỔNG SAU", "text": "Dưới lớp đất ở cửa sổ hậu Quốc khố chôn giấu một túi vàng; thị vệ khai bị kẻ dáng mảnh khảnh, giọng lơ lớ ép mở đường đúng lúc Công chúa A gọi lính vì gặp ma.", "time": "Ngày 2 - Ngày 6", "acc": "15", "canDel": "CHO PHÉP", "delLim": "7"}, {"id": 109, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Đường dây Sinh Kim", "lvl": "LƯỢC VỤ", "box": "THƯ TÌNH VẠT ÁO", "text": "May giấu trong vạt bộ y phục cũ của Công chúa A trước ngày đi hòa thân Nam Quốc có bức thư tình nét chữ quen thuộc của một vị quan trẻ ở Hộ bộ.", "time": "Ngày 2 - Ngày 6", "acc": "14", "canDel": "CHO PHÉP", "delLim": "7"}, {"id": 110, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Đường dây Sinh Kim", "lvl": "LƯỢC VỤ", "box": "KHUÔN ĐÚC TRẢ VÀNG", "text": "Thợ rèn tại xưởng đúc lậu ngoại thành khai nhận có kẻ đeo mặt nạ mang vàng ròng đến thuê rèn đao kiếm giáo mác từ đồng thu gom và sắt pha nhập lậu.", "time": "Ngày 2 - Ngày 6", "acc": "15", "canDel": "CHO PHÉP", "delLim": "8"}, {"id": 111, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Đường dây Sinh Kim", "lvl": "GÀI", "box": "SỔ HỘ BỘ SAI", "text": "Một bản sao kê kho lương ở Hộ bộ bị chỉnh sửa ngày tháng nhằm hướng nghi ngờ rằng chính Hộ bộ Thị lang Trịnh Huy là kẻ cầm đầu đường dây tiền cấm.", "time": "Suốt vụ án", "acc": "20", "canDel": "KHÔNG", "delLim": "0"}, {"id": 112, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Đường dây Sinh Kim", "lvl": "GÀI", "box": "THỊ VỆ TỰ SÁT", "text": "Lời khai của đội trưởng cấm quân cho rằng viên thị vệ cổng sau Quốc khố làm mất cống phẩm vì ham cờ bạc mắc nợ bên ngoài chứ không có kẻ lạ đột nhập.", "time": "Suốt vụ án", "acc": "20", "canDel": "KHÔNG", "delLim": "0"}, {"id": 113, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kế hoạch Sinh Kim", "lvl": "PHÁ CỤC", "box": "CHÉN HAI ĐÁY XOAY", "text": "Quan sát kỹ cơ chế của Kim Sinh Chén cho thấy phần đáy được chế tác hai lớp rỗng tinh xảo, có thể kết hợp sáp ong và giấy dầu để giấu sẵn tiền bên trong.", "time": "Ngày 3 - Ngày 7", "acc": "12", "canDel": "CHO PHÉP", "delLim": "6"}, {"id": 114, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kế hoạch Sinh Kim", "lvl": "PHÁ CỤC", "box": "KÝ HIỆU SỞ THÀNH", "text": "Trên thân một số phôi vũ khí đúc bằng sắt pha tại xưởng ngoại thành có đóng ký hiệu đặc trưng của vùng Sở Thành thuộc Nam Quốc.", "time": "Ngày 3 - Ngày 7", "acc": "12", "canDel": "KHÔNG", "delLim": "0"}, {"id": 115, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kế hoạch Sinh Kim", "lvl": "PHÁ CỤC", "box": "THƯ MƯỢN HOÀNG HẬU", "text": "Một mảnh thư viết tay lưu thông từ nội cung có đóng ấn riêng của Hoàng hậu, nhắc tới việc mượn tạm món cống phẩm quý từ Quốc khố trong vài ngày.", "time": "Ngày 3 - Ngày 7", "acc": "10", "canDel": "CHO PHÉP", "delLim": "5"}, {"id": 116, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kế hoạch Sinh Kim", "lvl": "PHÁ CỤC", "box": "MẬT THƯ TÔN PHỦ", "text": "Bức thư giấu sau bức tranh lớn ở thư phòng Tôn phủ nhắc tới thỏa thuận giữ lại hai phần ba tiền Phủ Bạc chuyển về kho Đông ngoại thành, ngự sử đã có người lo.", "time": "Ngày 3 - Ngày 7", "acc": "10", "canDel": "CHO PHÉP", "delLim": "5"}, {"id": 117, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kế hoạch Sinh Kim", "lvl": "PHÁ CỤC", "box": "MẬT MÃ NGÀI GẤU", "text": "Mảnh thư cháy xém trong lò sưởi Trịnh phủ ghi dãy ký hiệu \"03-11 | 500-B | K-Đông\", kèm một bài thơ tứ tuyệt đóng dấu Vương Lộc có dấu chấm mực đỏ ở đầu câu.", "time": "Ngày 4 - Ngày 7", "acc": "10", "canDel": "CHO PHÉP", "delLim": "5"}, {"id": 118, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kế hoạch Sinh Kim", "lvl": "PHÁ CỤC", "box": "LỆNH BÀI KHO VƯƠNG", "text": "Một tấm lệnh bài bằng gỗ khắc dấu kho lương ngoại thành trùng khớp với ký hiệu đầu gấu trên Ám Thị Phiếu thu được tại khu vực Chợ đen.", "time": "Ngày 4 - Ngày 7", "acc": "10", "canDel": "CHO PHÉP", "delLim": "5"}, {"id": 119, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kế hoạch Sinh Kim", "lvl": "GÀI", "box": "MẬT CHỈ NAM CHINH", "text": "Một bản thảo chiếu chỉ giả mạo giấu ở trạm dịch ngoại thành bịa đặt rằng Đế Vương Việt cố tình dung túng nạn tiền giả để lấy cớ thanh trừng tông thất.", "time": "Suốt vụ án", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}, {"id": 120, "case": "VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM", "kw": "Kế hoạch Sinh Kim", "lvl": "GÀI", "box": "DI THƯ TÔ KHUYẾT", "text": "Bức thư tuyệt mệnh viết sẵn để lại ở nhà trọ nghèo nhận toàn bộ tội danh trộm cống phẩm và đúc tiền giả về một mình Nam Quốc nhằm cắt đứt dấu vết phía sau.", "time": "Suốt vụ án", "acc": "15", "canDel": "KHÔNG", "delLim": "0"}];
+    // The clue set stays on the server; only staff receive it, players see what they open.
+    const MAT_VONG_DATA = (window.PHH_CLOUD?.matvong.vault || []).map(c => Object.assign({}, c));
 
+    // Same order as the prize list in roulette_spin_tqtp.
     const TQTP_SLOTS = [
-      { label: '50 HB', sub: 'Hòa Bạc', note: 'Vô tình bán được món đồ giá cao hơn.' },
-      { label: '100 HB', sub: 'Hòa Bạc', note: 'Thu lại món nợ cũ.' },
-      { label: '120 HB', sub: 'Hòa Bạc', note: 'May mắn nhận thêm bạc.' },
-      { label: '150 HB', sub: 'Hòa Bạc', note: 'Làm ăn sinh lời may mắn.' },
-      { label: '500 HB', sub: 'Hòa Bạc', note: 'Người dưới dâng lễ / người trên ban thưởng.' },
-      { label: '5 HK', sub: 'Hòa Kim', note: 'Thân giao cá cược thắng.' },
-      { label: '10 HK', sub: 'Hòa Kim', note: 'Vô tình bán đồ giá hời.' },
-      { label: '15 HK', sub: 'Hòa Kim', note: 'Thu lại món nợ cũ.' },
-      { label: '100 HK', sub: 'Hòa Kim', note: 'Đại tài! Làm ăn sinh lời lớn.' },
-      { label: '2 Gia đinh', sub: 'Trường Canh', note: 'Cứu được kẻ hoạn nạn, thu lưu làm gia đinh.' },
-      { label: '5 Hộ viện', sub: 'Trường Canh', note: 'Gia tăng bảo hộ địa điểm phủ trạch.' },
-      { label: '2 Thị vệ', sub: 'Trường Canh', note: 'Tăng cường hộ tống công khai.' },
-      { label: '1 Ám vệ', sub: 'Trường Canh', note: 'Cao thủ ẩn mình bảo hộ cá nhân.' },
-      { label: '1 Tử sĩ', sub: 'Trường Canh', note: 'Tuyệt đối trung thành, đỡ đòn chí mạng.' },
-      { label: 'Quý nhân I', sub: 'Tương trợ', note: 'NPC giúp sức đỡ đần chuyện nhỏ.' },
-      { label: '1 Mật Vọng', sub: 'Lệnh bài', note: 'Dùng phát lệnh điều tra manh mối Phong Văn.' }
+      { label: "50 HB", sub: "Hòa Bạc", note: "Vô tình bán được món đồ có giá cao hơn." },
+      { label: "100 HB", sub: "Hòa Bạc", note: "Thu lại món nợ cũ." },
+      { label: "120 HB", sub: "Hòa Bạc", note: "Thu lại món nợ cũ." },
+      { label: "150 HB", sub: "Hòa Bạc", note: "Làm ăn sinh lời may mắn, thưởng." },
+      { label: "500 HB", sub: "Hòa Bạc", note: "Được người dưới biết ơn dâng lễ / người trên yêu thương ban thưởng." },
+      { label: "5 HK", sub: "Hòa Kim", note: "Chỗ thân giao đánh bạc cá cược thắng." },
+      { label: "10 HK", sub: "Hòa Kim", note: "Vô tình bán được món đồ có giá hời." },
+      { label: "15 HK", sub: "Hòa Kim", note: "Thu lại món nợ cũ." },
+      { label: "100 HK", sub: "Hòa Kim", note: "Làm ăn sinh lời may mắn, thưởng." },
+      { label: "2 Gia đinh", sub: "Bảo vệ", note: "Vô tình cứu được kẻ hoạn nạn, liền thu lưu mang hắn về bên cạnh." },
+      { label: "5 Gia đinh", sub: "Bảo vệ", note: "Vô tình cứu được kẻ hoạn nạn, liền thu lưu mang hắn về bên cạnh." },
+      { label: "5 Hộ viện", sub: "Bảo vệ", note: "Tính vào điểm bảo hộ phủ trạch." },
+      { label: "10 Hộ viện", sub: "Bảo vệ", note: "Tính vào điểm bảo hộ phủ trạch." },
+      { label: "2 Thị vệ", sub: "Bảo vệ", note: "Tính vào điểm bảo hộ cá nhân." },
+      { label: "5 Thị vệ", sub: "Bảo vệ", note: "Tính vào điểm bảo hộ cá nhân." },
+      { label: "1 Ám vệ", sub: "Bảo vệ", note: "Tính vào điểm bảo hộ cá nhân." },
+      { label: "2 Ám vệ", sub: "Bảo vệ", note: "Tính vào điểm bảo hộ cá nhân." },
+      { label: "3 Ám vệ", sub: "Bảo vệ", note: "Tính vào điểm bảo hộ cá nhân." },
+      { label: "5 Ám vệ", sub: "Bảo vệ", note: "Tính vào điểm bảo hộ cá nhân." },
+      { label: "1 Tử sĩ", sub: "Bảo vệ", note: "Tính vào điểm bảo hộ cá nhân." },
+      { label: "2 Tử sĩ", sub: "Bảo vệ", note: "Tính vào điểm bảo hộ cá nhân." },
+      { label: "3 Tử sĩ", sub: "Bảo vệ", note: "Tính vào điểm bảo hộ cá nhân." },
+      { label: "5 Tử sĩ", sub: "Bảo vệ", note: "Tính vào điểm bảo hộ cá nhân." },
+      { label: "Quý nhân I", sub: "Tương trợ", note: "NPC giúp sức đỡ đần chuyện nhỏ. QTV Nhiệm vụ thực hiện." },
+      { label: "Quý nhân II", sub: "Tương trợ", note: "Đỡ đần chuyện mức trung, hóa giải chuyện nhỏ. QTV Nhiệm vụ thực hiện." },
+      { label: "Quý nhân III", sub: "Tương trợ", note: "Đỡ đần chuyện nguy cơ cao, hóa giải chuyện nhỏ, trung. QTV Nhiệm vụ thực hiện." },
+      { label: "Người có hint", sub: "Cơ duyên", note: "Kỳ ngộ người có hint ẩn phù hợp. QTV Nhiệm vụ thực hiện." },
+      { label: "Chức sắc cao", sub: "Cơ duyên", note: "Kỳ ngộ người có chức sắc cao hơn. QTV Nhiệm vụ thực hiện." },
+      { label: "Trợ lực", sub: "Cơ duyên", note: "Kỳ ngộ người có tính trợ lực. QTV Nhiệm vụ thực hiện." },
+      { label: "1 lệnh", sub: "Mật Vọng", note: "Dùng để phát lệnh điều tra." },
+      { label: "2 lệnh", sub: "Mật Vọng", note: "Dùng để phát lệnh điều tra." }
     ];
+
+    // The signed-in player's own record as the server last sent it.
+    window.PHH_OWN_ACCOUNT = function () {
+      const u = window.PHH_CLOUD?.user;
+      if (!u) return null;
+      try { return (JSON.parse(localStorage.getItem('phh_player_accounts_v1')) || []).find(a => a.id === u.id) || null; } catch (e) { return null; }
+    };
 
     const RESIDENCES_BHDD = [
       { name: 'Thường dân', gd: 0, hv: 0, tv: 0, tuc: 0, pts: 0 },
@@ -1931,44 +1955,39 @@
       if (sub === 'wheel') {
         const canShowTqtpRates = window.PHH_CLOUD?.can('cgc:rates') === true;
         const tqtpWeights = window.PHH_GET_TQTP_WEIGHTS();
-        const pos = [
-          [0,0],[0,1],[0,2],[0,3],[0,4],
-          [1,4],[2,4],[3,4],
-          [4,4],[4,3],[4,2],[4,1],[4,0],
-          [3,0],[2,0],[1,0]
-        ];
-        const gridCells = Array.from({length: 5}, () => Array(5).fill(null));
-        pos.forEach(([r, c], idx) => { gridCells[r][c] = idx; });
-        let gridHtml = '';
-        for (let r = 0; r < 5; r++) {
-          for (let c = 0; c < 5; c++) {
-            if (r === 1 && c === 1) {
-              gridHtml += `<div class="tqtp-hub col-span-3 row-span-3 wave-bg border border-silk-gold/45 flex flex-col items-center justify-center p-4 text-center space-y-2.5">
+        // 31 prizes plus one seal cell make a closed ring: 9 × 9 on wide screens, 5 × 13 on phones.
+        const ring = (w, h) => {
+          const p = [];
+          for (let c = 1; c <= w; c++) p.push([1, c]);
+          for (let r = 2; r <= h; r++) p.push([r, w]);
+          for (let c = w - 1; c >= 1; c--) p.push([h, c]);
+          for (let r = h - 1; r >= 2; r--) p.push([r, 1]);
+          return p;
+        };
+        const wide = ring(9, 9), tall = ring(5, 13);
+        const place = i => `--r:${wide[i][0]};--c:${wide[i][1]};--mr:${tall[i][0]};--mc:${tall[i][1]}`;
+        const spinsLeft = () => Number(window.PHH_OWN_ACCOUNT()?.assets?.spins) || 0;
+        const spinNote = () => window.PHH_CLOUD?.user
+          ? (spinsLeft() > 0 ? `Còn ${spinsLeft()} lượt quay` : 'Chưa có lượt quay. QTV cấp lượt từ các hoạt động sự kiện.')
+          : 'Đăng nhập để dùng lượt quay QTV cấp.';
+        const gridHtml = `<div class="tqtp-hub wave-bg border border-silk-gold/45 flex flex-col items-center justify-center p-4 text-center space-y-2.5">
                 <div class="font-cjk text-lg text-silk-gold">天官賜福</div>
-                <div class="text-xs text-ink-mist max-w-[210px]">Quỹ đạo hình chữ nhật — mỗi lượt cầu phúc chắc chắn nhận phúc phần.</div>
+                <div class="text-xs text-ink-mist max-w-[210px]">Mỗi lượt cầu phúc chắc chắn nhận phúc phần.</div>
                 ${canShowTqtpRates
                   ? '<div class="text-[10px] text-silk-gold border border-silk-gold/40 bg-pine-deep/70 px-2 py-0.5">Chế độ QTV: đang hiển thị tỷ lệ mật</div>'
                   : ''}
-                <button type="button" id="tqtp-spin-btn" class="bg-silk-gold text-pine-deep font-bold px-5 py-2 text-xs uppercase tracking-wider hover:bg-silk-light transition shadow-lg">Quay ngay</button>
-                <div id="tqtp-result" class="text-xs text-silk-light min-h-[2.2rem] px-2"></div>
-              </div>`;
-            } else if (r >= 1 && r <= 3 && c >= 1 && c <= 3) {
-              continue;
-            } else {
-              const idx = gridCells[r][c];
-              const s = TQTP_SLOTS[idx];
-              gridHtml += `<div data-tqtp-idx="${idx}" class="tqtp-cell paper-card p-2 flex flex-col items-center justify-center text-center min-h-[76px]">
-                <div class="font-serif-title text-[11px] sm:text-xs font-bold leading-tight">${s.label}</div>
-                <div class="text-[10.5px] text-ink-muted mt-0.5">${s.sub}</div>
-                ${canShowTqtpRates ? `<div class="text-[10px] text-seal font-semibold mt-0.5">${Array.isArray(tqtpWeights) ? tqtpWeights[idx] : '—'}% <span class="text-pine font-normal">(QTV)</span></div>` : ''}
-              </div>`;
-            }
-          }
-        }
+                <button type="button" id="tqtp-spin-btn" class="bg-silk-gold text-pine-deep font-bold px-5 py-2 text-xs uppercase tracking-wider hover:bg-silk-light transition shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" ${spinsLeft() > 0 ? '' : 'disabled'}>Quay ngay</button>
+                <div id="tqtp-spins" class="text-xs font-semibold text-silk-gold">${spinNote()}</div>
+                <div id="tqtp-result" class="text-xs text-silk-light min-h-[2.2rem] px-2" aria-live="polite"></div>
+              </div>` + TQTP_SLOTS.map((s, idx) => `<div data-tqtp-idx="${idx}" style="${place(idx)}" class="tqtp-cell paper-card p-1 flex flex-col items-center justify-center text-center min-h-[64px]">
+                <div class="font-serif-title text-[11px] font-bold leading-tight">${s.label}</div>
+                <div class="text-[10px] text-ink-muted mt-0.5">${s.sub}</div>
+                ${canShowTqtpRates ? `<div class="text-[10px] text-seal font-semibold mt-0.5">${Array.isArray(tqtpWeights) ? tqtpWeights[idx] : '—'}%</div>` : ''}
+              </div>`).join('') + `<div style="${place(31)}" class="tqtp-cell wave-bg border border-silk-gold/45 flex items-center justify-center font-cjk text-lg text-silk-gold" aria-hidden="true">福</div>`;
         el.innerHTML = `
           <div class="grid gap-6 lg:grid-cols-12 items-start">
             <div class="lg:col-span-8">
-              <div class="tqtp-ring grid grid-cols-5 gap-2">${gridHtml}</div>
+              <div class="tqtp-ring grid">${gridHtml}</div>
             </div>
             <div class="lg:col-span-4 space-y-4">
               <div class="paper-card p-5 space-y-2 border-t-4 border-t-silk-gold text-xs">
@@ -2037,7 +2056,7 @@
           }
           const cells = Array.from(el.querySelectorAll('[data-tqtp-idx]'));
           cells.forEach(c => c.classList.remove('lit', 'won'));
-          const steps = 32 + winIdx;
+          const steps = TQTP_SLOTS.length + winIdx;
           let step = 0;
           const tick = () => {
             cells.forEach(c => c.classList.remove('lit'));
@@ -2049,6 +2068,7 @@
               const delay = step > steps - 8 ? 140 + (step - (steps - 8)) * 35 : 55;
               setTimeout(tick, delay);
             } else {
+              if (!document.getElementById('tqtp-result')) { tqtpSpinning = false; return; }
               cells.forEach(c => c.classList.remove('lit'));
               const wt = el.querySelector(`[data-tqtp-idx="${winIdx}"]`);
               if (wt) wt.classList.add('won');
@@ -2061,6 +2081,8 @@
                 tqtpHistory = tqtpHistory.slice(0, 100);
               }
               renderHist();
+              document.getElementById('tqtp-spins').textContent = spinNote();
+              document.getElementById('tqtp-spin-btn').disabled = spinsLeft() < 1;
               tqtpSpinning = false;
             }
           };
@@ -2535,11 +2557,18 @@
     }
 
     function mvLoadPlayerState() {
+      const st = mvReadPlayerState();
+      // Hòa Kim comes from the player's wallet, never from this document.
+      st.hk = Number(window.PHH_OWN_ACCOUNT()?.assets?.hk) || 0;
+      return st;
+    }
+
+    function mvReadPlayerState() {
       const resetKey = mvGetFridayResetKey();
       const def = {
         character: '',
         tokens: 5,
-        hk: 500,
+        hk: 0,
         weekKey: resetKey,
         quotas: {
           deleteClue: 1,
@@ -2645,6 +2674,7 @@
 
       const pState = mvLoadPlayerState();
       const admState = mvReadAdminState();
+      // Staff only: the keyword list itself gives the case away.
       const keywords = Array.from(new Set(window.PHH_MV_PUBLIC_CLUES().map(c => c.kw))).sort();
       const rumors = Array.isArray(admState.rumors) ? admState.rumors : [];
       const deductions = Array.isArray(admState.deductions) ? admState.deductions : [];
@@ -2668,16 +2698,14 @@
                   <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-silk-gold">Trạng thái cá nhân · Reset 09:00 thứ Sáu hàng tuần</span>
                   <span class="text-[10px] border border-silk-gold/30 bg-pine-mid/70 px-2 py-0.5 text-ink-mist">Mốc hiện tại: ${mvEsc(pState.weekKey)}</span>
                 </div>
-                <p class="mt-1 text-xs text-ink-mist">HK riêng do người chơi chỉnh; số lệnh do QTV cấp.</p>
+                <p class="mt-1 text-xs text-ink-mist">Phí Hòa Kim trừ thẳng vào ví của bạn. Lệnh nhận từ sự kiện và vòng quay Chính Giác Cung.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <label class="flex items-center gap-1.5 text-ink-mist">Nhân vật
                   <input id="mv-p-name" type="text" value="${mvEsc(pState.character)}" placeholder="Tên OC / Hiệu" class="w-36 border border-silk-gold/35 bg-pine-deep px-2 py-1 text-xs text-ink-light focus:border-silk-gold focus:outline-none" />
                 </label>
-                <span class="flex items-center gap-1.5 text-ink-mist">Lệnh <strong class="text-silk-light">${Number(pState.tokens)} · QTV cấp</strong></span>
-                <label class="flex items-center gap-1.5 text-ink-mist">HK
-                  <input id="mv-p-hk" type="number" min="0" max="99999" value="${Number(pState.hk)}" class="w-20 border border-silk-gold/35 bg-pine-deep px-2 py-1 text-xs text-silk-light font-bold focus:border-silk-gold focus:outline-none" />
-                </label>
+                <span class="flex items-center gap-1.5 text-ink-mist">Lệnh <strong class="text-silk-light">${Number(pState.tokens)}</strong></span>
+                <span class="flex items-center gap-1.5 text-ink-mist">HK <strong class="text-silk-light">${Number(pState.hk).toLocaleString('vi-VN')}</strong></span>
                 <button type="button" id="mv-p-save" class="border border-silk-gold/50 bg-silk-gold px-3 py-1 text-[11px] font-bold text-pine-deep hover:bg-silk-light transition">Lưu</button>
               </div>
             </div>
@@ -2722,7 +2750,6 @@
       document.getElementById('mv-p-save').addEventListener('click', async () => {
         const st = mvLoadPlayerState();
         st.character = (document.getElementById('mv-p-name').value || '').trim();
-        st.hk = Math.max(0, Math.min(99999, Number(document.getElementById('mv-p-hk').value) || 0));
         mvSavePlayerState(st);
         await window.PHH_CLOUD?.flush();
         renderMatVong();
@@ -2739,32 +2766,6 @@
 
       // ---------- SUB-TAB 1: PHÁT LỆNH ĐIỀU TRA ----------
       if (mvActiveTab === 'dispatch') {
-        const drawPool = (kw, lvlName) => {
-          const lvlKey = MV_LEVELS[lvlName] ? MV_LEVELS[lvlName].matchLvl : '';
-          const normKw = (kw || '').trim().toLowerCase();
-          let pool = window.PHH_MV_PUBLIC_CLUES().filter(c => {
-            const kwMatch = !normKw || (c.kw + ' ' + c.case + ' ' + c.box).toLowerCase().includes(normKw);
-            return kwMatch && (!lvlKey || c.lvl === lvlKey);
-          });
-          if (pool.length < 6) {
-            const kwOnly = window.PHH_MV_PUBLIC_CLUES().filter(c => !normKw || (c.kw + ' ' + c.case + ' ' + c.box).toLowerCase().includes(normKw));
-            const seen = new Set(pool.map(x => x.id));
-            for (const item of kwOnly) {
-              if (!seen.has(item.id)) { pool.push(item); seen.add(item.id); }
-            }
-          }
-          if (pool.length < 6) {
-            const lvlOnly = window.PHH_MV_PUBLIC_CLUES().filter(c => !lvlKey || c.lvl === lvlKey);
-            const seen = new Set(pool.map(x => x.id));
-            for (const item of lvlOnly) {
-              if (!seen.has(item.id)) { pool.push(item); seen.add(item.id); }
-            }
-          }
-          const copy = [...pool];
-          copy.sort(() => Math.random() - 0.5);
-          return copy.slice(0, 6);
-        };
-
         body.innerHTML = `
           <div class="space-y-6">
             <div class="grid gap-5 lg:grid-cols-12">
@@ -2811,19 +2812,19 @@
                 </div>
                 ${!mvPlayerDrawn.length ? `
                   <div class="border border-dashed border-silk-gold/30 bg-pine-deep/45 p-6 text-center text-xs text-ink-mist">
-                    Nhập <strong>từ khóa điều tra</strong> và <strong>nguyên do chính đáng</strong> ở bên trái, sau đó bấm <strong>Xác nhận &amp; Rút 6 hộp</strong>. Hệ thống sẽ hiện ngẫu nhiên 6 hộp chứa nhãn 4 chữ để bạn chọn 1.
+                    Nhập <strong>từ khóa điều tra</strong> và <strong>nguyên do chính đáng</strong> ở bên trái, sau đó bấm <strong>Xác nhận &amp; Rút 6 hộp</strong>. Hệ thống sẽ hiện ngẫu nhiên tối đa 6 hộp chứa nhãn 4 chữ để bạn chọn 1.
                   </div>
                 ` : `
                   <div id="mv-player-boxes" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     ${mvPlayerDrawn.map((c, i) => `
                       <button type="button" data-mv-pbox="${i}" class="bg-pine border border-silk-gold/40 hover:border-silk-gold hover:bg-pine-mid p-4 text-left transition flex flex-col justify-between min-h-[104px]">
                         <div class="text-[10px] text-silk-gold uppercase tracking-wider">Hộp ${i+1} · ${mvEsc(mvPlayerMeta.lvl)}</div>
-                        <div class="mt-1.5 font-serif-title text-sm font-bold text-ink-light">[${mvEsc(c.box)}]</div>
+                        <div class="mt-1.5 font-serif-title text-sm font-bold text-ink-light">[${mvEsc(c)}]</div>
                         <div class="mt-2 text-[10px] text-ink-mist">Dùng ${MV_LEVELS[mvPlayerMeta.lvl].cost} lệnh để mở</div>
                       </button>
                     `).join('')}
                   </div>
-                  <p class="text-[11px] text-ink-mist">Lưu ý: Mỗi lượt chỉ chọn <strong>1 trong 6 hộp</strong>. Nếu muốn mua thêm manh mối cùng từ khóa, bấm <strong>Rút lại 6 hộp khác</strong> (B4). ${mvUnlocked ? '<span class="text-silk-gold font-semibold">QTV đang mở khóa spoiler — nội dung thật sẽ hiện ngay khi mở hộp.</span>' : 'Ở chế độ người chơi, hệ thống cấp <strong>phiếu niêm phong</strong> để tránh lộ spoiler; bạn dùng mã phiếu gửi QTV giải niêm.'}</p>
+                  <p class="text-[11px] text-ink-mist">Lưu ý: Mỗi lượt chỉ chọn <strong>1 trong 6 hộp</strong>. Nếu muốn mua thêm manh mối cùng từ khóa, bấm <strong>Rút lại 6 hộp khác</strong> (B4). Nội dung manh mối hiện ngay sau khi mở hộp và được lưu trong lịch sử bên dưới.</p>
                 `}
                 <div id="mv-player-reveal" class="hidden paper-card p-4 border-t-4 border-t-seal text-ink space-y-2 text-xs"></div>
               </div>
@@ -2834,7 +2835,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/15 pb-2">
                 <div>
                   <h4 class="font-serif-title text-base font-bold text-ink">Lịch sử phiếu phát lệnh (${pState.history.length})</h4>
-                  <p class="text-[11px] text-ink-muted">Dùng mã phiếu để đối chiếu khi lên bài role suy luận (B5) hoặc gửi QTV giải niêm.</p>
+                  <p class="text-[11px] text-ink-muted">Dùng mã phiếu và nội dung manh mối khi lên bài role suy luận (B5).</p>
                 </div>
                 ${pState.history.length ? `<button type="button" id="mv-hist-clear" class="text-[11px] text-seal hover:underline">Xóa lịch sử</button>` : ''}
               </div>
@@ -2850,7 +2851,7 @@
                         </div>
                         <div>Từ khóa: <strong>${mvEsc(h.kw)}</strong> · Hộp: <strong>[${mvEsc(h.box)}]</strong></div>
                         <div class="text-[11px] text-ink-muted">Nguyên do: ${mvEsc(h.reason)}</div>
-                        ${h.unlockedText && mvUnlocked ? `<div class="mt-1 p-2 bg-paper border-l-2 border-seal text-[11px]">${mvEsc(h.unlockedText)}</div>` : ''}
+                        ${h.text ? `<div class="mt-1 p-2 bg-paper border-l-2 border-seal text-xs leading-5">${mvEsc(h.text)}${h.window ? `<div class="mt-1 text-[11px] text-ink-muted">Thời hạn: ${mvEsc(h.window)} · Xóa dấu vết: ${mvEsc(h.canDel)}</div>` : ''}</div>` : ''}
                       </div>
                       <button type="button" data-mv-copy-hist="${idx}" class="border border-ink/25 bg-[#eae1cf] px-2.5 py-1 text-[10px] font-semibold hover:bg-pine hover:text-silk-light shrink-0">Sao chép phiếu</button>
                     </div>
@@ -2900,75 +2901,47 @@
           if (mvPlayerMeta.reason) document.getElementById('mv-disp-reason').value = mvPlayerMeta.reason;
         }
 
+        const requestBoxes = async (meta) => {
+          const boxes = await window.PHH_CLOUD?.matvong.offerClues(meta);
+          if (!boxes) return;
+          mvPlayerMeta = meta;
+          mvPlayerDrawn = boxes;
+          renderMatVong();
+        };
         document.getElementById('mv-disp-submit').addEventListener('click', () => {
           const kw = (document.getElementById('mv-disp-kw').value || '').trim();
           const reason = (document.getElementById('mv-disp-reason').value || '').trim();
-          const lvl = lvlSel.value;
           const msg = document.getElementById('mv-disp-msg');
-          if (!kw) { msg.innerHTML = '<span class="text-seal font-semibold">Vui lòng nhập từ khóa điều tra (B1).</span>'; return; }
+          if (kw.length < 3) { msg.innerHTML = '<span class="text-seal font-semibold">Vui lòng nhập từ khóa điều tra từ 3 ký tự (B1).</span>'; return; }
           if (!reason) { msg.innerHTML = '<span class="text-seal font-semibold">Vui lòng ghi rõ tình tiết hợp lý / nguyên do chính đáng.</span>'; return; }
-          mvPlayerMeta = { kw, reason, lvl };
-          mvPlayerDrawn = drawPool(kw, lvl);
-          renderMatVong();
+          requestBoxes({ kw, reason, lvl: lvlSel.value });
         });
-
-        const rerollBtn = document.getElementById('mv-disp-reroll');
-        if (rerollBtn) {
-          rerollBtn.addEventListener('click', () => {
-            if (!mvPlayerMeta) return;
-            mvPlayerDrawn = drawPool(mvPlayerMeta.kw, mvPlayerMeta.lvl);
-            renderMatVong();
-          });
-        }
+        document.getElementById('mv-disp-reroll')?.addEventListener('click', () => {
+          if (mvPlayerMeta) requestBoxes(mvPlayerMeta);
+        });
 
         body.querySelectorAll('[data-mv-pbox]').forEach(btn => {
           btn.addEventListener('click', async () => {
-            const c = mvPlayerDrawn[Number(btn.dataset.mvPbox)];
-            if (!c || !mvPlayerMeta) return;
-            const info = MV_LEVELS[mvPlayerMeta.lvl];
-            const before = mvLoadPlayerState();
-            const rv = document.getElementById('mv-player-reveal');
-            if (before.tokens < info.cost) {
-              rv.classList.remove('hidden');
-              rv.innerHTML = `<div class="text-seal font-bold">Không đủ Mật Vọng lệnh!</div><p class="text-[11px] text-ink-muted">Bậc <strong>${mvEsc(mvPlayerMeta.lvl)}</strong> cần <strong>${info.cost} lệnh</strong>, bạn hiện còn <strong>${before.tokens} lệnh</strong>. (Lệnh do QTV cấp.)</p>`;
-              return;
-            }
-            const request = {
-              kw: mvPlayerMeta.kw,
-              reason: mvPlayerMeta.reason,
-              lvl: mvPlayerMeta.lvl,
-              box: c.box,
-              clueId: c.id,
-              case: c.case,
-              time: c.time,
-              acc: c.acc,
-              canDel: c.canDel,
-              delLim: c.delLim,
-              unlockedText: mvUnlocked ? c.text : ''
-            };
-            const entry = await window.PHH_CLOUD?.matvong.drawClue(request);
+            if (!mvPlayerMeta) return;
+            const entry = await window.PHH_CLOUD?.matvong.openClue(Number(btn.dataset.mvPbox) + 1);
             if (!entry) return;
-            const st = mvLoadPlayerState();
-            const code = String(entry.code || '');
-            const cost = Number(entry.cost) || info.cost;
-            const slipText = `[PHIẾU MẬT VỌNG LỆNH · ${code}]\nNhân vật: ${st.character || '(Chưa ghi)'}\nTừ khóa: ${entry.kw}\nBậc: ${entry.lvl} (${cost} lệnh)\nHộp đã chọn: [${entry.box}]\nNguyên do: ${entry.reason}\nThời gian: ${entry.time}`;
+            // The offer is spent; the next clue needs a new set of boxes (B4).
+            mvPlayerDrawn = [];
+            renderMatVong();
+            const rv = document.getElementById('mv-player-reveal');
+            if (!rv) return;
+            const slipText = `[PHIẾU MẬT VỌNG LỆNH · ${entry.code}]\nTừ khóa: ${entry.kw}\nBậc: ${entry.lvl} (${entry.cost} lệnh)\nHộp đã chọn: [${entry.box}]\nNguyên do: ${entry.reason}\nThời gian: ${entry.time}`;
             rv.classList.remove('hidden');
             rv.innerHTML = `
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="seal-stamp px-2 py-0.5 font-bold">${mvEsc(code)}</span>
-                <span class="text-pine font-semibold">Đã trừ ${cost} lệnh · Còn lại: ${st.tokens} lệnh</span>
+                <span class="seal-stamp px-2 py-0.5 font-bold">${mvEsc(entry.code)}</span>
+                <span class="text-pine font-semibold">Đã trừ ${Number(entry.cost)} lệnh · Còn lại: ${Number(mvLoadPlayerState().tokens)} lệnh</span>
               </div>
-              <h5 class="font-serif-title text-base font-bold text-pine">Đã chọn hộp: [${mvEsc(c.box)}]</h5>
-              ${mvUnlocked
-                ? `<div class="text-[11px] text-ink-muted">${mvEsc(c.case)} · Thời hạn: ${mvEsc(c.time)} · Tối đa: ${mvEsc(c.acc)} người · Xóa dấu vết: ${mvEsc(c.canDel)}</div><p class="leading-6 text-ink/90">${mvEsc(c.text)}</p>`
-                : `<p class="text-[11px] text-ink-muted">Phiếu niêm phong đã được lưu vào <strong>Lịch sử phiếu phát lệnh</strong>. Để bảo mật cốt truyện, nội dung chi tiết sẽ do QTV giải niêm dựa trên mã phiếu <strong>${mvEsc(code)}</strong>. Khi nhận manh mối, bạn cần lên bài role suy luận (B5).</p>`
-              }
-              <div class="flex flex-wrap gap-2 pt-1">
-                <button type="button" id="mv-copy-slip" class="bg-pine text-silk-light px-3 py-1 text-[11px] font-semibold">Sao chép phiếu gửi QTV</button>
-              </div>
-            `;
+              <h5 class="font-serif-title text-base font-bold text-pine">[${mvEsc(entry.box)}]</h5>
+              <p class="text-sm leading-6 text-ink">${mvEsc(entry.text)}</p>
+              <p class="text-[11px] text-ink-muted">Thời hạn: ${mvEsc(entry.window)} · Xóa dấu vết: ${mvEsc(entry.canDel)}. Khi nhận manh mối, bạn cần lên bài role suy luận (B5).</p>
+              <button type="button" id="mv-copy-slip" class="bg-pine text-silk-light px-3 py-1 text-[11px] font-semibold">Sao chép phiếu gửi QTV</button>`;
             document.getElementById('mv-copy-slip').addEventListener('click', (e) => mvCopyText(slipText, e.currentTarget));
-            body.querySelectorAll('[data-mv-pbox]').forEach(b => { b.disabled = true; b.classList.add('opacity-50', 'cursor-not-allowed'); });
           });
         });
 
@@ -3949,6 +3922,7 @@
       {"slug": "quoc-trieu-thong-dien", "title": "Quốc triều thông điển (Đại Luật Điển)", "group": "Cơ chế & Pháp điển", "tab": "rules"},
       {"slug": "dia-do-hoang-thanh", "title": "Hoàng thành: Ngoại đình & Nội đình", "group": "Địa đồ", "tab": "map"},
       {"slug": "dia-do-kinh-thanh", "title": "Kinh thành Trường An", "group": "Địa đồ", "tab": "map"},
+      {"slug": "tieu-su-hoang-that", "title": "Tiểu sử Hoàng thất", "group": "Hoàng thất", "tab": "dynasty"},
       {"slug": "dia-do-hai-phu", "title": "Hai phủ Trường Tín & Trường Ninh", "group": "Địa đồ", "tab": "map"}
     ];
     let refDocsLoading = null;
@@ -4002,6 +3976,16 @@
       }
       return parts.join(' ').toLowerCase();
     }
+
+    document.addEventListener('click', e => {
+      const open = e.target.closest?.('[data-ref-open]');
+      if (!open) return;
+      activeRefSlug = open.dataset.refOpen;
+      switchTab('guide');
+      renderRefDocList();
+      renderRefDocViewer(activeRefSlug);
+      document.getElementById('ref-doc-viewer')?.scrollIntoView({ block: 'start' });
+    });
 
     function renderRefDocViewer(slug) {
       const viewer = document.getElementById('ref-doc-viewer');

@@ -107,6 +107,11 @@ export const BANK_FAILURES = [
   "order_not_pending",
   "bad_request",
   "too_many_pending",
+  "unknown_recipient",
+  "sell_quota",
+  "rite_quota",
+  "rite_full",
+  "requester_short_hk",
 ] as const;
 export type BankFailure = (typeof BANK_FAILURES)[number] | "failed";
 
@@ -120,6 +125,9 @@ export const ROULETTE_FAILURES = [
   "bad_rates",
   "bad_weights",
   "unknown_target",
+  "no_spins",
+  "user_not_found",
+  "bad_amount",
   "state_missing",
 ] as const;
 export type RouletteFailure = (typeof ROULETTE_FAILURES)[number] | "failed";
@@ -129,6 +137,9 @@ export function rouletteFailureReason(message: string): RouletteFailure {
 }
 
 export const MATVONG_FAILURES = [
+  "main_route_only",
+  "no_clue",
+  "clue_full",
   "not_allowed",
   "bad_entry",
   "bad_level",

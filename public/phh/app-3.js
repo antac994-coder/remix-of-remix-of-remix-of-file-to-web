@@ -337,7 +337,15 @@
       insufficient_funds: 'Không đủ số dư để thực hiện.',
       not_allowed: 'Tài khoản này không được phép thực hiện thao tác.',
       unknown_item: 'Lễ vật này không có trong bảng giá.',
-      item_not_in_bag: 'Lễ vật này không còn trong Tráp Lễ.'
+      item_not_in_bag: 'Lễ vật này không còn trong Tráp Lễ.',
+      bad_amount: 'Số lượng không hợp lệ.',
+      unknown_recipient: 'Không tìm thấy người nhận. Hãy kiểm tra tên đăng nhập.',
+      sell_quota: 'Đã chạm mức bán lại tối đa 5.000 HB trong tuần.',
+      rite_quota: 'Bạn đã dâng đủ 2 lễ trong tuần này.',
+      rite_full: 'Lễ hôm nay sẽ vượt 100 Công Đức. Hãy chọn lễ vật ít Công Đức hơn.',
+      clan_not_found: 'Bạn chưa thuộc gia tộc nào.',
+      clan_locked: 'Công quỹ gia tộc đang bị khóa.',
+      too_many_pending: 'Bạn đang có quá nhiều đề nghị chờ duyệt.'
     };
 
     function bankErrorText(reason) {
@@ -346,9 +354,13 @@
 
     let bankBusy = false;
     function serverOffering(action, name, okMsg) {
+      runBank(() => cloudApi().bank.offering(action, name), okMsg);
+    }
+
+    function runBank(call, okMsg) {
       if (bankBusy) return;
       bankBusy = true;
-      cloudApi().bank.offering(action, name).then(res => {
+      call().then(res => {
         bankBusy = false;
         toast(res.ok ? okMsg : bankErrorText(res.reason));
       }).catch(() => {
@@ -993,7 +1005,8 @@
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label class="acc-label">Tuyến</label>
-                  <select name="route" class="acc-input">
+                  ${canEditOwnLedger(acc) ? '' : `<input type="hidden" name="route" value="${esc(acc.route)}" />`}
+                  <select name="route" class="acc-input" ${canEditOwnLedger(acc) ? '' : 'disabled title="QTV đổi tuyến giúp bạn"'}>
                     ${ROUTES.map(r => `<option value="${r}" ${acc.route===r?'selected':''}>${r}</option>`).join('')}
                   </select>
                 </div>
@@ -1091,12 +1104,23 @@
                   <tr><td class="py-2 text-ink-muted">Hòa Kim (Giao dịch với QTV)</td><td class="py-2 text-right font-bold text-ink">${fmtNum(a.hk)} HK</td></tr>
                   ${showPB ? `<tr><td class="py-2 text-ink-muted">Phủ Bạc (Tiền giả — đổi 1 chiều từ HB)</td><td class="py-2 text-right font-bold text-ink">${fmtNum(a.phuBac)} PB</td></tr>` : ""}
                   <tr><td class="py-2 text-ink-muted">Công Đức (Chính Giác Cung)</td><td class="py-2 text-right font-bold text-seal">${fmtNum(a.cd)} CĐ</td></tr>
-                  <tr><td class="py-2 text-ink-muted">Bổng lộc dự kiến / kỳ</td><td class="py-2 text-right font-semibold text-ink">${fmtNum(a.stipendHB || 0)} HB</td></tr>
+                  <tr><td class="py-2 text-ink-muted">Bổng lộc mỗi tuần (tự vào ví, từ 22/1)</td><td class="py-2 text-right font-semibold text-ink">${fmtNum(a.stipendHB || 0)} HB + ${fmtNum(a.stipendHK || 0)} HK</td></tr>
+                  <tr><td class="py-2 text-ink-muted">Lượt quay Thiên Quan Tứ Phúc</td><td class="py-2 text-right font-semibold text-ink">${fmtNum(a.spins || 0)} lượt</td></tr>
                   <tr><td class="py-2 text-ink-muted">Địa bạ sở hữu</td><td class="py-2 text-right font-semibold text-ink">${fmtNum(a.deeds || 0)} tờ</td></tr>
                 </tbody>
               </table></div>
             </div>
 
+            ${isServerWallet(acc) ? `<form id="acc-transfer-form" class="paper-card p-6 space-y-3.5 border-t-4 border-t-seal">
+              <h4 class="font-serif-title text-base font-bold text-ink">Chuyển Hòa Bạc cho người chơi khác</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div><label class="acc-label" for="tr-user">Tên đăng nhập người nhận</label><input id="tr-user" name="username" required autocomplete="off" class="acc-input" /></div>
+                <div><label class="acc-label" for="tr-amount">Số Hòa Bạc</label><input id="tr-amount" name="amount" type="number" min="1" step="1" required class="acc-input" /></div>
+              </div>
+              <div><label class="acc-label" for="tr-note">Nội dung (tùy chọn)</label><input id="tr-note" name="note" maxlength="200" class="acc-input" /></div>
+              <button type="submit" class="w-full rounded bg-pine py-2 text-xs font-bold text-silk-light hover:bg-pine-mid">Chuyển Hòa Bạc</button>
+              <p class="text-[11px] text-ink-muted">Hòa Kim không chuyển nhượng được. Hai loại tiền không đổi qua lại.</p>
+            </form>` : ''}
             ${canEditOwnLedger(acc) ? '' : `<div class="paper-card p-6 space-y-2 border-t-4 border-t-silk-gold">
               <h4 class="font-serif-title text-base font-bold text-ink">Số dư do máy chủ quản lý</h4>
               <p class="text-xs leading-5 text-ink-muted">Số dư và lịch sử giao dịch được máy chủ tính và ghi lại. Mọi khoản cộng, trừ ngoài các thao tác trên trang do quản trị viên ghi nhận.</p>
@@ -1196,6 +1220,14 @@
         txSearch = e.target.value;
         renderSubAssets(acc);
       });
+      box.querySelector('#acc-transfer-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const to = String(fd.get('username')).trim();
+        const amount = Math.floor(Number(fd.get('amount')) || 0);
+        if (!confirm(`Chuyển ${fmtNum(amount)} HB cho ${to}?`)) return;
+        runBank(() => cloudApi().bank.transfer(to, amount, String(fd.get('note') || '')), `Đã chuyển ${fmtNum(amount)} HB cho ${to}.`);
+      });
       box.querySelector('#acc-tx-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         if (!canEditOwnLedger(acc)) return;
@@ -1238,7 +1270,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h4 class="font-serif-title text-lg font-bold text-ink">Tráp Lễ (Túi đồ đi Chính Giác Cung)</h4>
-                <p class="text-[11px] text-ink-muted">Đang giữ <strong>${totalBagQty}</strong> lễ vật · Ước tính <strong>+${totalBagCD} CĐ</strong> (trần 100 CĐ/lễ · tối đa 2 lễ/tuần).</p>
+                <p class="text-[11px] text-ink-muted">Đang giữ <strong>${totalBagQty}</strong> lễ vật · Ước tính <strong>+${totalBagCD} CĐ</strong> (trần 100 CĐ/lễ · tối đa 2 lễ/tuần). Các lễ vật dâng cùng ngày tính là một lễ.</p>
               </div>
             </div>
             <div class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
@@ -1250,6 +1282,7 @@
                   </div>
                   <div class="flex items-center gap-1.5">
                     <button type="button" data-trap-offer="${idx}" class="rounded bg-pine px-2.5 py-1 text-[11px] font-bold text-silk-light hover:bg-pine-mid">Dâng 1</button>
+                    ${isServerWallet(acc) ? `<button type="button" data-trap-sell="${idx}" class="rounded border border-silk-gold/70 bg-[#ebe3d2] px-2 py-1 text-[11px] font-semibold text-ink hover:bg-silk-gold">Bán lại ${fmtNum(Math.floor((Number(it.hb) || 0) * 0.7))} HB</button>` : ''}
                     <button type="button" data-trap-rm="${idx}" class="rounded border border-seal/40 px-2 py-1 text-[11px] font-semibold text-seal hover:bg-[#f2e6e1]">Bỏ 1</button>
                   </div>
                 </div>`).join('') : `<div class="rounded border border-dashed border-ink/20 bg-[#f6f1e6] p-6 text-center text-xs text-ink-muted">Tráp Lễ đang trống. Hãy thêm lễ vật ở danh sách bên cạnh.</div>`}
@@ -1339,6 +1372,13 @@
           saveStore();
           renderDashboard(acc);
           toast(`Đã dâng "${it.name}" (+${it.cd} CĐ).`);
+        });
+      });
+
+      box.querySelectorAll('[data-trap-sell]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const it = acc.trapLe[Number(btn.dataset.trapSell)];
+          if (it) serverOffering('sell', it.name, `Đã bán lại "${it.name}".`);
         });
       });
 
@@ -1757,7 +1797,10 @@
       const p = ensureProtection(acc);
       const calc = calcProtection(p);
       const a = acc.assets || (acc.assets = { hb: 0, hk: 0, phuBac: 0, cd: 0, stipendHB: 0, deeds: 0 });
-      const syncMatch = readAdminSyncProtection(acc.identity);
+      // On a server wallet only staff set scores and guards; the player keeps the place and target count.
+      const locked = !canEditOwnLedger(acc);
+      const ro = locked ? 'readonly' : '';
+      const syncMatch = locked ? null : readAdminSyncProtection(acc.identity);
 
       box.innerHTML = `
         <div class="space-y-6">
@@ -1807,11 +1850,11 @@
               <div class="grid gap-3.5 sm:grid-cols-3">
                 <div>
                   <label class="acc-label">TVCN (QTV ấn định)</label>
-                  <input name="tvcn" type="number" min="0" step="1" value="${p.tvcn}" class="acc-input" />
+                  <input name="tvcn" type="number" min="0" step="1" value="${p.tvcn}" ${ro} class="acc-input" />
                 </div>
                 <div>
                   <label class="acc-label">BHDD cơ bản (PHH cấp)</label>
-                  <input name="bhdd" type="number" min="0" step="1" value="${p.bhdd}" class="acc-input" />
+                  <input name="bhdd" type="number" min="0" step="1" value="${p.bhdd}" ${ro} class="acc-input" />
                 </div>
                 <div>
                   <label class="acc-label">Số mục tiêu chia BHDD</label>
@@ -1830,27 +1873,27 @@
                 <div class="grid gap-3 grid-cols-2 sm:grid-cols-3">
                   <div>
                     <label class="acc-label">Tử sĩ (20đ BHCN)</label>
-                    <input name="tusi" type="number" min="0" value="${p.tusi}" class="acc-input" />
+                    <input name="tusi" type="number" min="0" value="${p.tusi}" ${ro} class="acc-input" />
                   </div>
                   <div>
                     <label class="acc-label">Ám vệ (12đ BHCN)</label>
-                    <input name="amve" type="number" min="0" value="${p.amve}" class="acc-input" />
+                    <input name="amve" type="number" min="0" value="${p.amve}" ${ro} class="acc-input" />
                   </div>
                   <div>
                     <label class="acc-label">Thị vệ (8đ BHCN)</label>
-                    <input name="thive" type="number" min="0" value="${p.thive}" class="acc-input" />
+                    <input name="thive" type="number" min="0" value="${p.thive}" ${ro} class="acc-input" />
                   </div>
                   <div>
                     <label class="acc-label">Hộ vệ (5đ BHDD)</label>
-                    <input name="hove" type="number" min="0" value="${p.hove}" class="acc-input" />
+                    <input name="hove" type="number" min="0" value="${p.hove}" ${ro} class="acc-input" />
                   </div>
                   <div>
                     <label class="acc-label">Gia đinh (3đ BHDD)</label>
-                    <input name="giadinh" type="number" min="0" value="${p.giadinh}" class="acc-input" />
+                    <input name="giadinh" type="number" min="0" value="${p.giadinh}" ${ro} class="acc-input" />
                   </div>
                   <div>
                     <label class="acc-label">Túc vệ (0,2đ BHDD)</label>
-                    <input name="tucve" type="number" min="0" value="${p.tucve}" class="acc-input" />
+                    <input name="tucve" type="number" min="0" value="${p.tucve}" ${ro} class="acc-input" />
                   </div>
                 </div>
               </div>
@@ -1881,7 +1924,7 @@
                   <label class="acc-label">Thanh toán</label>
                   <select name="payMode" class="acc-input">
                     <option value="self">Cá nhân tự thanh toán</option>
-                    <option value="family">Gửi hóa đơn gia tộc (72h)</option>
+                    <option value="family">Gửi hóa đơn gia tộc (quỹ trả HB, bạn trả HK, hạn 72h)</option>
                   </select>
                 </div>
               </div>
@@ -1951,8 +1994,8 @@
                         <td class="px-3 py-2 text-center"><span class="acc-badge ${o.status==='Đã thanh toán'?'acc-badge-ok':'acc-badge-wait'}">${esc(o.status)}</span></td>
                         <td class="px-3 py-2 text-ink/85">${esc(o.note || '—')}</td>
                         <td class="px-3 py-2 text-right whitespace-nowrap space-x-2">
-                          ${o.status !== 'Đã thanh toán' ? `<button type="button" data-tcl-paid="${esc(o.id)}" class="text-pine font-semibold hover:underline">Đánh dấu đã trả</button>` : ''}
-                          <button type="button" data-tcl-del="${esc(o.id)}" class="text-seal hover:underline">Xóa</button>
+                          ${!isServerWallet(acc) && o.status !== 'Đã thanh toán' ? `<button type="button" data-tcl-paid="${esc(o.id)}" class="text-pine font-semibold hover:underline">Đánh dấu đã trả</button>` : ''}
+                          ${isServerWallet(acc) ? '' : `<button type="button" data-tcl-del="${esc(o.id)}" class="text-seal hover:underline">Xóa</button>`}
                         </td>
                       </tr>`).join('')}
                   </tbody>
@@ -1997,16 +2040,20 @@
       box.querySelector('#acc-prot-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
-        p.tvcn = Math.max(0, Number(fd.get('tvcn')) || 0);
-        p.bhdd = Math.max(0, Number(fd.get('bhdd')) || 0);
+        if (!locked) {
+          p.tvcn = Math.max(0, Number(fd.get('tvcn')) || 0);
+          p.bhdd = Math.max(0, Number(fd.get('bhdd')) || 0);
+        }
         p.targets = Number(fd.get('targets')) === 2 ? 2 : 1;
         p.locationNote = String(fd.get('locationNote') || '').trim();
+        if (!locked) {
         p.tusi = Math.max(0, Number(fd.get('tusi')) || 0);
         p.amve = Math.max(0, Number(fd.get('amve')) || 0);
         p.thive = Math.max(0, Number(fd.get('thive')) || 0);
         p.hove = Math.max(0, Number(fd.get('hove')) || 0);
         p.giadinh = Math.max(0, Number(fd.get('giadinh')) || 0);
         p.tucve = Math.max(0, Number(fd.get('tucve')) || 0);
+        }
         saveStore();
         renderDashboard(acc);
         toast('Đã lưu cập nhật Điểm Bảo Hộ & lực lượng Trường Canh Lệnh.');
@@ -2021,6 +2068,12 @@
         const note = String(fd.get('note') || '').trim();
         const unit = TCL_CATALOG.find(u => u.key === unitKey);
         if (!unit) return;
+        if (isServerWallet(acc)) {
+          runBank(() => cloudApi().bank.hire(unitKey, qty, payMode === 'family', note), payMode === 'family'
+            ? `Đã gửi hóa đơn ${unit.name} × ${qty} về gia tộc (hạn 72 giờ).`
+            : `Đã thuê ${qty} ${unit.name}.`);
+          return;
+        }
         const costHK = unit.hk * qty;
         const costHB = unit.hb * qty;
 

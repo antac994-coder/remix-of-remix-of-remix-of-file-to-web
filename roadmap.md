@@ -17,10 +17,10 @@
 - [x] Năm bản đồ: vừa khung trên điện thoại, máy tính bảng, laptop; phóng bằng hai ngón
 - [x] Mọi tab vừa điện thoại, máy tính bảng, laptop, màn hình lớn: bảng dài thành thẻ trên điện thoại, nút đủ to, không tràn ngang
 - [x] Đối chiếu web với thư mục Drive "CÔNG VIỆC": thư viện Cẩm nang đủ 29 tài liệu cho người chơi, sửa luật giờ chính tuyến, thưởng nhiệm vụ, tiểu sử hậu cung, tiêu chí thương hộ
-- [ ] Khóa manh mối trên máy chủ; lực lượng và điểm bảo hộ do máy chủ giữ, thuê là trừ tiền
-- [ ] Vòng quay Thiên Quan Tứ Phúc: đủ mức thưởng, quay theo lượt, tự cộng thưởng
-- [ ] Tiền: chuyển Hòa Bạc, bán lại 70%, bổng lộc tuần, 10 HK tân thủ, giới hạn dâng lễ
-- [ ] Phân lô hai phủ: sơ đồ lô từng huyện
-- [ ] Tiểu sử OC Hoàng thất, bỏ phần kín
+- [x] Khóa manh mối trên máy chủ; lực lượng và điểm bảo hộ do máy chủ giữ, thuê là trừ tiền
+- [x] Vòng quay Thiên Quan Tứ Phúc: đủ mức thưởng, quay theo lượt, tự cộng thưởng
+- [x] Tiền: chuyển Hòa Bạc, bán lại 70%, bổng lộc tuần, 10 HK tân thủ, giới hạn dâng lễ
+- [x] Phân lô hai phủ: sơ đồ lô từng huyện
+- [x] Tiểu sử OC Hoàng thất, bỏ phần kín
 - [x] Chuyển trang sang dự án này: dữ liệu, tài khoản, ảnh, nhạc, phông chữ
 - [ ] Nhập dữ liệu và tài khoản người chơi từ trang cũ (chờ chủ trang gửi tệp xuất)
