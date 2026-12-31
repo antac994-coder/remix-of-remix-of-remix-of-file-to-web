@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "52df2364-1012-429d-b8fb-8491a9b796a3",
-  "project_id": "db1a5167-6303-43f9-9d34-3750a3e5c34c",
-  "url": "/__l5e/assets-v1/52df2364-1012-429d-b8fb-8491a9b796a3/phh-font-02-ac08d1f31a.woff2",
-  "r2_key": "a/v1/db1a5167-6303-43f9-9d34-3750a3e5c34c/52df2364-1012-429d-b8fb-8491a9b796a3/phh-font-02-ac08d1f31a.woff2",
-  "original_filename": "phh-font-02-ac08d1f31a.woff2",
-  "size": 39680,
   "content_type": "font/woff2",
-  "created_at": "2026-12-31T13:23:46Z"
+  "created_at": "2026-12-31T13:23:46Z",
+  "original_filename": "phh-font-02-ac08d1f31a.woff2",
+  "project_id": "3bf01d1d-0904-491a-99c1-2822c9b0edda",
+  "r2_key": "a/v1/3bf01d1d-0904-491a-99c1-2822c9b0edda/52df2364-1012-429d-b8fb-8491a9b796a3/phh-font-02-ac08d1f31a.woff2",
+  "size": 39680,
+  "url": "/__l5e/assets-v1/52df2364-1012-429d-b8fb-8491a9b796a3/phh-font-02-ac08d1f31a.woff2",
+  "version": 1
 }

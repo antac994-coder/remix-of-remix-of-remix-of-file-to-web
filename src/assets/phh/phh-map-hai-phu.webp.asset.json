@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "5a22a97d-0fd4-45c9-b839-290b0ea2a739",
-  "project_id": "db1a5167-6303-43f9-9d34-3750a3e5c34c",
-  "url": "/__l5e/assets-v1/5a22a97d-0fd4-45c9-b839-290b0ea2a739/phh-map-hai-phu.webp",
-  "r2_key": "a/v1/db1a5167-6303-43f9-9d34-3750a3e5c34c/5a22a97d-0fd4-45c9-b839-290b0ea2a739/phh-map-hai-phu.webp",
-  "original_filename": "phh-map-hai-phu.webp",
-  "size": 166270,
   "content_type": "image/webp",
-  "created_at": "2026-12-31T13:23:48Z"
+  "created_at": "2026-12-31T13:23:48Z",
+  "original_filename": "phh-map-hai-phu.webp",
+  "project_id": "3bf01d1d-0904-491a-99c1-2822c9b0edda",
+  "r2_key": "a/v1/3bf01d1d-0904-491a-99c1-2822c9b0edda/5a22a97d-0fd4-45c9-b839-290b0ea2a739/phh-map-hai-phu.webp",
+  "size": 166270,
+  "url": "/__l5e/assets-v1/5a22a97d-0fd4-45c9-b839-290b0ea2a739/phh-map-hai-phu.webp",
+  "version": 1
 }

@@ -1,34 +1,5 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1798723493145,
-      "tag": "0000_phh_schema",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1798723516314,
-      "tag": "0001_quests_and_push",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1798724775757,
-      "tag": "0002_server_rules",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1798725128888,
-      "tag": "0003_clue_level",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }

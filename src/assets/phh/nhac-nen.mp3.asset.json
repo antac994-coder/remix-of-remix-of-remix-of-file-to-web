@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "6957fd63-900a-441b-bc42-4d31c149b959",
-  "project_id": "db1a5167-6303-43f9-9d34-3750a3e5c34c",
-  "url": "/__l5e/assets-v1/6957fd63-900a-441b-bc42-4d31c149b959/nhac-nen.mp3",
-  "r2_key": "a/v1/db1a5167-6303-43f9-9d34-3750a3e5c34c/6957fd63-900a-441b-bc42-4d31c149b959/nhac-nen.mp3",
-  "original_filename": "nhac-nen.mp3",
-  "size": 3069740,
   "content_type": "audio/mpeg",
-  "created_at": "2026-12-31T13:23:55Z"
+  "created_at": "2026-12-31T13:23:55Z",
+  "original_filename": "nhac-nen.mp3",
+  "project_id": "3bf01d1d-0904-491a-99c1-2822c9b0edda",
+  "r2_key": "a/v1/3bf01d1d-0904-491a-99c1-2822c9b0edda/6957fd63-900a-441b-bc42-4d31c149b959/nhac-nen.mp3",
+  "size": 3069740,
+  "url": "/__l5e/assets-v1/6957fd63-900a-441b-bc42-4d31c149b959/nhac-nen.mp3",
+  "version": 1
 }
