@@ -3946,6 +3946,7 @@
     const REF_DOCS = [
       {"slug": "quy-dinh-chung", "title": "Giới thiệu & Quy định chung", "group": "Khởi đầu", "tab": "rules"},
       {"slug": "huong-dan-choi", "title": "Cơ chế vận hành & Hướng dẫn cách chơi", "group": "Khởi đầu", "tab": "mechanics"},
+      {"slug": "quy-dinh-role-an", "title": "Quy định role án", "group": "Khởi đầu", "tab": "rules"},
       {"slug": "mau-ghi-danh", "title": "Mẫu ghi danh, báo danh & xuất nhập cung", "group": "Khởi đầu", "tab": "account"},
       {"slug": "pham-vi", "title": "Phẩm Vị", "group": "Hậu cung", "tab": "harem"},
       {"slug": "cung-quy", "title": "Cung Quy", "group": "Hậu cung", "tab": "harem"},
