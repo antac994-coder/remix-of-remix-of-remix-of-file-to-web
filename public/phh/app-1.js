@@ -2663,6 +2663,34 @@
       }
     }
 
+    // Moves a light across the boxes and stops on step `last`; at once when motion is reduced.
+    async function mvRunLight(boxes, last) {
+      if (!boxes.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      for (let step = 0; step <= last; step++) {
+        boxes.forEach((b, k) => b.classList.toggle('is-lit', k === step % boxes.length));
+        const left = last - step;
+        await new Promise(done => setTimeout(done, left < 6 ? 130 + (6 - left) * 45 : 75));
+      }
+      boxes.forEach(b => b.classList.remove('is-lit'));
+    }
+
+    // Freshly drawn boxes arrive sealed, get shuffled, then open one by one to show their names.
+    async function mvShuffleBoxes() {
+      const boxes = Array.from(document.querySelectorAll('[data-mv-pbox]'));
+      if (!boxes.length) return;
+      document.getElementById('mv-player-boxes').scrollIntoView({ block: innerWidth < 1024 ? 'center' : 'nearest' });
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const controls = [...boxes, ...['mv-box-spin', 'mv-disp-reroll'].map(id => document.getElementById(id)).filter(Boolean)];
+      controls.forEach(b => { b.disabled = true; });
+      boxes.forEach(b => b.classList.add('is-sealed', 'is-shuffling'));
+      await mvRunLight(boxes, boxes.length * 2);
+      for (const b of boxes) {
+        b.classList.remove('is-sealed', 'is-shuffling');
+        await new Promise(done => setTimeout(done, 110));
+      }
+      controls.forEach(b => { b.disabled = false; });
+    }
+
     function renderMatVong() {
       const el = document.getElementById('matvong-content');
       if (!el) return;
@@ -2681,7 +2709,7 @@
       const traceActions = Array.isArray(admState.traceActions) ? admState.traceActions : [];
 
       const navTabs = [
-        { id: 'dispatch',  label: 'Phát lệnh điều tra', hint: '6 hộp · 3 bậc' },
+        { id: 'dispatch',  label: 'Vòng quay hộp bí mật', hint: 'Phát lệnh điều tra' },
         { id: 'trace',     label: 'Phong tỏa & Xóa dấu vết', hint: '100–300 HK' },
         { id: 'rumors',    label: 'Tin đồn & Điều tra', hint: 'Vòng quay' },
         { id: 'deduction', label: 'Xác nhận suy luận', hint: 'Toàn án · 0–10đ' },
@@ -2690,6 +2718,18 @@
 
       el.innerHTML = `
         <div class="space-y-6">
+          <!-- ĐIỀU HƯỚNG PHÂN MỤC MẬT VỌNG -->
+          <div id="matvong-subnav" class="flex flex-wrap gap-2">
+            ${navTabs.map(t => `
+              <button type="button" data-mv-tab="${t.id}" class="sub-pill border px-3.5 py-1.5 text-xs font-medium ${mvActiveTab === t.id ? 'active' : ''}">
+                <span>${t.label}</span>
+                <span class="ml-1.5 text-[10px]">(${t.hint})</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="mv-panel-body"></div>
+
           <!-- THANH HỒ SƠ & LƯỢT TUẦN CÁ NHÂN -->
           <div class="border border-silk-gold/35 bg-pine-deep/80 p-4 sm:p-5 space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -2733,17 +2773,6 @@
             </div>
           </div>
 
-          <!-- ĐIỀU HƯỚNG PHÂN MỤC MẬT VỌNG -->
-          <div id="matvong-subnav" class="flex flex-wrap gap-2">
-            ${navTabs.map(t => `
-              <button type="button" data-mv-tab="${t.id}" class="sub-pill border px-3.5 py-1.5 text-xs font-medium ${mvActiveTab === t.id ? 'active' : ''}">
-                <span>${t.label}</span>
-                <span class="ml-1.5 text-[10px]">(${t.hint})</span>
-              </button>
-            `).join('')}
-          </div>
-
-          <div id="mv-panel-body"></div>
         </div>
       `;
 
@@ -2795,37 +2824,37 @@
                     <textarea id="mv-disp-reason" rows="2" placeholder="Ghi rõ vì sao nhân vật có lý do nghe ngóng, điều tra đầu mối này..." class="mt-1 w-full border border-ink/20 bg-[#faf6ee] px-2.5 py-2 text-xs text-ink"></textarea>
                   </label>
                   <div class="flex flex-wrap gap-2">
-                    <button type="button" id="mv-disp-submit" class="flex-1 bg-pine text-silk-light px-4 py-2 text-xs font-bold hover:bg-pine-mid transition">Xác nhận &amp; Rút 6 hộp (B2)</button>
+                    <button type="button" id="mv-disp-submit" class="flex-1 bg-pine text-silk-light px-4 py-2 text-xs font-bold hover:bg-pine-mid transition">Quay 6 hộp bí mật</button>
                   </div>
                   <div id="mv-disp-msg" class="text-[11px]"></div>
                 </div>
               </div>
 
-              <!-- 6 HỘP MANH MỐI NGẪU NHIÊN -->
+              <!-- VÒNG QUAY HỘP BÍ MẬT -->
               <div class="wave-bg p-5 border border-silk-gold/35 text-ink-light lg:col-span-7 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-silk-gold/25 pb-3">
-                  <div>
-                    <div class="text-[10px] uppercase tracking-[0.2em] text-silk-gold font-semibold">B2–B4 · Chọn 1 trong 6 hộp manh mối</div>
-                    <h4 class="font-serif-title text-xl font-bold mt-0.5">${mvPlayerMeta ? `Từ khóa: “${mvEsc(mvPlayerMeta.kw)}” · ${mvEsc(mvPlayerMeta.lvl)}` : 'Chưa phát lệnh'}</h4>
+                  <div class="min-w-0">
+                    <h4 class="font-serif-title text-xl font-bold">Vòng quay hộp bí mật</h4>
+                    <p class="mt-0.5 text-xs text-ink-mist">${mvPlayerDrawn.length ? `Từ khóa: “${mvEsc(mvPlayerMeta.kw)}” · ${mvEsc(mvPlayerMeta.lvl)}` : 'Nhập từ khóa và nguyên do, rồi bấm Quay 6 hộp bí mật.'}</p>
                   </div>
-                  ${mvPlayerMeta ? `<button type="button" id="mv-disp-reroll" class="border border-silk-gold/45 bg-pine-mid/70 px-3 py-1.5 text-[11px] font-semibold text-silk-light hover:border-silk-gold">Rút lại 6 hộp khác (B4)</button>` : ''}
+                  <span class="text-xs text-ink-mist">Bạn có <strong class="text-silk-gold">${Number(pState.tokens)} lệnh</strong></span>
                 </div>
-                ${!mvPlayerDrawn.length ? `
-                  <div class="border border-dashed border-silk-gold/30 bg-pine-deep/45 p-6 text-center text-xs text-ink-mist">
-                    Nhập <strong>từ khóa điều tra</strong> và <strong>nguyên do chính đáng</strong> ở bên trái, sau đó bấm <strong>Xác nhận &amp; Rút 6 hộp</strong>. Hệ thống sẽ hiện ngẫu nhiên tối đa 6 hộp chứa nhãn 4 chữ để bạn chọn 1.
+                <div id="mv-player-boxes" class="mv-boxes" ${mvPlayerDrawn.length ? 'role="group" aria-label="Chọn một hộp"' : 'aria-hidden="true"'}>
+                  ${(mvPlayerDrawn.length ? mvPlayerDrawn : Array(6).fill('')).map((c, i) => mvPlayerDrawn.length
+                    ? `<button type="button" data-mv-pbox="${i}" aria-pressed="false" class="mv-box">
+                        <span class="mv-box-lid font-cjk" aria-hidden="true">密</span>
+                        <span class="mv-box-face"><span class="text-[11px] text-silk-gold">Hộp ${i + 1}</span><span class="font-serif-title text-sm font-bold">${mvEsc(c)}</span></span>
+                      </button>`
+                    : `<div class="mv-box is-sealed"><span class="mv-box-lid font-cjk">密</span></div>`).join('')}
+                </div>
+                ${mvPlayerDrawn.length ? `
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="mv-box-spin" class="border border-silk-gold/50 bg-pine-mid/70 px-4 py-2 text-xs font-semibold text-silk-light hover:border-silk-gold disabled:opacity-50">Quay chọn ngẫu nhiên</button>
+                    <button type="button" id="mv-box-open" disabled class="bg-silk-gold px-4 py-2 text-xs font-bold text-pine-deep hover:bg-silk-light disabled:opacity-50 disabled:cursor-not-allowed">Mở hộp · ${MV_LEVELS[mvPlayerMeta.lvl].cost} lệnh</button>
+                    <button type="button" id="mv-disp-reroll" class="px-2 py-2 text-xs font-semibold text-silk-gold underline disabled:opacity-50">Rút lại hộp khác</button>
                   </div>
-                ` : `
-                  <div id="mv-player-boxes" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    ${mvPlayerDrawn.map((c, i) => `
-                      <button type="button" data-mv-pbox="${i}" class="bg-pine border border-silk-gold/40 hover:border-silk-gold hover:bg-pine-mid p-4 text-left transition flex flex-col justify-between min-h-[104px]">
-                        <div class="text-[10px] text-silk-gold uppercase tracking-wider">Hộp ${i+1} · ${mvEsc(mvPlayerMeta.lvl)}</div>
-                        <div class="mt-1.5 font-serif-title text-sm font-bold text-ink-light">[${mvEsc(c)}]</div>
-                        <div class="mt-2 text-[10px] text-ink-mist">Dùng ${MV_LEVELS[mvPlayerMeta.lvl].cost} lệnh để mở</div>
-                      </button>
-                    `).join('')}
-                  </div>
-                  <p class="text-[11px] text-ink-mist">Lưu ý: Mỗi lượt chỉ chọn <strong>1 trong 6 hộp</strong>. Nếu muốn mua thêm manh mối cùng từ khóa, bấm <strong>Rút lại 6 hộp khác</strong> (B4). Nội dung manh mối hiện ngay sau khi mở hộp và được lưu trong lịch sử bên dưới.</p>
-                `}
+                  <p id="mv-box-status" class="text-xs text-ink-mist" aria-live="polite">Bấm một hộp để chọn, hoặc quay để hộp tự dừng. Chỉ trừ lệnh khi bạn mở hộp.</p>
+                ` : ''}
                 <div id="mv-player-reveal" class="hidden paper-card p-4 border-t-4 border-t-seal text-ink space-y-2 text-xs"></div>
               </div>
             </div>
@@ -2907,6 +2936,7 @@
           mvPlayerMeta = meta;
           mvPlayerDrawn = boxes;
           renderMatVong();
+          mvShuffleBoxes();
         };
         document.getElementById('mv-disp-submit').addEventListener('click', () => {
           const kw = (document.getElementById('mv-disp-kw').value || '').trim();
@@ -2920,11 +2950,32 @@
           if (mvPlayerMeta) requestBoxes(mvPlayerMeta);
         });
 
-        body.querySelectorAll('[data-mv-pbox]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            if (!mvPlayerMeta) return;
-            const entry = await window.PHH_CLOUD?.matvong.openClue(Number(btn.dataset.mvPbox) + 1);
-            if (!entry) return;
+        const boxEls = Array.from(body.querySelectorAll('[data-mv-pbox]'));
+        const openBtn = document.getElementById('mv-box-open');
+        const spinBtn = document.getElementById('mv-box-spin');
+        let chosen = -1;
+        const choose = i => {
+          chosen = i;
+          boxEls.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+          openBtn.disabled = i < 0;
+          document.getElementById('mv-box-status').textContent = i < 0 ? 'Đang quay…' : `Đã chọn hộp ${i + 1}: ${mvPlayerDrawn[i]}. Bấm Mở hộp để nhận manh mối.`;
+        };
+        boxEls.forEach((btn, i) => btn.addEventListener('click', () => choose(i)));
+        spinBtn?.addEventListener('click', async () => {
+          choose(-1);
+          const controls = [...boxEls, spinBtn, document.getElementById('mv-disp-reroll')];
+          controls.forEach(b => { b.disabled = true; });
+          const stop = Math.floor(Math.random() * boxEls.length);
+          await mvRunLight(boxEls, boxEls.length * 3 + stop);
+          if (!spinBtn.isConnected) return;
+          controls.forEach(b => { b.disabled = false; });
+          choose(stop);
+        });
+        openBtn?.addEventListener('click', async () => {
+            if (chosen < 0) return;
+            openBtn.disabled = true;
+            const entry = await window.PHH_CLOUD?.matvong.openClue(chosen + 1);
+            if (!entry) { openBtn.disabled = false; return; }
             // The offer is spent; the next clue needs a new set of boxes (B4).
             mvPlayerDrawn = [];
             renderMatVong();
@@ -2942,7 +2993,6 @@
               <p class="text-[11px] text-ink-muted">Thời hạn: ${mvEsc(entry.window)} · Xóa dấu vết: ${mvEsc(entry.canDel)}. Khi nhận manh mối, bạn cần lên bài role suy luận (B5).</p>
               <button type="button" id="mv-copy-slip" class="bg-pine text-silk-light px-3 py-1 text-[11px] font-semibold">Sao chép phiếu gửi QTV</button>`;
             document.getElementById('mv-copy-slip').addEventListener('click', (e) => mvCopyText(slipText, e.currentTarget));
-          });
         });
 
         body.querySelectorAll('[data-mv-copy-hist]').forEach(btn => {
