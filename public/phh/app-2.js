@@ -1925,7 +1925,7 @@
               <thead class="bg-paper text-ink-muted"><tr><th class="px-2.5 py-2 border-b border-ink/15">Tên OC</th><th class="px-2.5 py-2 border-b border-ink/15">Phe / Nhóm</th><th class="px-2.5 py-2 border-b border-ink/15">Tước vị / Phẩm hàm</th><th class="px-2.5 py-2 border-b border-ink/15">Chính tuyến</th><th class="px-2.5 py-2 border-b border-ink/15">Trạng thái</th><th class="px-2.5 py-2 border-b border-ink/15 text-right">Thao tác</th></tr></thead>
               <tbody class="divide-y divide-ink/10">
                 ${state.ocRoster.map(o => `
-                  <tr>
+                  <tr data-ros-view="${o.id}" class="cursor-pointer hover:bg-[#faf6ee] transition">
                     <td class="px-2.5 py-2"><strong>${escapeHtml(o.ocName)}</strong><div class="text-[10px] text-ink-muted">${escapeHtml(o.note||'')}</div></td>
                     <td class="px-2.5 py-2">${escapeHtml(o.faction)}</td>
                     <td class="px-2.5 py-2 font-medium">${escapeHtml(o.rank)}</td>
@@ -1942,12 +1942,13 @@
           </div>
           <div class="space-y-2 sm:hidden">
             ${state.ocRoster.map(o => `
-              <div class="border border-ink/15 bg-[#faf6ee] p-3 space-y-2">
+              <div class="border border-ink/15 bg-[#faf6ee] p-3 space-y-2" data-ros-view="${o.id}">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0 [overflow-wrap:anywhere]">
                     <strong>${escapeHtml(o.ocName)}</strong>
                     <div class="text-[11px] leading-tight text-ink-muted">${escapeHtml(o.faction)} · ${escapeHtml(o.rank)}</div>
                     ${o.note ? `<div class="text-[11px] leading-tight text-ink-muted">${escapeHtml(o.note)}</div>` : ''}
+                    <div class="text-[11px] leading-tight font-semibold text-pine">Bấm để xem chi tiết hồ sơ</div>
                   </div>
                   <div class="flex shrink-0 flex-col items-end gap-1">
                     <span class="adm-badge ${o.mainline?'adm-badge-ok':'adm-badge-info'}">${o.mainline?'Đã cấp':'Chưa cấp'}</span>
@@ -1995,6 +1996,52 @@
         o.rank = nr.trim();
         addLog('Nhân sự', 'Phong / Giáng chức sắc', `${o.ocName} → ${o.rank}`);
         renderAdmRoster(el);
+      }));
+      el.querySelectorAll('[data-ros-view]').forEach(card => card.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        const o = state.ocRoster.find(x => x.id === card.dataset.rosView);
+        if (!o) return;
+        openModal(`Hồ sơ OC — ${o.ocName}`, `
+          <div class="space-y-3 text-xs leading-5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="adm-badge ${o.approved?'adm-badge-ok':'adm-badge-warn'}">${o.approved?'Đã duyệt':'Chờ duyệt'}</span>
+              <span class="adm-badge ${o.mainline?'adm-badge-ok':'adm-badge-info'}">${o.mainline?'Đã cấp chính tuyến':'Chưa cấp chính tuyến'}</span>
+            </div>
+            <div class="border border-ink/15 bg-[#faf6ee] p-3 space-y-2">
+              <div><span class="font-semibold text-ink-muted">Tên OC:</span> <strong class="text-ink">${escapeHtml(o.ocName)}</strong></div>
+              <div><span class="font-semibold text-ink-muted">Phe / Nhóm:</span> <span class="text-ink">${escapeHtml(o.faction)}</span></div>
+              <div><span class="font-semibold text-ink-muted">Tước vị / Phẩm hàm:</span> <span class="font-medium text-ink">${escapeHtml(o.rank)}</span></div>
+              <div><span class="font-semibold text-ink-muted">Ghi chú:</span> <span class="text-ink">${escapeHtml(o.note || '—')}</span></div>
+            </div>
+            <div class="flex flex-col gap-2 pt-1 sm:flex-row sm:justify-end">
+              ${canReview ? `<button type="button" id="mrv-app" class="border border-pine/40 bg-[#ebe3d2] px-4 py-2.5 text-xs font-semibold text-pine sm:py-2">${o.approved?'Thu hồi duyệt':'Duyệt hồ sơ'}</button>` : ''}
+              ${canReview ? `<button type="button" id="mrv-ml" class="border border-silk-gold/60 bg-[#f4ebd4] px-4 py-2.5 text-xs font-semibold text-[#7a5219] sm:py-2">${o.mainline?'Thu hồi chính tuyến':'Cấp chính tuyến'}</button>` : ''}
+              ${canRank ? `<button type="button" id="mrv-rank" class="border border-seal/50 bg-[#f2e6e1] px-4 py-2.5 text-xs font-bold text-seal sm:py-2">Phong / Giáng</button>` : ''}
+              <button type="button" id="mrv-close" class="border border-ink/25 px-4 py-2.5 text-xs font-semibold text-ink hover:bg-ink/10 sm:py-2">Đóng</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('mrv-close')?.addEventListener('click', closeModal);
+        document.getElementById('mrv-app')?.addEventListener('click', () => {
+          o.approved = !o.approved;
+          addLog('Nhân sự', o.approved ? 'Duyệt hồ sơ OC' : 'Thu hồi duyệt OC', o.ocName);
+          closeModal();
+          renderAdmRoster(el);
+        });
+        document.getElementById('mrv-ml')?.addEventListener('click', () => {
+          o.mainline = !o.mainline;
+          addLog('Nhân sự', 'Quyền chính tuyến', `${o.ocName}: ${o.mainline ? 'Bật' : 'Tắt'}`);
+          closeModal();
+          renderAdmRoster(el);
+        });
+        document.getElementById('mrv-rank')?.addEventListener('click', () => {
+          const nr = prompt(`Cập nhật tước vị / phẩm hàm cho ${o.ocName}:`, o.rank);
+          if (!nr) return;
+          o.rank = nr.trim();
+          addLog('Nhân sự', 'Phong / Giáng chức sắc', `${o.ocName} → ${o.rank}`);
+          closeModal();
+          renderAdmRoster(el);
+        });
       }));
     }
 
