@@ -4005,13 +4005,21 @@
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function refRunText(run) {
+      return typeof run === 'string' ? run : (run?.b ?? run?.label ?? '');
+    }
+
     function renderRefRuns(runs, isHeader = false) {
       if (!Array.isArray(runs)) return '';
       const boldCls = isHeader ? 'font-semibold text-ink-light' : 'font-semibold text-ink';
       return runs.map(r => {
         if (typeof r === 'string') return escRef(r);
-        if (r && typeof r === 'object' && r.b != null) return `<strong class="${boldCls}">${escRef(r.b)}</strong>`;
-        return '';
+        if (r?.b != null) return `<strong class="${boldCls}">${escRef(r.b)}</strong>`;
+        const label = escRef(refRunText(r));
+        if (typeof r?.href !== 'string') return label;
+        if (/^\/(?![\/\\])[^\x00-\x20\\]*$/.test(r.href)) return `<a href="${escRef(r.href)}">${label}</a>`;
+        if (/^https:\/\//i.test(r.href)) return `<a href="${escRef(r.href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+        return label;
       }).join('');
     }
 
@@ -4019,9 +4027,9 @@
       const parts = [doc.title, doc.group];
       for (const b of (doc.blocks || [])) {
         if (b.t === 'h') parts.push(b.x || '');
-        else if (b.t === 'p') parts.push((b.r || []).map(r => typeof r === 'string' ? r : (r && r.b) || '').join(''));
-        else if (b.t === 'l') (b.i || []).forEach(it => parts.push(it.map(r => typeof r === 'string' ? r : (r && r.b) || '').join('')));
-        else if (b.t === 'tb') b.rows.forEach(row => row.forEach(cell => cell.p.forEach(p => parts.push(p.map(r => typeof r === 'string' ? r : r.b).join('')))));
+        else if (b.t === 'p') parts.push((b.r || []).map(refRunText).join(''));
+        else if (b.t === 'l') (b.i || []).forEach(it => parts.push(it.map(refRunText).join('')));
+        else if (b.t === 'tb') b.rows.forEach(row => row.forEach(cell => cell.p.forEach(p => parts.push(p.map(refRunText).join('')))));
       }
       return parts.join(' ').toLowerCase();
     }

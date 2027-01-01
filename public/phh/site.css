@@ -1657,6 +1657,11 @@
     #rules-container {
       scroll-margin-top: 8.5rem;
     }
+    #ref-doc-viewer a[href] {
+      color: #1f4438;
+      text-decoration: underline;
+      text-underline-offset: 0.16em;
+    }
     /* Chapters land here, just below the sticky header. */
     #plot-section,
     #guide-register,
