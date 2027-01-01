@@ -116,12 +116,17 @@ export async function restorePhhSnapshot(db, data) {
   try {
     await client.query("BEGIN");
     await client.query("SELECT pg_advisory_xact_lock(hashtextextended('phh.snapshot_import', 0))");
+    // The site owner may have signed in before the import. That account is set up again at its next
+    // sign-in; any other player record means the target is in use.
+    const owner = process.env.PHH_SUPREME_ADMIN_EMAIL?.trim().toLowerCase() || null;
     const result = await client.query(`
       SELECT EXISTS (SELECT 1 FROM phh_migration.import_status)
-          OR EXISTS (SELECT 1 FROM phh_migration.accounts)
           OR EXISTS (SELECT 1 FROM public.phh_player_submissions)
-          OR EXISTS (SELECT 1 FROM profiles) AS locked
-    `);
+          OR EXISTS (SELECT 1 FROM phh_migration.accounts WHERE verified_email IS DISTINCT FROM $1::text)
+          OR EXISTS (SELECT 1 FROM profiles p WHERE NOT EXISTS (
+               SELECT 1 FROM phh_migration.accounts a WHERE a.profile_id = p.id AND a.verified_email = $1::text
+             )) AS locked
+    `, [owner]);
     if (result.rows[0].locked) throw new Error("The target has player data or an import receipt; no rows were changed");
     await client.query("SELECT set_config('phh.snapshot_import', '1', true)");
     await client.query(`TRUNCATE phh_migration.accounts, public.phh_player_submissions, ${tableNames.map(name => `public."${name}"`).join(", ")}`);

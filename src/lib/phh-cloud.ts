@@ -6,7 +6,7 @@
 // user may read or change is enforced by the database's access rules, never by this file.
 import { fetchArchOverview, type ArchOverviewEntry } from "./phh-arch";
 import { handleAuthCallback, login, logout, requestPasswordRecovery, signup, updateUser } from "@netlify/identity";
-import { accountSessionMessages, identityErrorText, readPlayerSession, readPlayerState } from "./phh-auth";
+import { accountSessionMessages, identityErrorText, readPlayerSession, readPlayerState, registrationOpen } from "./phh-auth";
 import { phhData as supabase } from "./phh-data";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -1183,9 +1183,6 @@ function createApi(): PhhCloudApi {
         window.switchTab?.("account");
         return { ok: false, reason: "aborted" };
       }
-      if (!window.PHH_CLOUD?.migrationReady) {
-        return { ok: false, reason: "failed", message: accountSessionMessages["migration_pending"] };
-      }
       try {
         await login(credentials.email.trim(), credentials.password);
         await readPlayerSession();
@@ -1201,9 +1198,6 @@ function createApi(): PhhCloudApi {
     },
 
     async requestRecovery(email) {
-      if (!window.PHH_CLOUD?.migrationReady) {
-        return { ok: false, reason: "failed", message: accountSessionMessages["migration_pending"] };
-      }
       try {
         await requestPasswordRecovery(email.trim());
         return { ok: true };
@@ -1254,11 +1248,14 @@ function createApi(): PhhCloudApi {
         reloadSoon();
         return { ok: true };
       }
-      if (!window.PHH_CLOUD?.migrationReady) {
-        return { ok: false, reason: "failed", message: accountSessionMessages["migration_pending"] };
-      }
       const email = input.email?.trim().toLowerCase();
       if (!email || !input.password) return { ok: false, reason: "failed", message: "Nhập email và mật khẩu." };
+      if (!window.PHH_CLOUD?.migrationReady) {
+        const open = await registrationOpen(email);
+        if (!open) {
+          return { ok: false, reason: "failed", message: accountSessionMessages[open === null ? "unavailable" : "registration_closed"] };
+        }
+      }
       try {
         // The draft belongs to this email and stays on the device, without the password.
         rawSetItem(PENDING_REGISTRATION_KEY, JSON.stringify({ email, username, profile: input.profile }));

@@ -7,10 +7,43 @@ export class PlayerSessionError extends Error {
   }
 }
 
+type Connection = Awaited<ReturnType<ReturnType<typeof phhDatabase>["pool"]["connect"]>>;
+
+/** True for the address the site owner set as the first Siêu QTV. It may sign in before the old data is imported. */
+export function isSiteOwnerEmail(email: string): boolean {
+  const owner = process.env["PHH_SUPREME_ADMIN_EMAIL"]?.trim().toLowerCase();
+  return Boolean(owner) && email.trim().toLowerCase() === owner;
+}
+
+/**
+ * Gives the site owner's account every permission, once. The invite row is the receipt, so a later
+ * change made by another Siêu QTV is not undone on the next page load.
+ */
+async function promoteSiteOwner(client: Connection, profileId: string, email: string, name: string): Promise<void> {
+  const invite = await client.query(
+    "INSERT INTO public.admin_invites (email) VALUES ($1) ON CONFLICT DO NOTHING RETURNING email",
+    [email],
+  );
+  if (!invite.rowCount) return;
+  await client.query("SELECT set_config('phh.admin_op', '1', true)");
+  await client.query("UPDATE public.profiles SET approved = true, suspended = false WHERE id = $1", [profileId]);
+  await client.query("SELECT set_config('phh.admin_op', '', true)");
+  await client.query("INSERT INTO public.user_roles (user_id, role) VALUES ($1, 'admin') ON CONFLICT DO NOTHING", [profileId]);
+  await client.query(
+    `INSERT INTO public.admin_members (user_id, role_name, display_name, permissions)
+     SELECT id, 'Siêu QTV', coalesce(nullif(left(trim($2), 120), ''), username), public.admin_permission_ids()
+     FROM public.profiles WHERE id = $1
+     ON CONFLICT (user_id) DO UPDATE
+       SET role_name = excluded.role_name, permissions = excluded.permissions, active = true, updated_at = now()`,
+    [profileId, name],
+  );
+}
+
 async function linkAccount(user: User): Promise<{ id: string; email: string }> {
   const email = user.email?.trim().toLowerCase();
   if (!email || !user.confirmedAt) throw new PlayerSessionError("email_unverified");
 
+  const isOwner = isSiteOwnerEmail(email);
   const client = await phhDatabase().pool.connect();
   try {
     await client.query("BEGIN");
@@ -22,7 +55,7 @@ async function linkAccount(user: User): Promise<{ id: string; email: string }> {
     let profile = prior.rows[0]?.profile_id;
     if (!profile) {
       const ready = await client.query("SELECT 1 FROM phh_migration.import_status");
-      if (!ready.rowCount) throw new PlayerSessionError("migration_pending");
+      if (!ready.rowCount && !isOwner) throw new PlayerSessionError("migration_pending");
 
       // Serialize attempts to claim the same legacy email across sign-ins.
       await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [email]);
@@ -42,7 +75,7 @@ async function linkAccount(user: User): Promise<{ id: string; email: string }> {
           [user.id, profile],
         );
       } else {
-        // This server call still uses the original invite list for the first Siêu QTV.
+        // An address already on the original invite list becomes Siêu QTV here.
         await client.query("SELECT public.phh_provision_user($1, $2, $3)", [profile, email, user.name ?? ""]);
         await client.query(
           "INSERT INTO phh_migration.accounts (profile_id, verified_email, identity_id, linked_at) VALUES ($1, $2, $1, now())",
@@ -50,6 +83,7 @@ async function linkAccount(user: User): Promise<{ id: string; email: string }> {
         );
       }
     }
+    if (isOwner) await promoteSiteOwner(client, profile, email, user.name ?? "");
     await client.query("COMMIT");
     return { id: profile, email };
   } catch (error) {
