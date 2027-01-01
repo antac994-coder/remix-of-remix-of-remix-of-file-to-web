@@ -9,7 +9,6 @@ import {
   accountSessionMessages,
   identityErrorText,
   isWrongPassword,
-  playerAccessToken,
   readPlayerSession,
 } from "./phh-auth";
 import { authClient as supabaseClient } from "./phh-auth";
