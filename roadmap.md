@@ -23,7 +23,7 @@
 - [x] Phân lô hai phủ: sơ đồ lô từng huyện
 - [x] Tiểu sử OC Hoàng thất, bỏ phần kín
 - [x] Chuyển trang sang dự án này: dữ liệu, tài khoản, ảnh, nhạc, phông chữ
-- [ ] Nhập dữ liệu và tài khoản người chơi từ trang cũ (chờ chủ trang gửi tệp xuất)
+- [x] Dữ liệu người chơi từ trang cũ: chủ trang xác nhận chưa có người chơi thật, không cần nhập; mở đăng ký
 - [x] Mật Vọng: vòng quay hộp bí mật hiện ngay khi mở mục, có hiệu ứng xáo và quay chọn hộp
 - [x] Lời hướng dẫn đăng nhập khớp với cách đăng nhập bằng mã qua email hoặc Google
 - [x] Đối chiếu lại toàn bộ Drive (31/12/2026): nội dung cho người chơi đủ; sơ đồ lô Thụy, Lương, Giang Châu theo bảng mới

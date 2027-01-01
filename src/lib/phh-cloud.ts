@@ -6,7 +6,7 @@
 // user may read or change is enforced by the database's access rules, never by this file.
 import { fetchArchOverview, type ArchOverviewEntry } from "./phh-arch";
 import { handleAuthCallback, login, logout, requestPasswordRecovery, signup, updateUser } from "@netlify/identity";
-import { accountSessionMessages, identityErrorText, readPlayerSession, readPlayerState, registrationOpen } from "./phh-auth";
+import { accountSessionMessages, identityErrorText, isWrongPassword, readPlayerSession, readPlayerState, registrationOpen } from "./phh-auth";
 import { phhData as supabase } from "./phh-data";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -253,8 +253,8 @@ export interface PhhCloudApi {
     password?: string;
   }): Promise<SignUpResult>;
   signOut(): Promise<void>;
-  /** Opens the hosted account page: email, password and sign-in methods. */
-  openAccount(): { ok: boolean; message?: string };
+  /** Changes the signed-in account's password after checking the current one. */
+  changePassword(current: string, next: string): Promise<SignInResult>;
   /** null when the check itself failed. */
   usernameAvailable(username: string): Promise<boolean | null>;
   /** True when the signed-in admin holds this permission on the server. */
@@ -1280,8 +1280,25 @@ function createApi(): PhhCloudApi {
       window.location.reload();
     },
 
-    openAccount() {
-      return { ok: false, message: "Để đổi mật khẩu, đăng xuất rồi chọn Quên mật khẩu trong mục Tài khoản." };
+    async changePassword(current, next) {
+      const email = window.PHH_CLOUD?.user?.email;
+      if (!email) return { ok: false, reason: "aborted", message: "Hãy đăng nhập lại để đổi mật khẩu." };
+      if (next.length < 8) return { ok: false, reason: "failed", message: "Mật khẩu mới cần ít nhất 8 ký tự." };
+      if (next === current) return { ok: false, reason: "failed", message: "Mật khẩu mới phải khác mật khẩu hiện tại." };
+      try {
+        // An open browser must not be enough to take the account over.
+        await login(email, current);
+      } catch (error) {
+        return { ok: false, reason: "failed", message: isWrongPassword(error)
+          ? "Mật khẩu hiện tại chưa đúng."
+          : identityErrorText(error, "Chưa kiểm tra được mật khẩu hiện tại. Hãy thử lại.") };
+      }
+      try {
+        await updateUser({ password: next });
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, reason: "failed", message: identityErrorText(error, "Chưa đổi được mật khẩu.") };
+      }
     },
 
     async usernameAvailable(username) {
