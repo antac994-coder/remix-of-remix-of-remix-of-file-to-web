@@ -1,43 +1,33 @@
-// Server-only account work that needs more than the signed-in user's own rights.
-import { IdentityError } from "@lovableapis/identity";
+import { admin, AuthError } from "@netlify/identity";
+import { phhDatabase } from "./phh-db.server";
 
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
-
-import { getIdentity } from "./identity.server";
-
-/** Creates the account's profile when it has none; an invited email becomes Siêu QTV. Safe to repeat. */
-export async function provisionProfile(user: {
-  id: string;
-  email?: string | undefined;
-  name?: string | undefined;
-}): Promise<void> {
-  const { error } = await supabaseAdmin.rpc("phh_provision_user", {
-    _user_id: user.id,
-    _email: user.email ?? "",
-    _name: user.name ?? "",
-  });
-  if (error) throw new Error(`phh_provision_user failed: ${error.message}`);
-}
-
-/** Removes the sign-in account and everything the player owned. The caller has already been authorised. */
-export async function deleteAccount(userId: string): Promise<boolean> {
+// The caller has already been authorized by the game's permissions.
+export async function deleteAccount(profileId: string): Promise<boolean> {
+  const client = await phhDatabase().pool.connect();
   try {
-    await getIdentity().deleteUser(userId);
-  } catch (error) {
-    // An account that is already gone still has its data removed below.
-    if (!(error instanceof IdentityError && error.code === "NOT_FOUND")) {
-      console.error("deleteAccount: could not delete the sign-in account", error);
-      return false;
+    await client.query("BEGIN");
+    const lookup = await client.query<{ identity_id: string | null }>(
+      "SELECT identity_id FROM phh_migration.accounts WHERE profile_id = $1 FOR UPDATE",
+      [profileId],
+    );
+    const authId = lookup.rows[0]?.identity_id;
+    if (authId) {
+      try {
+        await admin.deleteUser(authId);
+      } catch (error) {
+        if (!(error instanceof AuthError && error.status === 404)) throw error;
+      }
     }
-  }
-  const plans = await supabaseAdmin.from("architecture_plans").delete().eq("owner_id", userId);
-  const history = await supabaseAdmin.from("phh_tqtp_history").delete().eq("user_id", userId);
-  // Roles, quests and devices go with the profile.
-  const profile = await supabaseAdmin.from("profiles").delete().eq("id", userId);
-  const failed = plans.error ?? history.error ?? profile.error;
-  if (failed) {
-    console.error("deleteAccount: could not remove the player's data", failed.message);
+    await client.query("DELETE FROM architecture_plans WHERE owner_id = $1", [profileId]);
+    await client.query("DELETE FROM phh_tqtp_history WHERE user_id = $1", [profileId]);
+    await client.query("DELETE FROM profiles WHERE id = $1", [profileId]);
+    await client.query("COMMIT");
+    return true;
+  } catch {
+    await client.query("ROLLBACK");
+    console.error("[phh-account] player deletion unsuccessful");
     return false;
+  } finally {
+    client.release();
   }
-  return true;
 }

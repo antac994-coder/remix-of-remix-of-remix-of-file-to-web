@@ -1,0 +1,130 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
+
+import {
+  createSubmission, decideSubmission, readSubmissions, type SubmissionList,
+} from "@/lib/phh-submissions.functions";
+import styles from "../styles.css?url";
+
+export const Route = createFileRoute("/don-tu")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    loai: search["loai"] === "thuong-ho" ? "thuong-ho" as const : "bao-vi-pham" as const,
+  }),
+  head: () => ({ meta: [{ title: "Đơn từ · Phủ Hách Hòa" }], links: [{ rel: "stylesheet", href: styles }] }),
+  component: Submissions,
+});
+
+function Submissions() {
+  const { loai } = Route.useSearch();
+  const kind = loai === "thuong-ho" ? "commerce" : "violation";
+  const commerce = kind === "commerce";
+  const [records, setRecords] = useState<SubmissionList>();
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [unavailable, setUnavailable] = useState(false);
+
+  useEffect(() => {
+    let pending = true;
+    void readSubmissions({ data: kind }).then(value => {
+      if (!pending) return;
+      if (value) setRecords(value);
+      else setUnavailable(true);
+    }).catch(() => {
+      if (pending) setUnavailable(true);
+    }).finally(() => {
+      if (pending) setLoading(false);
+    });
+    return () => { pending = false; };
+  }, [kind]);
+
+  async function reload() {
+    const value = await readSubmissions({ data: kind });
+    if (value) setRecords(value);
+    else setUnavailable(true);
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    setBusy(true);
+    try {
+      const result = await createSubmission({ data: {
+        kind, title: String(values.get("title")), body: String(values.get("body")), link: String(values.get("link")),
+      } });
+      setMessage(result.ok ? "Đã gửi đơn cho QTV." : result.message);
+      if (result.ok) { form.reset(); await reload(); }
+    } catch { setMessage("Chưa gửi được đơn. Hãy thử lại."); }
+    finally { setBusy(false); }
+  }
+
+  async function decide(event: FormEvent<HTMLFormElement>, id: string) {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
+    setBusy(true);
+    try {
+      const result = await decideSubmission({ data: {
+        id, accept: values.get("decision") === "accept", review: String(values.get("review") || ""),
+      } });
+      setMessage(result.ok ? "Đã ghi nhận quyết định." : result.message);
+      await reload();
+    } catch { setMessage("Chưa cập nhật được đơn. Hãy thử lại."); }
+    finally { setBusy(false); }
+  }
+
+  const field = "block mt-1 w-full rounded border border-[#b6a779] bg-white p-2 text-[#20382f]";
+  const action = "rounded bg-[#244c3f] px-4 py-2 font-semibold text-white disabled:opacity-50";
+  return (
+    <main className="min-h-screen bg-[#f3ede0] px-5 py-8 text-[#20382f]">
+      <div className="mx-auto max-w-3xl space-y-6">
+        <nav aria-label="Đơn từ" className="flex flex-wrap gap-4 text-sm underline">
+          <a href="/">Phủ Hách Hòa</a>
+          <a href="/don-tu?loai=bao-vi-pham" aria-current={!commerce ? "page" : undefined}>Báo vi phạm</a>
+          <a href="/don-tu?loai=thuong-ho" aria-current={commerce ? "page" : undefined}>Thương hộ hệ thống</a>
+        </nav>
+        <h1 className="font-serif text-3xl font-bold">{commerce ? "Đăng ký thương hộ hệ thống" : "Báo vi phạm"}</h1>
+        {loading && <p role="status">Đang tải...</p>}
+        {unavailable && <p>Hãy <a href="/?muc=tai-khoan" className="underline">đăng nhập vào Phủ</a> để sử dụng mục đơn từ.</p>}
+        {!loading && !unavailable && !records?.staff && !records?.canSubmit && <p>Hồ sơ cần được duyệt trước khi gửi đơn.</p>}
+        {records?.canSubmit && (
+          <form onSubmit={submit} className="space-y-4 rounded border border-[#b6a779] bg-[#fffaf0] p-5">
+            <label className="block font-semibold">{commerce ? "Tên tiệm" : "Tiêu đề báo cáo"}
+              <input name="title" maxLength={160} required className={field} />
+            </label>
+            <label className="block font-semibold">{commerce ? "Mặt hàng, giá dự kiến và đặc điểm của tiệm" : "Nội dung vi phạm"}
+              <textarea name="body" maxLength={2000} required rows={5} className={field} />
+            </label>
+            <label className="block font-semibold">{commerce ? "Đường dẫn ảnh sản phẩm" : "Đường dẫn bài viết"}
+              <input name="link" type="url" maxLength={500} pattern="https://.+" required className={field} />
+            </label>
+            <button disabled={busy} className={action} type="submit">Gửi cho QTV</button>
+          </form>
+        )}
+        {message && <p role="status">{message}</p>}
+        {records && <section className="space-y-3" aria-label={records.staff ? "Đơn cần xét" : "Đơn đã gửi"}>
+          <h2 className="font-serif text-xl font-bold">{records.staff ? "Danh sách xét duyệt" : "Đơn của tôi"}</h2>
+          {records.items.length === 0 && <p>Chưa có đơn từ.</p>}
+          {records.items.map(item => <article key={item.id} className="space-y-2 rounded border border-[#b6a779] bg-[#fffaf0] p-5">
+            <h3 className="font-bold">{item.title}</h3>
+            <p className="text-sm">{records.staff && `${item.player} · `}{{
+              pending: "Chờ xét", accepted: "Đã tiếp nhận", rejected: "Không tiếp nhận",
+            }[item.status]}</p>
+            <p className="whitespace-pre-line">{item.body}</p>
+            <a href={item.link} target="_blank" rel="noreferrer" className="underline">Mở đường dẫn đính kèm</a>
+            {item.review && <p className="text-sm">Phản hồi của QTV: {item.review}</p>}
+            {records.staff && item.status === "pending" && (
+              <form onSubmit={event => void decide(event, item.id)} className="space-y-3">
+                <label className="block">Phản hồi <input name="review" maxLength={600} className={field} /></label>
+                <div className="flex flex-wrap gap-2">
+                  <button className={action} disabled={busy} type="submit" name="decision" value="accept">Tiếp nhận</button>
+                  <button className="rounded border border-[#7a4137] px-4 py-2 text-[#7a4137]" disabled={busy} type="submit" name="decision" value="reject">Từ chối</button>
+                </div>
+              </form>
+            )}
+          </article>)}
+        </section>}
+      </div>
+    </main>
+  );
+}

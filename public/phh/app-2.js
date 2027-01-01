@@ -2259,7 +2259,7 @@
       el.querySelectorAll('[data-acc-pass]').forEach(btn => btn.addEventListener('click', async () => {
         const a = state.accounts.find(x => x.id === btn.dataset.accPass);
         if (!a) return;
-        showToast(`${a.username} đăng nhập bằng mã gửi qua email hoặc Google, không cần mật khẩu.`);
+        showToast(`${a.username} đăng nhập bằng email và mật khẩu ở mục Tài khoản.`);
       }));
 
       const qtvUserId = (id) => String(id || '').startsWith('qtv_') ? String(id).slice(4) : '';
@@ -2418,7 +2418,7 @@
       el.querySelectorAll('[data-plr-pass]').forEach(btn => btn.addEventListener('click', () => {
         const pa = playerAccList.find(x => x.id === btn.dataset.plrPass);
         if (!pa) return;
-        showToast(`${pa.username} đăng nhập bằng mã gửi qua email hoặc Google, không cần mật khẩu.`);
+        showToast(`${pa.username} đăng nhập bằng email và mật khẩu ở mục Tài khoản.`);
       }));
 
       el.querySelectorAll('[data-plr-approve]').forEach(btn => btn.addEventListener('click', () => {

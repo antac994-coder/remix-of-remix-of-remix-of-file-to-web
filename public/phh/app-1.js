@@ -306,22 +306,6 @@
         el.addEventListener('change', updateMtadCalc);
       }
     });
-    document.getElementById('mtad-open-doc-btn')?.addEventListener('click', () => {
-      activeRefSlug = 'am-ve-tay-sai-combat';
-      currentRefGroup = 'all';
-      document.querySelectorAll('.ref-group-pill').forEach(p => {
-        const isAll = p.dataset.refGroup === 'all';
-        p.classList.toggle('bg-silk-gold', isAll);
-        p.classList.toggle('text-pine-deep', isAll);
-        p.classList.toggle('border-silk-gold', isAll);
-        p.classList.toggle('bg-pine-mid/60', !isAll);
-        p.classList.toggle('text-ink-mist', !isAll);
-      });
-      switchTab('guide');
-      renderRefDocList();
-      const targetEl = document.getElementById('tang-kinh-cac');
-      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
-    });
     updateMtadCalc();
 
     if (window.lucide) lucide.createIcons();
@@ -3955,7 +3939,7 @@
     });
 
 
-    // ==================== TÀNG KINH CÁC (9 TÀI LIỆU GỐC TỪ GÓI LOVABLE) ====================
+    // ==================== TÀNG KINH CÁC ====================
     // The list is here; the text of every document is in ref-docs.json, fetched when the library is opened.
     const REF_DOCS = [
       {"slug": "quy-dinh-chung", "title": "Giới thiệu & Quy định chung", "group": "Khởi đầu", "tab": "rules"},
@@ -3987,7 +3971,7 @@
       {"slug": "quoc-trieu-thong-dien", "title": "Quốc triều thông điển (Đại Luật Điển)", "group": "Cơ chế & Pháp điển", "tab": "rules"},
       {"slug": "dia-do-hoang-thanh", "title": "Hoàng thành: Ngoại đình & Nội đình", "group": "Địa đồ", "tab": "map"},
       {"slug": "dia-do-kinh-thanh", "title": "Kinh thành Trường An", "group": "Địa đồ", "tab": "map"},
-      {"slug": "tieu-su-hoang-that", "title": "Tiểu sử Hoàng thất", "group": "Hoàng thất", "tab": "dynasty"},
+      {"slug": "tieu-su-hoang-that", "title": "Tiểu sử Hoàng thất", "group": "Hoàng thất & Gia tộc", "tab": "dynasty"},
       {"slug": "dia-do-hai-phu", "title": "Hai phủ Trường Tín & Trường Ninh", "group": "Địa đồ", "tab": "map"}
     ];
     let refDocsLoading = null;
@@ -4042,14 +4026,20 @@
       return parts.join(' ').toLowerCase();
     }
 
-    document.addEventListener('click', e => {
-      const open = e.target.closest?.('[data-ref-open]');
-      if (!open) return;
-      activeRefSlug = open.dataset.refOpen;
+    function openRefDoc(slug) {
+      if (!REF_DOCS.some(doc => doc.slug === slug)) return;
+      const search = document.getElementById('ref-search');
+      if (search) search.value = '';
+      currentRefGroup = 'all';
+      activeRefSlug = slug;
       switchTab('guide');
       renderRefDocList();
-      renderRefDocViewer(activeRefSlug);
       document.getElementById('ref-doc-viewer')?.scrollIntoView({ block: 'start' });
+    }
+
+    document.addEventListener('click', e => {
+      const open = e.target.closest?.('[data-ref-open]');
+      if (open) openRefDoc(open.dataset.refOpen);
     });
 
     function renderRefDocViewer(slug) {
@@ -4111,6 +4101,18 @@
       const list = document.getElementById('ref-doc-list');
       const q = (document.getElementById('ref-search')?.value || '').trim().toLowerCase();
       if (!list) return;
+      document.querySelectorAll('.ref-group-pill').forEach(pill => {
+        const active = pill.dataset.refGroup === currentRefGroup;
+        pill.setAttribute('aria-pressed', String(active));
+        pill.classList.toggle('bg-silk-gold', active);
+        pill.classList.toggle('text-pine-deep', active);
+        pill.classList.toggle('border-silk-gold', active);
+        pill.classList.toggle('font-semibold', active);
+        pill.classList.toggle('bg-pine-mid/60', !active);
+        pill.classList.toggle('text-ink-mist', !active);
+        pill.classList.toggle('border-silk-gold/30', !active);
+        pill.classList.toggle('font-medium', !active);
+      });
       const filtered = REF_DOCS.filter(d => {
         const grpOk = currentRefGroup === 'all' || d.group === currentRefGroup;
         const qOk = !q || (d.plain || d.title.toLowerCase()).includes(q);
@@ -4132,7 +4134,6 @@
         btn.addEventListener('click', () => {
           activeRefSlug = btn.dataset.refSlug;
           renderRefDocList();
-          renderRefDocViewer(activeRefSlug);
         });
       });
       renderRefDocViewer(activeRefSlug);
@@ -4140,19 +4141,11 @@
 
     document.getElementById('ref-search')?.addEventListener('input', renderRefDocList);
     document.querySelectorAll('.ref-group-pill').forEach(pill => {
+      const group = pill.dataset.refGroup;
+      const count = group === 'all' ? REF_DOCS.length : REF_DOCS.filter(doc => doc.group === group).length;
+      pill.textContent += ` (${count})`;
       pill.addEventListener('click', () => {
-        currentRefGroup = pill.dataset.refGroup;
-        document.querySelectorAll('.ref-group-pill').forEach(p => {
-          const active = p === pill;
-          p.classList.toggle('bg-silk-gold', active);
-          p.classList.toggle('text-pine-deep', active);
-          p.classList.toggle('border-silk-gold', active);
-          p.classList.toggle('font-semibold', active);
-          p.classList.toggle('bg-pine-mid/60', !active);
-          p.classList.toggle('text-ink-mist', !active);
-          p.classList.toggle('border-silk-gold/30', !active);
-          p.classList.toggle('font-medium', !active);
-        });
+        currentRefGroup = group;
         renderRefDocList();
       });
     });
@@ -4596,23 +4589,6 @@
     const ktRevEl = document.getElementById('kt-calc-rev');
     if (ktTypeEl) ktTypeEl.addEventListener('change', updateKinhThuongCalc);
     if (ktRevEl) ktRevEl.addEventListener('input', updateKinhThuongCalc);
-    const ktDocBtn = document.getElementById('kt-open-doc-btn');
-    if (ktDocBtn) ktDocBtn.addEventListener('click', () => {
-      activeRefSlug = 'kinh-thuong';
-      currentRefGroup = 'all';
-      document.querySelectorAll('.ref-group-pill').forEach(p => {
-        const isAll = p.dataset.refGroup === 'all';
-        p.classList.toggle('bg-silk-gold', isAll);
-        p.classList.toggle('text-pine-deep', isAll);
-        p.classList.toggle('border-silk-gold', isAll);
-        p.classList.toggle('bg-pine-mid/60', !isAll);
-        p.classList.toggle('text-ink-mist', !isAll);
-      });
-      switchTab('guide');
-      renderRefDocList();
-      const targetEl = document.getElementById('tang-kinh-cac');
-      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
-    });
 
     renderMatVong();
     updateKinhThuongCalc();

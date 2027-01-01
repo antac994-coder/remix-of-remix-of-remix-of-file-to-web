@@ -1,42 +1,23 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requirePhhPlayer } from "./phh-auth-middleware";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-// Permanently removes a player's account. Only an admin who manages players may call it, and never on themselves.
+// Admin permissions remain enforced by the original database function.
 export const deletePlayerAccount = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requirePhhPlayer])
   .inputValidator((input) => z.object({ userId: z.uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    if (data.userId === context.userId) {
-      return { ok: false as const, reason: "self" as const };
-    }
-    // The database decides: the caller must manage players, and only a full admin may remove
-    // another admin's account.
-    const { data: allowed, error } = await context.supabase.rpc("admin_can_delete_player", {
-      _user_id: data.userId,
+    if (data.userId === context.userId) return { ok: false as const, reason: "self" as const };
+    const { withPlayer } = await import("./phh-db.server");
+    const allowed = await withPlayer(context.userId, async client => {
+      const result = await client.query<{ allowed: boolean }>(
+        "SELECT public.admin_can_delete_player($1) AS allowed",
+        [data.userId],
+      );
+      return result.rows[0]?.allowed === true;
     });
-    if (error || allowed !== true) {
-      return { ok: false as const, reason: "forbidden" as const };
-    }
+    if (!allowed) return { ok: false as const, reason: "forbidden" as const };
     const { deleteAccount } = await import("./phh-accounts.server");
-    if (!(await deleteAccount(data.userId))) {
-      return { ok: false as const, reason: "failed" as const };
-    }
-    return { ok: true as const };
-  });
-
-// Creates the signed-in account's profile when the sign-in hook has not done so yet.
-export const ensureOwnProfile = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const email = context.claims["email"];
-    const name = context.claims["name"];
-    const { provisionProfile } = await import("./phh-accounts.server");
-    await provisionProfile({
-      id: context.userId,
-      email: typeof email === "string" ? email : undefined,
-      name: typeof name === "string" ? name : undefined,
-    });
+    if (!(await deleteAccount(data.userId))) return { ok: false as const, reason: "failed" as const };
     return { ok: true as const };
   });

@@ -1,10 +1,10 @@
-// Lovable Cloud side of the Doanh tạo kiến trúc page (/kien-truc): which plans the signed-in
+// Netlify backend client of the Doanh tạo kiến trúc page (/kien-truc): which plans the signed-in
 // player may open or save, and loading and saving them. The page script
 // (public/phh/arch/arch-app.js) only talks to window.PHH_ARCH_CLOUD; who may read or change a
 // plan is decided by the database.
 import imagesAsset from "@/assets/phh/phh-arch-images.json.asset.json";
-import { lovable } from "@/integrations/lovable-client";
-import { supabase } from "@/integrations/supabase/client";
+import { readPlayerSession } from "./phh-auth";
+import { phhData as supabase } from "./phh-data";
 import type { Json } from "@/integrations/supabase/types";
 
 import {
@@ -68,8 +68,8 @@ function asRecord(value: unknown): Record<string, unknown> {
 }
 
 async function currentUserId(): Promise<string | null> {
-  const { data } = await lovable.auth.getSession();
-  return data?.user.id ?? null;
+  const user = await readPlayerSession().catch(() => null);
+  return user?.id ?? null;
 }
 
 /** The plans this account can open. Signed-out visitors get a personal draft they cannot save. */

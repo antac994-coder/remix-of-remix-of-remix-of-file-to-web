@@ -1,5 +1,5 @@
 // Sends the "new quest" device notification. The caller has already been authorised.
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { phhDatabase } from "./phh-db.server";
 
 import { questPushText } from "./phh-quest-rules";
 import { sendPush, toBase64Url, vapidKeyFromSeed } from "./web-push.server";
@@ -25,34 +25,31 @@ export async function pushPending(userIds: string[], origin: string): Promise<{ 
   const key = await pushKey();
   if (!key || userIds.length === 0) return { sent: 0 };
   // Marking first means two calls at once never notify the same player twice.
-  const claimed = await supabaseAdmin
-    .from("quest_assignments")
-    .update({ push_sent_at: new Date().toISOString() })
-    .in("user_id", userIds)
-    .eq("status", "pending")
-    .is("push_sent_at", null)
-    .select("user_id, quests(kind, title)");
-  if (claimed.error) throw new Error(`could not read waiting quests: ${claimed.error.message}`);
-
+  const db = phhDatabase();
+  const claimed = await db.sql<{ user_id: string; kind: string; title: string }>`
+    WITH waiting AS (
+      UPDATE quest_assignments SET push_sent_at = now()
+      WHERE user_id = ANY(${userIds}::uuid[]) AND status = 'pending' AND push_sent_at IS NULL
+      RETURNING user_id, quest_id
+    )
+    SELECT waiting.user_id, quests.kind, quests.title FROM waiting JOIN quests ON quests.id = waiting.quest_id
+  `;
   const perUser = new Map<string, Array<{ kind: string; title: string }>>();
-  for (const row of claimed.data) {
-    if (!row.quests) continue;
-    perUser.set(row.user_id, [...(perUser.get(row.user_id) ?? []), row.quests]);
+  for (const row of claimed) {
+    perUser.set(row.user_id, [...(perUser.get(row.user_id) ?? []), row]);
   }
   if (perUser.size === 0) return { sent: 0 };
 
-  const devices = await supabaseAdmin
-    .from("push_subscriptions")
-    .select("id, user_id, endpoint, p256dh, auth")
-    .in("user_id", [...perUser.keys()]);
-  if (devices.error) throw new Error(`could not read devices: ${devices.error.message}`);
-
-  const subject = origin.startsWith("https://") ? origin : "https://lovable.app";
+  const devices = await db.sql<{ id: string; user_id: string; endpoint: string; p256dh: string; auth: string }>`
+    SELECT id, user_id, endpoint, p256dh, auth
+    FROM push_subscriptions WHERE user_id = ANY(${[...perUser.keys()]}::uuid[])
+  `;
+  const subject = origin.startsWith("https://") ? origin : "https://phuhachhoaa.netlify.app";
   const gone: string[] = [];
   let sent = 0;
-  for (let i = 0; i < devices.data.length; i += PARALLEL) {
+  for (let i = 0; i < devices.length; i += PARALLEL) {
     await Promise.all(
-      devices.data.slice(i, i + PARALLEL).map(async (device) => {
+      devices.slice(i, i + PARALLEL).map(async (device) => {
         const message = JSON.stringify(questPushText(perUser.get(device.user_id) ?? []));
         const outcome = await sendPush(device, message, subject, key);
         if (outcome === "sent") sent += 1;
@@ -61,8 +58,7 @@ export async function pushPending(userIds: string[], origin: string): Promise<{ 
     );
   }
   if (gone.length) {
-    const removed = await supabaseAdmin.from("push_subscriptions").delete().in("id", gone);
-    if (removed.error) console.error("[phh-push] could not drop old devices", removed.error.message);
+    await db.sql`DELETE FROM push_subscriptions WHERE id = ANY(${gone}::uuid[])`;
   }
   return { sent };
 }

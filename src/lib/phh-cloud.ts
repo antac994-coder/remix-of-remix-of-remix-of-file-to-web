@@ -1,15 +1,16 @@
-// Bridge between the ported Phủ Hách Hòa page and Lovable Cloud.
+// Bridge between the ported Phủ Hách Hòa page and Netlify.
 //
 // The page scripts (public/phh/app-*.js) read and write a handful of localStorage documents
 // synchronously. Before they start, this module fills those documents from the database for
 // the signed-in user; afterwards it watches their writes and saves each change back. What a
 // user may read or change is enforced by the database's access rules, never by this file.
 import { fetchArchOverview, type ArchOverviewEntry } from "./phh-arch";
-import { lovable } from "@/integrations/lovable-client";
-import { supabase } from "@/integrations/supabase/client";
+import { handleAuthCallback, login, logout, requestPasswordRecovery, signup, updateUser } from "@netlify/identity";
+import { accountSessionMessages, identityErrorText, readPlayerSession, readPlayerState } from "./phh-auth";
+import { phhData as supabase } from "./phh-data";
 import type { Json } from "@/integrations/supabase/types";
 
-import { deletePlayerAccount, ensureOwnProfile } from "./phh-admin.functions";
+import { deletePlayerAccount } from "./phh-admin.functions";
 import type { MyQuest } from "./phh-quest-rules";
 import {
   enablePush,
@@ -71,7 +72,7 @@ const SAVE_DELAY_MS = 300;
 type AuthFailure = { ok: false; reason: "aborted" } | { ok: false; reason: "failed"; message?: string };
 type SignInResult = { ok: true } | AuthFailure;
 type SignUpResult =
-  | { ok: true }
+  | { ok: true; confirmationRequired?: boolean }
   | AuthFailure
   | { ok: false; reason: "bad_username" | "username_taken" };
 type AdminFailure =
@@ -230,6 +231,7 @@ export interface PhhQuestsApi {
 
 export interface PhhCloudApi {
   ready: boolean;
+  migrationReady: boolean;
   /** The signed-in, approved account; null for visitors and accounts awaiting approval. */
   user: { id: string; email: string; username: string } | null;
   isAdmin: boolean;
@@ -238,12 +240,17 @@ export interface PhhCloudApi {
   /** True while the signed-in account has not sent its character sheet (still on its automatic username). */
   needsProfile: boolean;
   /** Opens the sign-in screen. */
-  signIn(): Promise<SignInResult>;
+  signIn(credentials?: { email: string; password: string }): Promise<SignInResult>;
+  requestRecovery(email: string): Promise<SignInResult>;
+  setPassword(password: string): Promise<SignInResult>;
+  recovering: boolean;
   /** Sends the character sheet; a signed-out visitor creates the account on the sign-up screen first. */
   signUp(input: {
     username: string;
     profile: Record<string, string>;
     avatarData?: string;
+    email?: string;
+    password?: string;
   }): Promise<SignUpResult>;
   signOut(): Promise<void>;
   /** Opens the hosted account page: email, password and sign-in methods. */
@@ -464,6 +471,7 @@ const AUTO_USERNAME = /^user_[0-9a-f]{16}$/;
 const PENDING_REGISTRATION_KEY = "phh_pending_registration";
 
 interface PendingRegistration {
+  email: string;
   username: string;
   profile: Record<string, string>;
 }
@@ -475,13 +483,13 @@ function readPendingRegistration(): PendingRegistration | null {
     if (!raw) return null;
     const value: unknown = JSON.parse(raw);
     if (typeof value !== "object" || value === null) return null;
-    const { username, profile } = value as { username?: unknown; profile?: unknown };
-    if (typeof username !== "string" || typeof profile !== "object" || profile === null) return null;
+    const { username, profile, email } = value as { username?: unknown; profile?: unknown; email?: unknown };
+    if (typeof username !== "string" || typeof email !== "string" || typeof profile !== "object" || profile === null) return null;
     const fields: Record<string, string> = {};
     for (const [key, field] of Object.entries(profile)) {
       if (typeof field === "string") fields[key] = field;
     }
-    return { username, profile: fields };
+    return { username, profile: fields, email };
   } catch {
     return null;
   }
@@ -499,22 +507,6 @@ async function fetchOwnProfile(
   return data;
 }
 
-function authErrorMessage(error: unknown): string {
-  if (typeof error === "string") return error;
-  if (typeof error === "object" && error !== null && "message" in error) return String(error.message);
-  return "";
-}
-
-// Accounts live on the hosted sign-in pages, which come back to "/" signed in (or with ?error=).
-const AUTH_PAGE = { callbackURL: "/", errorCallbackURL: "/", locale: "vi" };
-
-function authFailure(error: { name?: string; message?: string }): AuthFailure {
-  if (error.name === "AbortError") return { ok: false, reason: "aborted" };
-  return error.message
-    ? { ok: false, reason: "failed", message: error.message }
-    : { ok: false, reason: "failed" };
-}
-
 /** The account this page loaded with; undefined until the first load has finished. */
 export function phhSessionUserId(): string | null | undefined {
   return sessionUserId;
@@ -525,12 +517,9 @@ async function load(): Promise<void> {
   const api = window.PHH_CLOUD;
   if (!api) return;
 
-  const { data: sessionData, error: sessionError } = await lovable.auth.getSession();
-  if (sessionError) throw sessionError;
-  const sessionUser = sessionData?.user;
-  let authUser: { id: string; email?: string | undefined } | null = sessionUser
-    ? { id: sessionUser.id, ...(sessionUser.email ? { email: sessionUser.email } : {}) }
-    : null;
+  const state = api.recovering ? { user: null, migrationReady: false } : await readPlayerState();
+  api.migrationReady = state.migrationReady;
+  let authUser: { id: string; email?: string | undefined } | null = state.user;
   sessionUserId = authUser?.id ?? null;
 
   const sitePromise = supabase.from("site_states").select("key, data, version");
@@ -546,20 +535,12 @@ async function load(): Promise<void> {
     ]);
     if (roles.error) throw roles.error;
     if (profile.error) throw profile.error;
-    let roleRows = roles.data;
+    const roleRows = roles.data;
     own = profile.data;
-    if (!own) {
-      // The sign-in hook normally creates the profile; this covers a sign-in it missed.
-      await ensureOwnProfile();
-      own = await fetchOwnProfile(authUser.id);
-      // An invited admin gets the role together with the profile, after the read above.
-      const granted = await supabase.from("user_roles").select("role").eq("user_id", authUser.id);
-      if (granted.error) throw granted.error;
-      roleRows = granted.data;
-    }
+    if (!own) throw new Error("Chưa tìm thấy hồ sơ đã liên kết.");
     if (own && AUTO_USERNAME.test(own.username)) {
       const saved = readPendingRegistration();
-      if (saved) {
+      if (saved && saved.email === authUser.email) {
         const sent = await supabase.rpc("profile_register", {
           _username: saved.username,
           _meta: saved.profile,
@@ -1189,19 +1170,60 @@ async function refreshOwnWallet(): Promise<void> {
 function createApi(): PhhCloudApi {
   return {
     ready: false,
+    migrationReady: false,
     user: null,
     isAdmin: false,
     pending: null,
     needsProfile: false,
 
-    // Sign-in and sign-up start their SDK call before any await: the preview opens the
-    // hosted page in a popup, which the browser only allows straight from the click.
-    async signIn() {
-      window.sessionStorage.setItem(OPEN_TAB_KEY, "account");
-      const { error } = await lovable.auth.signIn(AUTH_PAGE);
-      if (error) return authFailure(error);
-      reloadSoon();
-      return { ok: true };
+    recovering: false,
+
+    async signIn(credentials) {
+      if (!credentials) {
+        window.switchTab?.("account");
+        return { ok: false, reason: "aborted" };
+      }
+      if (!window.PHH_CLOUD?.migrationReady) {
+        return { ok: false, reason: "failed", message: accountSessionMessages["migration_pending"] };
+      }
+      try {
+        await login(credentials.email.trim(), credentials.password);
+        await readPlayerSession();
+        window.sessionStorage.setItem(OPEN_TAB_KEY, "account");
+        window.location.reload();
+        return { ok: true };
+      } catch (error) {
+        await logout().catch(() => undefined);
+        const arrived = error instanceof Error && Object.values(accountSessionMessages).includes(error.message);
+        return { ok: false, reason: "failed", message: arrived
+          ? error.message : identityErrorText(error, "Chưa đăng nhập được. Hãy thử lại.") };
+      }
+    },
+
+    async requestRecovery(email) {
+      if (!window.PHH_CLOUD?.migrationReady) {
+        return { ok: false, reason: "failed", message: accountSessionMessages["migration_pending"] };
+      }
+      try {
+        await requestPasswordRecovery(email.trim());
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, reason: "failed", message: identityErrorText(error, "Chưa gửi được thư đặt lại mật khẩu.") };
+      }
+    },
+
+    async setPassword(password) {
+      if (!window.PHH_CLOUD?.recovering) return { ok: false, reason: "aborted" };
+      try {
+        await updateUser({ password });
+        await logout().catch(() => undefined);
+        window.sessionStorage.setItem(OPEN_TAB_KEY, "account");
+        window.sessionStorage.setItem(NOTICE_KEY, "Đã đổi mật khẩu. Bạn có thể đăng nhập lại.");
+        window.location.reload();
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, reason: "failed", message: identityErrorText(error, "Chưa đổi được mật khẩu.") };
+      }
     },
 
     async signUp(input) {
@@ -1232,16 +1254,21 @@ function createApi(): PhhCloudApi {
         reloadSoon();
         return { ok: true };
       }
-      // Kept in this browser until the new account comes back signed in; load() then sends it.
-      try {
-        rawSetItem(PENDING_REGISTRATION_KEY, JSON.stringify({ username, profile: input.profile }));
-      } catch {
-        return { ok: false, reason: "failed" };
+      if (!window.PHH_CLOUD?.migrationReady) {
+        return { ok: false, reason: "failed", message: accountSessionMessages["migration_pending"] };
       }
-      const { error } = await lovable.auth.signUp(AUTH_PAGE);
-      if (error) return authFailure(error);
-      reloadSoon();
-      return { ok: true };
+      const email = input.email?.trim().toLowerCase();
+      if (!email || !input.password) return { ok: false, reason: "failed", message: "Nhập email và mật khẩu." };
+      try {
+        // The draft belongs to this email and stays on the device, without the password.
+        rawSetItem(PENDING_REGISTRATION_KEY, JSON.stringify({ email, username, profile: input.profile }));
+        const created = await signup(email, input.password);
+        if (!created.confirmedAt) return { ok: true, confirmationRequired: true };
+        reloadSoon();
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, reason: "failed", message: identityErrorText(error, "Chưa tạo được tài khoản.") };
+      }
     },
 
     async signOut() {
@@ -1252,14 +1279,12 @@ function createApi(): PhhCloudApi {
       await saving;
       rawRemoveItem(KEYS.matVong);
       rawRemoveItem(KEYS.playerSession);
-      const { error } = await lovable.auth.signOut({ callbackURL: "/" });
-      if (error) console.error("[phh-cloud] sign-out failed", authErrorMessage(error));
+      await logout().catch(() => undefined);
       window.location.reload();
     },
 
     openAccount() {
-      const { error } = lovable.auth.openAccount({ locale: "vi" });
-      return error ? { ok: false, message: error.message } : { ok: true };
+      return { ok: false, message: "Để đổi mật khẩu, đăng xuất rồi chọn Quên mật khẩu trong mục Tài khoản." };
     },
 
     async usernameAvailable(username) {
@@ -1673,6 +1698,15 @@ export async function initPhhCloud(): Promise<void> {
   const api = createApi();
   window.PHH_CLOUD = api;
   try {
+    const callback = await handleAuthCallback().catch(() => {
+      pendingNotices.push("Liên kết tài khoản đã hết hạn hoặc không hợp lệ.");
+      return null;
+    });
+    if (callback) {
+      window.sessionStorage.setItem(OPEN_TAB_KEY, "account");
+      if (callback.type === "confirmation") pendingNotices.push("Đã xác nhận email.");
+      api.recovering = callback.type === "recovery";
+    }
     await load();
     api.ready = true;
   } catch (error) {
@@ -1680,7 +1714,8 @@ export async function initPhhCloud(): Promise<void> {
     active = false;
     api.user = null;
     api.isAdmin = false;
-    pendingNotices.push("Chưa kết nối được máy chủ lưu trữ. Hãy tải lại trang để thử lại.");
+    const text = error instanceof Error && Object.values(accountSessionMessages).includes(error.message) ? error.message : "Chưa kết nối được máy chủ lưu trữ. Hãy tải lại trang để thử lại.";
+    pendingNotices.push(text);
     return;
   }
   watchStorage();
@@ -1707,6 +1742,7 @@ export function afterPhhScripts(): void {
   }
   // A sign-in that did not complete comes back here with the reason in the address.
   const params = new URLSearchParams(window.location.search);
+  if (params.get("muc") === "tai-khoan") window.switchTab?.("account");
   if (params.has("error")) {
     const reason = params.get("error_description");
     pendingNotices.push(reason ? `Đăng nhập chưa hoàn tất: ${reason}` : "Đăng nhập chưa hoàn tất. Hãy thử lại.");
