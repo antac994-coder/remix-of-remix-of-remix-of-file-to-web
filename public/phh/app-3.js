@@ -573,7 +573,7 @@
       }
       const needsProfile = Boolean(cloudApi() && cloudApi().needsProfile);
       const realAccounts = cloudApi()?.migrationReady === true;
-      const migrationNotice = realAccounts ? '' : `<p role="status" class="border border-seal/40 bg-[#f2e6e1] px-3 py-2 text-xs leading-5 text-seal font-medium">Dữ liệu người chơi cũ chưa được chuyển. Bạn có thể xem hồ sơ mẫu. Đăng nhập và đăng ký hồ sơ thật mở sau khi nhập dữ liệu.</p>`;
+      const migrationNotice = realAccounts ? '' : `<p role="status" class="border border-seal/40 bg-[#f2e6e1] px-3 py-2 text-xs leading-5 text-seal font-medium">Dữ liệu người chơi cũ chưa được chuyển. Bạn có thể xem hồ sơ mẫu. Lúc này chỉ tài khoản quản trị của chủ trang đăng ký và đăng nhập được; người chơi chờ đến khi nhập xong dữ liệu.</p>`;
       if (cloudApi() && cloudApi().pending && !needsProfile) {
         renderPending(root, cloudApi().pending);
         return;
@@ -600,8 +600,8 @@
                   <input name="password" type="password" id="acc-password" class="acc-input" autocomplete="current-password" required />
                 </div>
                 <div id="acc-login-err" role="status" class="hidden border border-seal/40 bg-[#f2e6e1] px-3 py-2 text-xs text-seal font-medium"></div>
-                <button type="button" id="acc-forgot-password" ${realAccounts ? '' : 'disabled'} class="text-xs font-semibold text-pine underline">Quên mật khẩu</button>
-                <button type="submit" ${realAccounts ? '' : 'disabled'} class="w-full rounded bg-pine py-2.5 text-sm font-bold text-silk-light hover:bg-pine-mid transition">Đăng nhập vào Phủ</button>
+                <button type="button" id="acc-forgot-password" class="text-xs font-semibold text-pine underline">Quên mật khẩu</button>
+                <button type="submit" class="w-full rounded bg-pine py-2.5 text-sm font-bold text-silk-light hover:bg-pine-mid transition">Đăng nhập vào Phủ</button>
               </form>
               <div class="border-t border-ink/10 pt-4 space-y-2.5">
                 <button type="button" id="acc-demo-btn" class="w-full rounded-[2px] border border-silk-gold bg-[#f4ebd4] py-2.5 text-xs font-bold text-[#7a5219] hover:bg-[#ebdcb9] transition">
@@ -664,7 +664,6 @@
           if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
           const api = cloudApi();
           if (!api) { showLoginError(root, 'Chưa kết nối được máy chủ. Hãy tải lại trang.'); return; }
-          if (!realAccounts) return;
           const credentials = new FormData(e.currentTarget);
           const button = e.currentTarget.querySelector('button[type="submit"]');
           button.disabled = true;
@@ -810,7 +809,7 @@
                   <button id="reg-submit-btn" type="submit" disabled class="rounded bg-seal px-6 py-2.5 text-sm font-bold text-silk-light opacity-50 cursor-not-allowed transition">
                     ${needsProfile ? 'Gửi hồ sơ' : 'Gửi hồ sơ &amp; Tạo tài khoản'}
                   </button>
-                  ${realAccounts ? '<span class="text-[11px] text-ink-muted">Nút gửi sẽ mở khóa khi bạn tích đồng ý Quy định.</span>' : ''}
+                  <span class="text-[11px] text-ink-muted">Nút gửi sẽ mở khóa khi bạn tích đồng ý Quy định.</span>
                 </div>
               </div>
             </div>
@@ -821,7 +820,7 @@
         const submitBtn = root.querySelector('#reg-submit-btn');
         const warnEl = root.querySelector('#reg-agree-warn');
         const syncAgree = () => {
-          const ok = realAccounts && Boolean(agreeEl.checked);
+          const ok = Boolean(agreeEl.checked);
           submitBtn.disabled = !ok;
           submitBtn.classList.toggle('opacity-50', !ok);
           submitBtn.classList.toggle('cursor-not-allowed', !ok);
@@ -842,7 +841,7 @@
         root.querySelector('#reg-username')?.addEventListener('change', async (e) => {
           const value = String(e.target.value || '').trim().toLowerCase();
           const api = cloudApi();
-          if (!api || !realAccounts || !api.usernameAvailable || value.length < 3) return;
+          if (!api || !api.usernameAvailable || value.length < 3) return;
           const free = await api.usernameAvailable(value);
           takenUsername = free === false ? value : '';
           if (!usernameMsg) return;
@@ -897,7 +896,6 @@
           const username = String(fd.get('username') || '').trim();
           const api = cloudApi();
           if (!api) { toast('Chưa kết nối được máy chủ. Hãy tải lại trang.'); return; }
-          if (!realAccounts) return;
           if (takenUsername && takenUsername === username.toLowerCase()) { toast('Tên đăng nhập này đã tồn tại.'); return; }
           const fbRaw = String(fd.get('facebookUrl') || '').trim();
           const fbNorm = normalizeFacebookUrl(fbRaw);
