@@ -146,8 +146,11 @@
     // ==================== TABS ====================
     function switchTab(tabId) {
       if (tabId === 'admin' && window.PHH_ADMIN_AUTH && !window.PHH_ADMIN_AUTH.isLoggedIn()) {
-        // The staff area is never announced: anyone else simply lands on the overview.
-        tabId = 'overview';
+        // Signed-out staff get the sign-in form; a signed-in player simply lands on the overview.
+        const cloud = window.PHH_CLOUD;
+        const signedIn = Boolean(cloud && (cloud.user || cloud.pending));
+        if (!signedIn) window.PHH_SET_AUTH_MODE?.('login');
+        tabId = signedIn ? 'overview' : 'account';
       }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById('tab-' + tabId);
@@ -311,8 +314,10 @@
     if (window.lucide) lucide.createIcons();
     }
 
-    document.querySelectorAll('[data-tab-trigger]').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tabTrigger));
+    // Listened for on the document: some of these buttons are drawn, and redrawn, later.
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest?.('[data-tab-trigger]');
+      if (btn) switchTab(btn.dataset.tabTrigger);
     });
     document.getElementById('mobile-menu-btn').addEventListener('click', () => {
       document.getElementById('mobile-menu').classList.toggle('hidden');
@@ -2998,7 +3003,7 @@
 
         // Keep original QTV spoiler vault logic intact
         document.getElementById('mv-toggle-lock').addEventListener('click', () => {
-          if (!window.PHH_IS_QTV()) return;
+          if (!window.PHH_IS_QTV()) return switchTab('admin');
           mvUnlocked = !mvUnlocked;
           renderMatVong();
         });

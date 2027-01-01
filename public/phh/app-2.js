@@ -460,8 +460,35 @@
       if (window.PHH_SYNC_ACCOUNT_NAV) window.PHH_SYNC_ACCOUNT_NAV();
     }
 
+    // Real player accounts still waiting for approval; the demo sheet is not one.
+    function waitingPlayers() {
+      try {
+        const list = JSON.parse(localStorage.getItem('phh_player_accounts_v1') || '[]');
+        return Array.isArray(list) ? list.filter(a => a && a.id !== 'plr_demo' && !a.approved && !a.suspended) : [];
+      } catch (e) { return []; }
+    }
+
+    // New sign-ups appear by themselves. The list is only replaced while nobody is editing it.
+    async function refreshPlayerList() {
+      const panel = document.getElementById('tab-admin');
+      const idle = () => Boolean(currentUser) && !document.hidden && panel && !panel.classList.contains('hidden')
+        && ['overview', 'accounts'].includes(activeAdmSub)
+        && document.getElementById('adm-modal').classList.contains('hidden')
+        && ![...document.querySelectorAll('#adm-content input, #adm-content textarea')].some(i => i.value !== i.defaultValue || i.checked !== i.defaultChecked);
+      if (!idle() || !window.PHH_CLOUD?.admin) return;
+      try {
+        if (await window.PHH_CLOUD.admin.refreshPlayers(idle)) renderAdmTab(activeAdmSub);
+      } catch (e) {
+        console.error('[phh-admin] could not refresh the player list', e);
+      }
+    }
+    setInterval(refreshPlayerList, 8000);
+
     function renderAdmTab(sub) {
       activeAdmSub = sub;
+      const waiting = waitingPlayers().length;
+      const waitingBadge = document.getElementById('adm-waiting-count');
+      if (waitingBadge) waitingBadge.textContent = waiting ? ` (${waiting} chờ duyệt)` : '';
       document.querySelectorAll('#adm-subnav .adm-pill').forEach(b => {
         b.classList.toggle('active', b.dataset.admSub === sub);
       });
@@ -538,7 +565,7 @@
           <div class="paper-card p-4 border-t-4 border-t-pine">
             <div class="text-[10px] uppercase tracking-wider text-ink-muted font-semibold">Tài khoản &amp; Quyền hạn</div>
             <div class="mt-1 font-serif-title text-2xl font-bold text-ink">${state.accounts.length} QTV · ${currentUser.role === 'Siêu QTV' ? ALL_PERMISSIONS.length : (currentUser.permissions||[]).length}/${ALL_PERMISSIONS.length}</div>
-            <div class="text-xs text-ink-muted">${state.logs.length} bản ghi · <strong class="text-pine">${escapeHtml(currentUser.role)}</strong></div>
+            <div class="text-xs text-ink-muted"><strong class="text-seal">${waitingPlayers().length} hồ sơ chờ duyệt</strong> · <strong class="text-pine">${escapeHtml(currentUser.role)}</strong></div>
           </div>
           <div class="paper-card p-4 border-t-4 border-t-silk-gold">
             <div class="text-[10px] uppercase tracking-wider text-ink-muted font-semibold">Chính Giác Cung</div>
@@ -2044,7 +2071,17 @@
       const groups = [];
       ALL_PERMISSIONS.forEach(p => { if (!groups.includes(p.group)) groups.push(p.group); });
 
+      const waiting = waitingPlayers();
       el.innerHTML = `
+        <div class="paper-card p-5 space-y-3 border-t-4 border-t-seal">
+          <h3 class="font-serif-title text-lg font-bold text-ink">Hồ sơ chờ duyệt (${waiting.length})</h3>
+          <p class="text-xs text-ink-muted">Tài khoản mới tự hiện ở đây. Bấm Duyệt là người chơi dùng được ngay.</p>
+          ${waiting.map(pa => `
+            <div class="flex flex-wrap items-center justify-between gap-2 border border-ink/15 bg-[#faf6ee] p-3 text-xs">
+              <div><strong>${escapeHtml(pa.username || '')}</strong><div class="text-[11px] text-ink-muted">${escapeHtml(pa.identity || 'Chưa gửi hồ sơ nhân vật')} · ${escapeHtml(pa.faction || '')} · ${escapeHtml(pa.rank || '')}</div></div>
+              ${canPlayers ? `<button type="button" data-plr-approve="${escapeHtml(pa.id)}" class="bg-pine text-silk-light px-4 py-1.5 font-bold">Duyệt</button>` : ''}
+            </div>`).join('')}
+        </div>
         <div class="grid gap-5 lg:grid-cols-3">
           <div class="paper-card p-5 space-y-3 border-t-4 border-t-pine">
             <h3 class="font-serif-title text-lg font-bold text-ink">Cấp quyền QTV cho tài khoản</h3>
@@ -2447,7 +2484,7 @@
           pa.profileStatus = 'Đã duyệt hồ sơ';
           savePlayerAccList(playerAccList);
           addLog('Nhân sự', 'Duyệt tài khoản người chơi', pa.username);
-          renderAdmAccounts(el);
+          renderAdmTab('accounts');
           const res = await window.PHH_CLOUD.quests.admin.afterApprove(pa.id, withHint);
           if (!res.ok) return showToast(res.message);
           if (res.hint === 'sent') addLog('Nhiệm vụ', 'Giao hint ẩn ngẫu nhiên', pa.username);

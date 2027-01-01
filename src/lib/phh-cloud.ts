@@ -6,7 +6,7 @@
 // user may read or change is enforced by the database's access rules, never by this file.
 import { fetchArchOverview, type ArchOverviewEntry } from "./phh-arch";
 import { handleAuthCallback, login, logout, requestPasswordRecovery, signup, updateUser } from "@netlify/identity";
-import { accountSessionMessages, identityErrorText, isWrongPassword, readPlayerSession, readPlayerState, registrationOpen } from "./phh-auth";
+import { accountSessionMessages, identityErrorText, isWrongPassword, readPlayerSession } from "./phh-auth";
 import { phhData as supabase } from "./phh-data";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -68,6 +68,7 @@ const OPEN_TAB_KEY = "phh_open_tab";
 const NOTICE_KEY = "phh_cloud_notice";
 const PAGE_SIZE = 1000;
 const SAVE_DELAY_MS = 300;
+const APPROVAL_CHECK_MS = 8000;
 
 type AuthFailure = { ok: false; reason: "aborted" } | { ok: false; reason: "failed"; message?: string };
 type SignInResult = { ok: true } | AuthFailure;
@@ -96,6 +97,8 @@ export interface PhhAdminApi {
   update(userId: string, role: string, permissions: string[]): Promise<AdminResult>;
   setActive(userId: string, active: boolean): Promise<AdminResult>;
   remove(userId: string): Promise<AdminResult>;
+  /** Brings in accounts other people created or changed; `idle` is asked again right before writing. */
+  refreshPlayers(idle: () => boolean): Promise<boolean>;
 }
 const RULE_ACTIONS = [
   "dhc_hire",
@@ -231,7 +234,6 @@ export interface PhhQuestsApi {
 
 export interface PhhCloudApi {
   ready: boolean;
-  migrationReady: boolean;
   /** The signed-in, approved account; null for visitors and accounts awaiting approval. */
   user: { id: string; email: string; username: string } | null;
   isAdmin: boolean;
@@ -517,9 +519,7 @@ async function load(): Promise<void> {
   const api = window.PHH_CLOUD;
   if (!api) return;
 
-  const state = api.recovering ? { user: null, migrationReady: false } : await readPlayerState();
-  api.migrationReady = state.migrationReady;
-  let authUser: { id: string; email?: string | undefined } | null = state.user;
+  let authUser: { id: string; email?: string | undefined } | null = api.recovering ? null : await readPlayerSession();
   sessionUserId = authUser?.id ?? null;
 
   const sitePromise = supabase.from("site_states").select("key, data, version");
@@ -744,6 +744,53 @@ async function load(): Promise<void> {
     if (matVong && typeof matVong === "object") writeLocal(KEYS.matVong, matVong);
     else rawRemoveItem(KEYS.matVong);
   }
+}
+
+/**
+ * Merges new and changed player accounts into the page's list. Returns true when the list changed.
+ * A list written back without an account deletes that player, so the caller must redraw every
+ * screen holding the old list at once, and `idle` must be false while one is being edited.
+ */
+async function refreshPlayers(idle: () => boolean): Promise<boolean> {
+  if (!active || !isAdmin) return false;
+  await flushAll();
+  const rows = await fetchAllProfiles();
+  const stored = readJson(KEYS.accounts);
+  if (!idle() || timers.size > 0 || accountsStale || reloading || !Array.isArray(stored)) return false;
+  const accounts = stored.map(asObject);
+  let changed = false;
+  for (const row of rows) {
+    const known = profileVersion.get(row.id);
+    // The signed-in account's own row is kept in step by its own save and reward paths.
+    if (row.id === userId || (known !== undefined && known >= row.version)) continue;
+    const account = profileToAccount(row);
+    const index = accounts.findIndex((entry) => entry["id"] === row.id);
+    if (index >= 0) accounts[index] = account;
+    else if (known === undefined) accounts.push(account);
+    else continue;
+    profileVersion.set(row.id, row.version);
+    profileSynced.set(row.id, accountSnapshot(account));
+    changed = true;
+  }
+  if (!changed) return false;
+  writeAccounts(accounts);
+  window.PHH_RELOAD_ACCOUNT?.();
+  window.PHH_RELOAD_BANK?.();
+  window.PHH_LOT_MARKET?.reload?.();
+  return true;
+}
+
+/** Opens the site for a waiting player as soon as an admin approves the account. */
+function watchApproval(playerId: string): void {
+  const timer = setInterval(async () => {
+    if (document.hidden || reloading) return;
+    const { data } = await supabase.from("profiles").select("approved").eq("id", playerId).maybeSingle();
+    if (data?.approved !== true) return;
+    clearInterval(timer);
+    window.sessionStorage.setItem(OPEN_TAB_KEY, "account");
+    window.sessionStorage.setItem(NOTICE_KEY, "QTV đã duyệt hồ sơ của bạn.");
+    window.location.reload();
+  }, APPROVAL_CHECK_MS);
 }
 
 function accountSnapshot(account: JsonObject): string {
@@ -1170,7 +1217,6 @@ async function refreshOwnWallet(): Promise<void> {
 function createApi(): PhhCloudApi {
   return {
     ready: false,
-    migrationReady: false,
     user: null,
     isAdmin: false,
     pending: null,
@@ -1250,12 +1296,6 @@ function createApi(): PhhCloudApi {
       }
       const email = input.email?.trim().toLowerCase();
       if (!email || !input.password) return { ok: false, reason: "failed", message: "Nhập email và mật khẩu." };
-      if (!window.PHH_CLOUD?.migrationReady) {
-        const open = await registrationOpen(email);
-        if (!open) {
-          return { ok: false, reason: "failed", message: accountSessionMessages[open === null ? "unavailable" : "registration_closed"] };
-        }
-      }
       try {
         // The draft belongs to this email and stays on the device, without the password.
         rawSetItem(PENDING_REGISTRATION_KEY, JSON.stringify({ email, username, profile: input.profile }));
@@ -1312,6 +1352,7 @@ function createApi(): PhhCloudApi {
     can,
 
     admin: {
+      refreshPlayers,
       async grant(input) {
         const { data, error } = await supabase.rpc("admin_grant", {
           _username: normalizeUsername(input.username),
@@ -1739,6 +1780,8 @@ export async function initPhhCloud(): Promise<void> {
       console.error("[phh-cloud] could not refresh the balance", error);
     });
   });
+  // While the character sheet is still being filled in, a reload would lose what was typed.
+  if (api.pending && !api.needsProfile && sessionUserId) watchApproval(sessionUserId);
   if (active) {
     // Saves anything completed locally at load time, such as an avatar chosen at sign-up.
     schedule(KEYS.accounts);

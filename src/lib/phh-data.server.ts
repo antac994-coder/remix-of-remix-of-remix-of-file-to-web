@@ -48,7 +48,7 @@ type RpcRow = { arg_names: string[] | null; arg_types: string[]; returns_rows: b
 export async function runRpc(client: Client, name: string, args: Record<string, unknown>): Promise<unknown> {
   const metadata = await client.query<RpcRow>(
     `SELECT p.proargnames[1:p.pronargs] AS arg_names,
-            ARRAY(SELECT t.typname FROM unnest(p.proargtypes) WITH ORDINALITY AS a(oid, pos)
+            ARRAY(SELECT t.typname::text FROM unnest(p.proargtypes) WITH ORDINALITY AS a(oid, pos)
              JOIN pg_type AS t ON t.oid = a.oid ORDER BY a.pos) AS arg_types,
             p.proretset AS returns_rows, p.pronargdefaults AS defaults
      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
