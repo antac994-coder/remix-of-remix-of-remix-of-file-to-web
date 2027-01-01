@@ -15,6 +15,9 @@ export async function withPlayer<T>(
     await client.query("SET LOCAL statement_timeout = '8s'");
     await client.query(playerId ? "SET LOCAL ROLE authenticated" : "SET LOCAL ROLE anon");
     await client.query("SELECT set_config('phh.player_id', $1, true)", [playerId ?? ""]);
+    if (playerId) {
+      await client.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [playerId]);
+    }
     const value = await run(client);
     await client.query("COMMIT");
     return value;
