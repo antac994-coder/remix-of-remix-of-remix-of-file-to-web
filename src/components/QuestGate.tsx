@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { AUTH_EVENTS, onAuthChange } from "@netlify/identity";
+import { supabase } from "@/integrations/supabase/client";
 import { KIND_LABEL, type MyQuest } from "@/lib/phh-quest-rules";
 import {
   enablePush,
@@ -275,8 +275,8 @@ export function QuestGate({ ready = true, userId }: { ready?: boolean; userId: s
     void loadMyQuests();
     void refreshPush();
     const stop = watchMyQuests(userId);
-    const stopAuth = onAuthChange((event) => {
-      if (event === AUTH_EVENTS.LOGOUT) window.location.reload();
+    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") window.location.reload();
     });
     let checkedAt = Date.now();
     const onVisible = () => {
@@ -287,7 +287,7 @@ export function QuestGate({ ready = true, userId }: { ready?: boolean; userId: s
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       stop();
-      stopAuth();
+      authListener?.subscription.unsubscribe();
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [userId]);

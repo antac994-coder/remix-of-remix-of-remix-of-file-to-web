@@ -1,4 +1,4 @@
-import { AuthError, getUser } from "@netlify/identity";
+import { supabase } from "@/integrations/supabase/client";
 
 export const accountSessionMessages = {
   account_conflict: "Email này đã được liên kết với một tài khoản khác. Hãy liên hệ QTV.",
@@ -8,10 +8,18 @@ export const accountSessionMessages = {
 
 type Player = { id: string; email: string };
 
+/** The player's access token, refreshed by the Supabase SDK. */
+export async function playerAccessToken(): Promise<string | undefined> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.access_token ?? undefined;
+}
+
 export async function readPlayerSession(): Promise<Player | null> {
-  // Starts the SDK's token refresh timer after a full page load.
-  await getUser();
-  const response = await fetch("/api/phh-session", { cache: "no-store" });
+  const token = await playerAccessToken();
+  const response = await fetch("/api/phh-session", {
+    cache: "no-store",
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
   const result = await response.json() as { user?: Player | null; code?: string };
   if (!response.ok) {
     throw new Error((accountSessionMessages as Record<string, string>)[result.code ?? ""] ?? accountSessionMessages["unavailable"]);
@@ -19,22 +27,34 @@ export async function readPlayerSession(): Promise<Player | null> {
   return result.user ?? null;
 }
 
-function identityErrorStatus(error: AuthError): unknown {
-  // In the browser the SDK leaves the HTTP status on the original error.
-  return error.status ?? (error.cause as { status?: unknown } | undefined)?.status;
+type AuthFailure = { status?: number; message?: string; code?: string | number };
+
+function authFailure(error: unknown): AuthFailure {
+  if (error && typeof error === "object") {
+    const e = error as { status?: unknown; code?: unknown; message?: unknown };
+    return {
+      status: typeof e.status === "number" ? e.status : Number(e.status ?? 0) || undefined,
+      code: typeof e.code === "string" || typeof e.code === "number" ? e.code : undefined,
+      message: typeof e.message === "string" ? e.message : undefined,
+    };
+  }
+  return {};
 }
 
-/** True when Identity rejected the email and password themselves. */
+/** True when the server rejected the email and password themselves. */
 export function isWrongPassword(error: unknown): boolean {
-  return error instanceof AuthError && [400, 401].includes(Number(identityErrorStatus(error)));
+  return [400, 401].includes(Number(authFailure(error).status));
 }
 
 export function identityErrorText(error: unknown, fallback: string): string {
-  if (!(error instanceof AuthError)) return fallback;
-  const status = identityErrorStatus(error);
-  if (status === 429) return "Bạn thao tác quá nhanh. Hãy chờ rồi thử lại.";
+  const failure = authFailure(error);
+  const status = failure.status;
+  const code = typeof failure.code === "string" ? failure.code : "";
+  if (status === 429 || code === "over_request_rate_limit") return "Bạn thao tác quá nhanh. Hãy chờ rồi thử lại.";
   if (status === 401 || status === 400) return "Email hoặc mật khẩu chưa đúng.";
-  if (status === 422) return "Thông tin chưa hợp lệ hoặc email đã được dùng. Hãy kiểm tra email và mật khẩu.";
+  if (status === 422 || code === "user_already_exists" || failure.message?.includes("already registered")) {
+    return "Thông tin chưa hợp lệ hoặc email đã được dùng. Hãy kiểm tra email và mật khẩu.";
+  }
   if (status === 403) return "Chức năng này hiện chưa mở cho tài khoản của bạn.";
   return fallback;
 }

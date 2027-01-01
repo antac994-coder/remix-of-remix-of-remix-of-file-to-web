@@ -5,9 +5,15 @@
 // the signed-in user; afterwards it watches their writes and saves each change back. What a
 // user may read or change is enforced by the database's access rules, never by this file.
 import { fetchArchOverview, type ArchOverviewEntry } from "./phh-arch";
-import { handleAuthCallback, login, logout, requestPasswordRecovery, signup, updateUser } from "@netlify/identity";
-import { accountSessionMessages, identityErrorText, isWrongPassword, readPlayerSession } from "./phh-auth";
-import { phhData as supabase } from "./phh-data";
+import {
+  accountSessionMessages,
+  identityErrorText,
+  isWrongPassword,
+  playerAccessToken,
+  readPlayerSession,
+} from "./phh-auth";
+import { supabase as supabaseClient } from "@/integrations/supabase/client";
+import { phhData as supabase, setPhhAccessToken } from "./phh-data";
 import type { Json } from "@/integrations/supabase/types";
 
 import { deletePlayerAccount } from "./phh-admin.functions";
@@ -522,6 +528,7 @@ async function load(): Promise<void> {
   const api = window.PHH_CLOUD;
   if (!api) return;
 
+  setPhhAccessToken(await playerAccessToken() ?? null);
   let authUser: { id: string; email?: string | undefined } | null = api.recovering ? null : await readPlayerSession();
   sessionUserId = authUser?.id ?? null;
 
@@ -1233,13 +1240,17 @@ function createApi(): PhhCloudApi {
         return { ok: false, reason: "aborted" };
       }
       try {
-        await login(credentials.email.trim(), credentials.password);
+        const { error } = await supabaseClient.auth.signInWithPassword({
+          email: credentials.email.trim(),
+          password: credentials.password,
+        });
+        if (error) throw error;
         await readPlayerSession();
         window.sessionStorage.setItem(OPEN_TAB_KEY, "account");
         window.location.reload();
         return { ok: true };
       } catch (error) {
-        await logout().catch(() => undefined);
+        await supabaseClient.auth.signOut().catch(() => undefined);
         const arrived = error instanceof Error && Object.values(accountSessionMessages).includes(error.message);
         return { ok: false, reason: "failed", message: arrived
           ? error.message : identityErrorText(error, "Chưa đăng nhập được. Hãy thử lại.") };
@@ -1248,7 +1259,8 @@ function createApi(): PhhCloudApi {
 
     async requestRecovery(email) {
       try {
-        await requestPasswordRecovery(email.trim());
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email.trim());
+        if (error) throw error;
         return { ok: true };
       } catch (error) {
         return { ok: false, reason: "failed", message: identityErrorText(error, "Chưa gửi được thư đặt lại mật khẩu.") };
@@ -1258,8 +1270,9 @@ function createApi(): PhhCloudApi {
     async setPassword(password) {
       if (!window.PHH_CLOUD?.recovering) return { ok: false, reason: "aborted" };
       try {
-        await updateUser({ password });
-        await logout().catch(() => undefined);
+        const { error } = await supabaseClient.auth.updateUser({ password });
+        if (error) throw error;
+        await supabaseClient.auth.signOut().catch(() => undefined);
         window.sessionStorage.setItem(OPEN_TAB_KEY, "account");
         window.sessionStorage.setItem(NOTICE_KEY, "Đã đổi mật khẩu. Bạn có thể đăng nhập lại.");
         window.location.reload();
@@ -1302,9 +1315,8 @@ function createApi(): PhhCloudApi {
       try {
         // The draft belongs to this email and stays on the device, without the password.
         rawSetItem(PENDING_REGISTRATION_KEY, JSON.stringify({ email, username, profile: input.profile }));
-        await signup(email, input.password);
-        // Signing up creates the account without a session, so sign in with it right away.
-        await login(email, input.password);
+        const { error } = await supabaseClient.auth.signUp({ email, password: input.password });
+        if (error) throw error;
         reloadSoon();
         return { ok: true };
       } catch (error) {
@@ -1320,7 +1332,7 @@ function createApi(): PhhCloudApi {
       await saving;
       rawRemoveItem(KEYS.matVong);
       rawRemoveItem(KEYS.playerSession);
-      await logout().catch(() => undefined);
+      await supabaseClient.auth.signOut().catch(() => undefined);
       window.location.reload();
     },
 
@@ -1331,14 +1343,16 @@ function createApi(): PhhCloudApi {
       if (next === current) return { ok: false, reason: "failed", message: "Mật khẩu mới phải khác mật khẩu hiện tại." };
       try {
         // An open browser must not be enough to take the account over.
-        await login(email, current);
+        const check = await supabaseClient.auth.signInWithPassword({ email, password: current });
+        if (check.error) throw check.error;
       } catch (error) {
         return { ok: false, reason: "failed", message: isWrongPassword(error)
           ? "Mật khẩu hiện tại chưa đúng."
           : identityErrorText(error, "Chưa kiểm tra được mật khẩu hiện tại. Hãy thử lại.") };
       }
       try {
-        await updateUser({ password: next });
+        const { error } = await supabaseClient.auth.updateUser({ password: next });
+        if (error) throw error;
         return { ok: true };
       } catch (error) {
         return { ok: false, reason: "failed", message: identityErrorText(error, "Chưa đổi được mật khẩu.") };
@@ -1757,14 +1771,12 @@ export async function initPhhCloud(): Promise<void> {
   const api = createApi();
   window.PHH_CLOUD = api;
   try {
-    const callback = await handleAuthCallback().catch(() => {
-      pendingNotices.push("Liên kết tài khoản đã hết hạn hoặc không hợp lệ.");
-      return null;
-    });
-    if (callback) {
+    // Supabase Auth returns here from the reset-password email link; detect the recovery session.
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const hash = window.location.hash;
+    if (sessionData.session && hash.includes("type=recovery")) {
       window.sessionStorage.setItem(OPEN_TAB_KEY, "account");
-      if (callback.type === "confirmation") pendingNotices.push("Đã xác nhận email.");
-      api.recovering = callback.type === "recovery";
+      api.recovering = true;
     }
     await load();
     api.ready = true;

@@ -1,4 +1,4 @@
-import { admin, AuthError } from "@netlify/identity";
+import { deleteAuthUser } from "./phh-identity.server";
 import { phhDatabase } from "./phh-db.server";
 
 // The caller has already been authorized by the game's permissions.
@@ -11,13 +11,7 @@ export async function deleteAccount(profileId: string): Promise<boolean> {
       [profileId],
     );
     const authId = lookup.rows[0]?.identity_id;
-    if (authId) {
-      try {
-        await admin.deleteUser(authId);
-      } catch (error) {
-        if (!(error instanceof AuthError && error.status === 404)) throw error;
-      }
-    }
+    if (authId && !(await deleteAuthUser(authId))) throw new Error("auth_delete_failed");
     await client.query("DELETE FROM architecture_plans WHERE owner_id = $1", [profileId]);
     await client.query("DELETE FROM phh_tqtp_history WHERE user_id = $1", [profileId]);
     await client.query("DELETE FROM profiles WHERE id = $1", [profileId]);
