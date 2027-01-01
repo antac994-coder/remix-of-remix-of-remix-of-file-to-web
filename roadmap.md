@@ -34,3 +34,8 @@
 - [x] Vụ án do QTV mở: suy luận kèm đường dẫn, 2 lần mỗi vụ; manh mối tự hết hạn
 - [x] Tin đồn Thế gia vọng tộc tới ngẫu nhiên 15 người
 - [x] Đối chiếu lại Drive (tối 31/12/2026): sơ đồ lô Giang Châu thêm 249 lô theo bảng mới
+
+## Đưa bản GitHub/Netlify về chạy trên Lovable (giữ cả hai)
+- [ ] Trên Lovable: đăng nhập bằng Lovable Auth, dữ liệu đọc ghi qua Lovable Cloud; trên Netlify giữ nguyên
+- [ ] Áp các thay đổi cơ sở dữ liệu mới của bản Netlify (đơn từ, mở cho người chơi, khóa thông báo) vào Lovable Cloud
+- [ ] Chép người chơi và dữ liệu từ Netlify sang Lovable Cloud (chờ chuỗi kết nối `NETLIFY_DB_URL`)
