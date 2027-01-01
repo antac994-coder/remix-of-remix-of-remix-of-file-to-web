@@ -72,7 +72,7 @@ const SAVE_DELAY_MS = 300;
 type AuthFailure = { ok: false; reason: "aborted" } | { ok: false; reason: "failed"; message?: string };
 type SignInResult = { ok: true } | AuthFailure;
 type SignUpResult =
-  | { ok: true; confirmationRequired?: boolean }
+  | { ok: true }
   | AuthFailure
   | { ok: false; reason: "bad_username" | "username_taken" };
 type AdminFailure =
@@ -1259,8 +1259,9 @@ function createApi(): PhhCloudApi {
       try {
         // The draft belongs to this email and stays on the device, without the password.
         rawSetItem(PENDING_REGISTRATION_KEY, JSON.stringify({ email, username, profile: input.profile }));
-        const created = await signup(email, input.password);
-        if (!created.confirmedAt) return { ok: true, confirmationRequired: true };
+        await signup(email, input.password);
+        // Signing up creates the account without a session, so sign in with it right away.
+        await login(email, input.password);
         reloadSoon();
         return { ok: true };
       } catch (error) {

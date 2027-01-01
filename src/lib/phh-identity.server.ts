@@ -2,7 +2,7 @@ import { getUser, type User } from "@netlify/identity";
 import { phhDatabase } from "./phh-db.server";
 
 export class PlayerSessionError extends Error {
-  constructor(readonly code: "migration_pending" | "email_unverified" | "account_conflict" | "account_disabled") {
+  constructor(readonly code: "migration_pending" | "account_conflict" | "account_disabled") {
     super(code);
   }
 }
@@ -40,8 +40,10 @@ async function promoteSiteOwner(client: Connection, profileId: string, email: st
 }
 
 async function linkAccount(user: User): Promise<{ id: string; email: string }> {
+  // Email confirmation is off for this site. `confirmedAt` is no use here either: the SDK leaves it
+  // out whenever it reads the account from the verified token, which locked every account out.
   const email = user.email?.trim().toLowerCase();
-  if (!email || !user.confirmedAt) throw new PlayerSessionError("email_unverified");
+  if (!email) throw new Error("account_without_email");
 
   const isOwner = isSiteOwnerEmail(email);
   const client = await phhDatabase().pool.connect();

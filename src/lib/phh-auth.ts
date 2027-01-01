@@ -3,7 +3,6 @@ import { AuthError, getUser } from "@netlify/identity";
 export const accountSessionMessages = {
   migration_pending: "Hồ sơ cũ đang chờ chuyển dữ liệu. Tài khoản của bạn chưa được liên kết.",
   registration_closed: "Đăng ký hồ sơ người chơi mở sau khi chuyển xong dữ liệu cũ.",
-  email_unverified: "Hãy xác nhận địa chỉ email trước khi đăng nhập.",
   account_conflict: "Email này đã được liên kết với một tài khoản khác. Hãy liên hệ QTV.",
   account_disabled: "Tài khoản này đang bị khóa. Hãy liên hệ QTV.",
   unavailable: "Chưa tải được hồ sơ từ máy chủ. Hãy thử lại.",
@@ -57,7 +56,7 @@ export function identityErrorText(error: unknown, fallback: string): string {
   if (!(error instanceof AuthError)) return fallback;
   const status = identityErrorStatus(error);
   if (status === 429) return "Bạn thao tác quá nhanh. Hãy chờ rồi thử lại.";
-  if (status === 401 || status === 400) return "Email hoặc mật khẩu chưa đúng, hoặc email chưa được xác nhận.";
+  if (status === 401 || status === 400) return "Email hoặc mật khẩu chưa đúng.";
   if (status === 422) return "Thông tin chưa hợp lệ hoặc email đã được dùng. Hãy kiểm tra email và mật khẩu.";
   if (status === 403) return "Chức năng này hiện chưa mở cho tài khoản của bạn.";
   return fallback;
