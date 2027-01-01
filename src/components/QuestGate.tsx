@@ -8,6 +8,7 @@ import {
   onQuestsChange,
   pushState,
   questsSnapshot,
+  readPushPref,
   refreshPush,
   respondQuest,
   watchMyQuests,
@@ -216,7 +217,8 @@ function PushBar() {
     }
     if (Date.now() - asked < SNOOZE_MS) return;
     void pushState().then((state) => {
-      if (state === "off" && Notification.permission === "default") setVisible(true);
+      // Also asks those who allowed notifications but whose device was never saved.
+      if (state === "off" && (Notification.permission === "default" || readPushPref() === null)) setVisible(true);
     });
   }, []);
 
@@ -244,7 +246,7 @@ function PushBar() {
   return (
     <aside className="phh-bar" aria-label="Thông báo thiết bị">
       <p aria-live="polite">
-        {message ?? "Nhận thông báo trên thiết bị này khi có nhiệm vụ hoặc hint mới, kể cả lúc bạn không mở web."}
+        {message ?? "Nhận thông báo trên thiết bị này khi có thông báo, nhiệm vụ hoặc hint mới, kể cả lúc bạn không mở web."}
       </p>
       <div className="phh-bar-actions">
         {message ? null : (
