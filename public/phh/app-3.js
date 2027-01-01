@@ -797,7 +797,7 @@
                       <label class="acc-label" for="reg-password">Mật khẩu (tối thiểu 8 ký tự) *</label>
                       <input class="acc-input" id="reg-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
                     </div>
-                    <p class="leading-5">Người chơi cũ dùng email từng đăng nhập để liên kết lại hồ sơ. Hãy mở thư xác nhận trên thiết bị này nếu bạn vừa điền hồ sơ mới.</p>
+                    <p class="leading-5">Người chơi cũ dùng email từng đăng nhập để liên kết lại hồ sơ. Đăng ký xong là vào được ngay, không cần xác nhận email.</p>
                   `}
                 </div>
               </div>
@@ -984,11 +984,6 @@
             return;
           }
           regAvatarData = '';
-          if (res.confirmationRequired) {
-            authMode = 'login';
-            render();
-            toast('Hãy mở thư xác nhận email để hoàn tất đăng ký.');
-          }
         });
       }
     }
