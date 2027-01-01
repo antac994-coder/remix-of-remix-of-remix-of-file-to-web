@@ -34,6 +34,8 @@ type SiteNotice = {
 
 type AdminStateDoc = { siteNotices?: SiteNotice[] } & Record<string, unknown>;
 
+type Stats = { total: number; pending: number; suspended: number };
+
 const profilesPerm = "players:manage";
 
 type SearchRow = {
@@ -76,6 +78,7 @@ function Admin() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "pending" | "approved" | "suspended">("all");
   const [searching, setSearching] = useState(false);
+  const [stats, setStats] = useState<Stats | null>(null);
   const [notices, setNotices] = useState<SiteNotice[]>([]);
   const [configSections, setConfigSections] = useState<[string, number][]>([]);
   const [busy, setBusy] = useState(false);
@@ -98,18 +101,16 @@ function Admin() {
         setAccess("guest");
         return;
       }
-      const [perm, rows, state] = await Promise.all([
+      const [perm, state] = await Promise.all([
         supabase.rpc("has_admin_perm", { _perm: profilesPerm }),
-        supabase.rpc("admin_player_search", { _query: "" }),
         supabase.from("site_states").select("data").eq("key", "admin_state").maybeSingle(),
       ]);
       if (!pending) return;
-      if (rows.error || state.error) {
+      if (state.error) {
         setAccess("error");
         return;
       }
       setCanModerate(perm.data === true);
-      setProfiles(((rows.data ?? []) as ProfileRow[]).map(toRow));
       const doc = (state.data?.data ?? {}) as AdminStateDoc;
       setNotices(Array.isArray(doc.siteNotices) ? doc.siteNotices : []);
       setConfigSections(
@@ -124,20 +125,47 @@ function Admin() {
     return () => { pending = false; };
   }, []);
 
-  async function searchProfiles(nextQuery: string) {
-    setQuery(nextQuery);
+  // Debounced profile search: one lookup per pause in typing, not per keystroke.
+  useEffect(() => {
+    if (access !== "ready" || !canModerate) return;
+    const timer = setTimeout(() => {
+      void fetchProfiles(query);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query, access, canModerate]);
+
+  async function fetchProfiles(nextQuery: string) {
     setSearching(true);
     setError("");
     try {
       const { data, error: searchError } = await supabase.rpc("admin_player_search", { _query: nextQuery.trim() });
       if (searchError) throw searchError;
-      setProfiles(((data ?? []) as ProfileRow[]).map(toRow));
+      setProfiles(((data ?? []) as SearchRow[]).map(toRow));
     } catch {
       setError("Chưa tìm được hồ sơ. Hãy thử lại.");
     } finally {
       setSearching(false);
     }
   }
+
+  async function refreshStats() {
+    const count = async (apply?: (query: ReturnType<typeof supabase.from>) => ReturnType<typeof supabase.from>) => {
+      const { count: value, error: countError } = await (apply ? apply(supabase.from("profiles")) : supabase.from("profiles"))
+        .select("id", { count: "exact", head: true });
+      return countError ? null : (value ?? 0);
+    };
+    const [total, pending, suspended] = await Promise.all([
+      count(),
+      count(q => q.eq("approved", false)),
+      count(q => q.eq("suspended", true)),
+    ]);
+    if (total != null && pending != null && suspended != null) setStats({ total, pending, suspended });
+  }
+
+  useEffect(() => {
+    if (access !== "ready" || !canModerate) return;
+    void refreshStats();
+  }, [access, canModerate]);
 
   async function approve(row: ProfileRow, next: boolean) {
     setBusy(true);
@@ -146,6 +174,7 @@ function Admin() {
       const { error: updateError } = await supabase.from("profiles").update({ approved: next }).eq("id", row.id);
       if (updateError) throw updateError;
       setProfiles(list => list.map(item => (item.id === row.id ? { ...item, approved: next } : item)));
+      void refreshStats();
       setMessage(next ? `Đã duyệt hồ sơ ${row.username}.` : `Đã chuyển ${row.username} về trạng thái chờ duyệt.`);
     } catch {
       setError("Chưa lưu được hồ sơ. Hãy thử lại.");
@@ -161,6 +190,7 @@ function Admin() {
       const { error: updateError } = await supabase.from("profiles").update({ suspended: next }).eq("id", row.id);
       if (updateError) throw updateError;
       setProfiles(list => list.map(item => (item.id === row.id ? { ...item, suspended: next } : item)));
+      void refreshStats();
       setMessage(next ? `Đã khóa tài khoản ${row.username}.` : `Đã mở khóa tài khoản ${row.username}.`);
     } catch {
       setError("Chưa lưu được hồ sơ. Hãy thử lại.");
@@ -241,6 +271,31 @@ function Admin() {
         {access === "error" && <p role="alert">Chưa tải được trang quản trị. Hãy tải lại trang để thử lại.</p>}
         {access === "ready" && (
           <>
+            {stats && (
+              <div className="grid gap-3 sm:grid-cols-3" aria-label="Thống kê tài khoản">
+                <article className="rounded border border-[#b6a779] bg-[#fffaf0] p-4">
+                  <p className="text-sm font-semibold">Tổng người chơi</p>
+                  <p className="font-serif text-3xl font-bold">{stats.total}</p>
+                  <div className="mt-2 h-2 w-full rounded bg-[#e4dbc4]" aria-hidden="true">
+                    <div
+                      className="h-2 rounded bg-[#244c3f]"
+                      style={{ width: stats.total > 0 ? `${Math.round(((stats.total - stats.pending) / stats.total) * 100)}%` : "0%" }}
+                    />
+                  </div>
+                  <p className="mt-1 text-xs">{stats.total > 0 ? Math.round(((stats.total - stats.pending) / stats.total) * 100) : 0}% hồ sơ đã duyệt</p>
+                </article>
+                <article className="rounded border border-[#b6a779] bg-[#fffaf0] p-4">
+                  <p className="text-sm font-semibold">Chờ duyệt</p>
+                  <p className="font-serif text-3xl font-bold">{stats.pending}</p>
+                  <p className="mt-1 text-xs">Hồ sơ chưa được QTV xét</p>
+                </article>
+                <article className="rounded border border-[#b6a779] bg-[#fffaf0] p-4">
+                  <p className="text-sm font-semibold">Đang khóa</p>
+                  <p className="font-serif text-3xl font-bold">{stats.suspended}</p>
+                  <p className="mt-1 text-xs">Tài khoản bị tạm khóa</p>
+                </article>
+              </div>
+            )}
             {(message || error) && (
               <p role={error ? "alert" : "status"} className={error ? "font-semibold text-[#7a4137]" : "font-semibold text-[#244c3f]"}>
                 {error || message}
@@ -257,14 +312,14 @@ function Admin() {
                       className="flex flex-wrap items-end gap-3 rounded border border-[#b6a779] bg-[#fffaf0] p-4"
                       onSubmit={event => {
                         event.preventDefault();
-                        void searchProfiles(query);
+                        void fetchProfiles(query);
                       }}
                     >
                       <label className="min-w-52 flex-1 font-semibold">Tìm theo tên hoặc email
                         <input
                           name="q"
                           value={query}
-                          onChange={event => void searchProfiles(event.target.value)}
+                          onChange={event => setQuery(event.target.value)}
                           maxLength={120}
                           placeholder="ví dụ: nguoi_choi hoặc ten@gmail.com"
                           className={field}

@@ -16,7 +16,9 @@
 ## Visual design & UX direction
 
 - Luồng trải nghiệm: entry gate "Nhập phủ" trước nội dung chính; routing đa màn hình, có kiểm tra CSS trong bộ test.
-- Trang quản trị: form đăng thông báo (tiêu đề, nội dung, chuyên mục, tùy ghim), danh sách hồ sơ có nút hành động (Duyệt/Hủy duyệt/Khóa/Mở khóa) chỉ hiện khi có quyền; tránh biểu tượng không phù hợp, hiển thị tên người chơi đầy đủ (không cắt bớt).
+- Trang quản trị: đầu trang có **3 thẻ thống kê** (tổng người chơi kèm thanh tỉ lệ đã duyệt, chờ duyệt, đang khóa), số liệu lấy trực tiếp từ DB và tự cập nhật sau mỗi thao tác duyệt/khóa.
+- Form đăng thông báo (tiêu đề, nội dung, chuyên mục, tùy ghim); danh sách hồ sơ có nút hành động (Duyệt/Hủy duyệt/Khóa/Mở khóa) chỉ hiện khi có quyền; tránh biểu tượng không phù hợp, hiển thị tên người chơi đầy đủ (không cắt bớt).
+- Ô tìm kiếm hồ sơ có debounce — chỉ tra cứu sau khi người dùng ngừng gõ.
 - Bảng màu/typography cụ thể chưa xác định — quan sát thêm từ code khi cần.
 
 ## Decisions, constraints & rationale
@@ -25,19 +27,20 @@
 - Liên kết tài khoản với hồ sơ người chơi (tạo hồ sơ lần đầu, chống trùng email, khóa tài khoản) nằm trong DB qua hàm bảo mật; chỉ tự liên kết được hồ sơ của chính mình bằng phiên đã xác thực.
 - Dữ liệu game (hồ sơ, ngân hàng, vòng quay, mật vụ, nhiệm vụ...) do trình duyệt gọi thẳng Supabase với token người dùng; quyền do RLS trong DB chặn như cũ.
 - Các tính năng phụ (thông báo đẩy thiết bị, đơn từ, xóa tài khoản của QTV) vẫn chạy trên phần máy chủ (phh-cloud).
-- Đã sửa lỗi trang trắng "thiếu biến môi trường Supabase" khi SSR: chuyển việc tạo kết nối xác thực sang chạy khi cần (lazy init) thay vì lúc vẽ phía máy chủ.
-- Trang quản trị `/quan-tri` (mới hoàn tất): duyệt/hủy duyệt hồ sơ, khóa/mở khóa tài khoản, đăng/ghim/xóa thông báo trang chủ, xem tóm tắt cấu hình. Quyền hiển thị nút dựa trên quyền kiểm duyệt (`players:manage`); khách không QTV thấy thông báo không có quyền.
+- Đã sửa lỗi trang trắng "thiếu biến môi trường Supabase" khi SSR: chuyển việc tạo kết nối xác thực sang chạy khi cần (lazy init).
+- Trang quản trị `/quan-tri`: duyệt/hủy duyệt hồ sơ, khóa/mở khóa tài khoản, đăng/ghim/xóa thông báo trang chủ, xem tóm tắt cấu hình, thẻ thống kê đầu trang. Quyền hiển thị nút dựa trên quyền kiểm duyệt (`players:manage`); khách không QTV thấy thông báo không có quyền.
 - Siêu QTV được cấp tự động: email **bienthuachi@gmail.com** đã ghi vào `phh_site_config` mục `supreme_admin_email`; tài khoản đầu tiên đăng nhập bằng đúng email này tự nâng thành Siêu QTV khi liên kết hồ sơ lần đầu (một lần duy nhất, đủ mọi quyền). Các tài khoản khác là người chơi thường, hồ sơ chờ QTV duyệt.
 - Trình quản lý package: bun từng là chuẩn nhưng có thể không có sẵn; npm hoạt động bình thường (build + test đạt).
 - Quy trình chẩn đoán hiệu quả: chạy build/test để phát hiện lỗi (thiếu deps, cấu hình) thay vì đoán lỗi render.
 - Đã áp đủ 18 migration vào Supabase theo đúng thứ tự; định lượng dữ liệu kiểm tra đạt.
 - Cảnh báo `[phh-cloud] load failed` trong preview là do môi trường localhost xem trước, không phải lỗi code; khắc phục bằng tải lại preview.
-- Trạng thái gần nhất: build và 58/58 kiểm thử đều đạt; đã dọn import thừa trong `phh-cloud.ts` và tinh chỉnh trang quản trị (tên đầy đủ, bỏ biểu tượng).
+- Đã dọn hàm `searchProfiles` trùng sau khi thêm debounce tìm kiếm.
+- Trạng thái gần nhất: build và 58/58 kiểm thử đều đạt.
 
 ## Open questions & assumptions
 
 - Chưa có xác nhận từ người dùng rằng preview hiển thị bình thường sau khi tải lại.
 - Giả định email Siêu QTV chưa từng đăng nhập trước khi ghi cấu hình; nếu đã đăng nhập mà chưa thấy quyền, cần kiểm tra lại cơ chế cấp quyền một lần.
-- Người dùng yêu cầu "tiếp tục công việc còn dang dở" nhưng chưa chỉ rõ việc cụ thể — cần hỏi/đề xuất mục tiếp theo (ví dụ: kiểm tra preview, mở rộng tính năng quản trị, các màn hình sau "Nhập phủ").
+- Người dùng yêu cầu "tiếp tục công việc còn dang dở" nhưng chưa chỉ rõ việc cụ thể — cần hỏi/đề xuất mục tiếp theo.
 - Chưa rõ đầy đủ tính năng các màn hình sau "Nhập phủ" và nhu cầu backend/dữ liệu mở rộng.
 - Hướng dẫn phong cách (styling) cụ thể chưa xác định.
