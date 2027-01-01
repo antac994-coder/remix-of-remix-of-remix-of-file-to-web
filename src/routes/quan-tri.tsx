@@ -36,6 +36,21 @@ type AdminStateDoc = { siteNotices?: SiteNotice[] } & Record<string, unknown>;
 
 type Stats = { total: number; pending: number; suspended: number };
 
+type LogRow = {
+  id: string;
+  action: string;
+  created_at: string;
+  actor: string;
+  target: string;
+};
+
+const actionLabels: Record<string, string> = {
+  approve: "Duyệt hồ sơ",
+  unapprove: "Hủy duyệt",
+  suspend: "Khóa tài khoản",
+  unsuspend: "Mở khóa",
+};
+
 const profilesPerm = "players:manage";
 
 type SearchRow = {
@@ -79,6 +94,8 @@ function Admin() {
   const [filter, setFilter] = useState<"all" | "pending" | "approved" | "suspended">("all");
   const [searching, setSearching] = useState(false);
   const [stats, setStats] = useState<Stats | null>(null);
+  const [logs, setLogs] = useState<LogRow[]>([]);
+  const [sessionProfileId, setSessionProfileId] = useState("");
   const [notices, setNotices] = useState<SiteNotice[]>([]);
   const [configSections, setConfigSections] = useState<[string, number][]>([]);
   const [busy, setBusy] = useState(false);
@@ -95,6 +112,7 @@ function Admin() {
         setAccess("guest");
         return;
       }
+      setSessionProfileId(user.id);
       const isAdmin = await supabase.rpc("is_admin_member");
       if (!pending) return;
       if (isAdmin.error || isAdmin.data !== true) {
@@ -111,6 +129,7 @@ function Admin() {
         return;
       }
       setCanModerate(perm.data === true);
+      if (perm.data === true) void loadLogs();
       const doc = (state.data?.data ?? {}) as AdminStateDoc;
       setNotices(Array.isArray(doc.siteNotices) ? doc.siteNotices : []);
       setConfigSections(
@@ -167,6 +186,32 @@ function Admin() {
     void refreshStats();
   }, [access, canModerate]);
 
+  async function loadLogs() {
+    const { data, error: logsError } = await supabase
+      .from("admin_moderation_log")
+      .select("id, action, created_at, actor:profiles!admin_moderation_log_actor_id_fkey(username), target:profiles!admin_moderation_log_target_id_fkey(username)")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (logsError || !data) return;
+    setLogs(
+      (data as unknown as { id: string; action: string; created_at: string; actor: { username: string | null } | null; target: { username: string | null } | null }[]).map(item => ({
+        id: item.id,
+        action: item.action,
+        created_at: item.created_at,
+        actor: item.actor?.username ?? "—",
+        target: item.target?.username ?? "—",
+      })),
+    );
+  }
+
+  async function writeLog(row: ProfileRow, action: string) {
+    const { error: logError } = await supabase
+      .from("admin_moderation_log")
+      .insert({ actor_id: sessionProfileId, target_id: row.id, action });
+    if (logError) console.error("log", logError);
+    void loadLogs();
+  }
+
   async function approve(row: ProfileRow, next: boolean) {
     setBusy(true);
     setError("");
@@ -175,6 +220,7 @@ function Admin() {
       if (updateError) throw updateError;
       setProfiles(list => list.map(item => (item.id === row.id ? { ...item, approved: next } : item)));
       void refreshStats();
+      void writeLog(row, next ? "approve" : "unapprove");
       setMessage(next ? `Đã duyệt hồ sơ ${row.username}.` : `Đã chuyển ${row.username} về trạng thái chờ duyệt.`);
     } catch {
       setError("Chưa lưu được hồ sơ. Hãy thử lại.");
@@ -191,6 +237,7 @@ function Admin() {
       if (updateError) throw updateError;
       setProfiles(list => list.map(item => (item.id === row.id ? { ...item, suspended: next } : item)));
       void refreshStats();
+      void writeLog(row, next ? "suspend" : "unsuspend");
       setMessage(next ? `Đã khóa tài khoản ${row.username}.` : `Đã mở khóa tài khoản ${row.username}.`);
     } catch {
       setError("Chưa lưu được hồ sơ. Hãy thử lại.");
@@ -448,6 +495,38 @@ function Admin() {
                     <ul className="list-disc pl-5 text-sm">
                       {configSections.map(([key, count]) => <li key={key}>{key}: {count} mục</li>)}
                     </ul>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {canModerate && (
+              <section className="space-y-3" aria-label="Nhật ký quản trị">
+                <h2 className="font-serif text-xl font-bold">Nhật ký quản trị ({logs.length})</h2>
+                <p className="text-sm">Lịch sử các thao tác duyệt hoặc khóa tài khoản của quản trị viên.</p>
+                {logs.length === 0 && <p>Chưa có thao tác nào được ghi lại.</p>}
+                {logs.length > 0 && (
+                  <div className="overflow-x-auto rounded border border-[#b6a779] bg-[#fffaf0]">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-[#b6a779] text-left">
+                          <th scope="col" className="p-3 font-semibold">Thời gian</th>
+                          <th scope="col" className="p-3 font-semibold">Quản trị viên</th>
+                          <th scope="col" className="p-3 font-semibold">Thao tác</th>
+                          <th scope="col" className="p-3 font-semibold">Người chơi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {logs.map(log => (
+                          <tr key={log.id} className="border-b border-[#e4dbc4] last:border-b-0">
+                            <td className="p-3 whitespace-nowrap">{new Date(log.created_at).toLocaleString("vi-VN")}</td>
+                            <td className="p-3">{log.actor}</td>
+                            <td className="p-3">{actionLabels[log.action] ?? log.action}</td>
+                            <td className="p-3">{log.target}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 )}
               </section>
