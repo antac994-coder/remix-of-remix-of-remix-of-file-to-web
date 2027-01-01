@@ -1,5 +1,4 @@
 import { withPlayer } from "./phh-db.server";
-import { getPlayerSession } from "./phh-identity.server";
 import { playerRpcs } from "./phh-rpcs";
 
 const tables = {
@@ -154,7 +153,8 @@ export async function handlePhhData(request: Request): Promise<Response> {
   )) return response({ message: "not_allowed" }, 403);
 
   try {
-    const user = await getPlayerSession();
+    const { readPlayerFromRequest } = await import("./phh-identity.server");
+    const user = await readPlayerFromRequest(request);
     const needsBody = request.method === "PATCH" || request.method === "POST";
     if (!user && !rpc && request.method !== "GET") return response({ message: "not_allowed" }, 403);
     const body = needsBody ? await bodyParams(request) : undefined;

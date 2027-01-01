@@ -1,15 +1,27 @@
-import { getDatabase } from "@netlify/database";
+import { Pool, type PoolClient } from "pg";
+
+let pool: Pool | undefined;
+
+function connectionUrl(): string {
+  const url = process.env["SUPABASE_DB_URL"] ?? process.env["NETLIFY_DB_URL"];
+  if (!url) throw new Error("Missing SUPABASE_DB_URL");
+  return url;
+}
 
 export function phhDatabase() {
-  return getDatabase();
+  pool ??= new Pool({
+    connectionString: connectionUrl(),
+    ssl: process.env["NODE_ENV"] === "production" ? { rejectUnauthorized: false } : undefined,
+    max: 10,
+  });
+  return { pool };
 }
 
 export async function withPlayer<T>(
   playerId: string | null,
-  run: (client: Awaited<ReturnType<ReturnType<typeof phhDatabase>["pool"]["connect"]>>) => Promise<T>,
+  run: (client: PoolClient) => Promise<T>,
 ): Promise<T> {
-  const db = phhDatabase();
-  const client = await db.pool.connect();
+  const client = await phhDatabase().pool.connect();
   try {
     await client.query("BEGIN");
     await client.query("SET LOCAL statement_timeout = '8s'");
