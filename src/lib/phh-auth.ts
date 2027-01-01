@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { brokeredPreviewStorage } from "@/integrations/supabase/previewAuthStorage";
 
 // The integration client sets `accessToken`, which makes supabase-js refuse every
@@ -19,7 +19,16 @@ function createAuthClient() {
   });
 }
 
-export const authClient = createAuthClient();
+// Created lazily so server-side rendering of pages that merely import this
+// module does not crash when the env vars are only present in the browser build.
+let authClientInstance: SupabaseClient | undefined;
+export const authClient = new Proxy({} as SupabaseClient, {
+  get(_target, key) {
+    const client = (authClientInstance ??= createAuthClient());
+    const value = Reflect.get(client, key);
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});
 
 export const accountSessionMessages = {
   account_conflict: "Email này đã được liên kết với một tài khoản khác. Hãy liên hệ QTV.",

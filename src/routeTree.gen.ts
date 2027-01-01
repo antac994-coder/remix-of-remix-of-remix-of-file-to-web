@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DonTuRouteImport } from './routes/don-tu'
 import { Route as KienTrucRouteImport } from './routes/kien-truc'
+import { Route as QuanTriRouteImport } from './routes/quan-tri'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const KienTrucRoute = KienTrucRouteImport.update({
   path: '/kien-truc',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuanTriRoute = QuanTriRouteImport.update({
+  id: '/quan-tri',
+  path: '/quan-tri',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/don-tu': typeof DonTuRoute
   '/kien-truc': typeof KienTrucRoute
+  '/quan-tri': typeof QuanTriRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/don-tu': typeof DonTuRoute
   '/kien-truc': typeof KienTrucRoute
+  '/quan-tri': typeof QuanTriRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/don-tu': typeof DonTuRoute
   '/kien-truc': typeof KienTrucRoute
+  '/quan-tri': typeof QuanTriRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/don-tu' | '/kien-truc' | '/api/auth/$'
+  fullPaths: '/' | '/don-tu' | '/kien-truc' | '/quan-tri' | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/don-tu' | '/kien-truc' | '/api/auth/$'
-  id: '__root__' | '/' | '/don-tu' | '/kien-truc' | '/api/auth/$'
+  to: '/' | '/don-tu' | '/kien-truc' | '/quan-tri' | '/api/auth/$'
+  id: '__root__' | '/' | '/don-tu' | '/kien-truc' | '/quan-tri' | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DonTuRoute: typeof DonTuRoute
   KienTrucRoute: typeof KienTrucRoute
+  QuanTriRoute: typeof QuanTriRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -92,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KienTrucRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quan-tri': {
+      id: '/quan-tri'
+      path: '/quan-tri'
+      fullPath: '/quan-tri'
+      preLoaderRoute: typeof QuanTriRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DonTuRoute: DonTuRoute,
   KienTrucRoute: KienTrucRoute,
+  QuanTriRoute: QuanTriRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

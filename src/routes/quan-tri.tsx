@@ -1,0 +1,324 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
+
+import { readPlayerSession } from "@/lib/phh-auth";
+import { phhData as supabase } from "@/lib/phh-data";
+import styles from "../styles.css?url";
+
+export const Route = createFileRoute("/quan-tri")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    muc: search["muc"] === "cau-hinh" ? ("cau-hinh" as const) : ("ho-so" as const),
+  }),
+  head: () => ({ meta: [{ title: "Quản trị · Phủ Hách Hòa" }], links: [{ rel: "stylesheet", href: styles }] }),
+  component: Admin,
+});
+
+type ProfileRow = {
+  id: string;
+  username: string;
+  approved: boolean;
+  suspended: boolean;
+  created_at: string;
+  data: unknown;
+};
+
+type SiteNotice = {
+  id: string;
+  title: string;
+  body: string;
+  category: string;
+  pinned: boolean;
+  updatedAt: string;
+};
+
+type AdminStateDoc = { siteNotices?: SiteNotice[] } & Record<string, unknown>;
+
+const profilesPerm = "players:manage";
+
+function walletText(data: unknown): string {
+  const assets = (data as { assets?: { hb?: number; cd?: number } } | null)?.assets;
+  if (!assets || (assets.hb == null && assets.cd == null)) return "—";
+  const parts: string[] = [];
+  if (assets.hb != null) parts.push(`${assets.hb} Hắc Bạch`);
+  if (assets.cd != null) parts.push(`${assets.cd} Công đức`);
+  return parts.join(" · ");
+}
+
+function Admin() {
+  const { muc } = Route.useSearch();
+  const tab = muc === "cau-hinh" ? "cau-hinh" : "ho-so";
+  const [access, setAccess] = useState<"loading" | "guest" | "ready" | "error">("loading");
+  const [canModerate, setCanModerate] = useState(false);
+  const [profiles, setProfiles] = useState<ProfileRow[]>([]);
+  const [notices, setNotices] = useState<SiteNotice[]>([]);
+  const [configSections, setConfigSections] = useState<[string, number][]>([]);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let pending = true;
+    setAccess("loading");
+    void (async () => {
+      const user = await readPlayerSession();
+      if (!pending) return;
+      if (!user) {
+        setAccess("guest");
+        return;
+      }
+      const isAdmin = await supabase.rpc("is_admin_member");
+      if (!pending) return;
+      if (isAdmin.error || isAdmin.data !== true) {
+        setAccess("guest");
+        return;
+      }
+      const [perm, rows, state] = await Promise.all([
+        supabase.rpc("has_admin_perm", { _perm: profilesPerm }),
+        supabase
+          .from("profiles")
+          .select("id, username, approved, suspended, created_at, data")
+          .order("created_at", { ascending: true })
+          .range(0, 499),
+        supabase.from("site_states").select("data").eq("key", "admin_state").maybeSingle(),
+      ]);
+      if (!pending) return;
+      if (rows.error || state.error) {
+        setAccess("error");
+        return;
+      }
+      setCanModerate(perm.data === true);
+      setProfiles((rows.data ?? []) as ProfileRow[]);
+      const doc = (state.data?.data ?? {}) as AdminStateDoc;
+      setNotices(Array.isArray(doc.siteNotices) ? doc.siteNotices : []);
+      setConfigSections(
+        Object.entries(doc)
+          .filter(([key]) => key !== "siteNotices")
+          .map(([key, value]) => [key, Array.isArray(value) ? value.length : typeof value === "object" && value !== null ? Object.keys(value).length : 1] as [string, number]),
+      );
+      setAccess("ready");
+    })().catch(() => {
+      if (pending) setAccess("error");
+    });
+    return () => { pending = false; };
+  }, []);
+
+  async function approve(row: ProfileRow, next: boolean) {
+    setBusy(true);
+    setError("");
+    try {
+      const { error: updateError } = await supabase.from("profiles").update({ approved: next }).eq("id", row.id);
+      if (updateError) throw updateError;
+      setProfiles(list => list.map(item => (item.id === row.id ? { ...item, approved: next } : item)));
+      setMessage(next ? `Đã duyệt hồ sơ ${row.username}.` : `Đã chuyển ${row.username} về trạng thái chờ duyệt.`);
+    } catch {
+      setError("Chưa lưu được hồ sơ. Hãy thử lại.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function suspend(row: ProfileRow, next: boolean) {
+    setBusy(true);
+    setError("");
+    try {
+      const { error: updateError } = await supabase.from("profiles").update({ suspended: next }).eq("id", row.id);
+      if (updateError) throw updateError;
+      setProfiles(list => list.map(item => (item.id === row.id ? { ...item, suspended: next } : item)));
+      setMessage(next ? `Đã khóa tài khoản ${row.username}.` : `Đã mở khóa tài khoản ${row.username}.`);
+    } catch {
+      setError("Chưa lưu được hồ sơ. Hãy thử lại.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveNotices(next: SiteNotice[], done: string) {
+    setBusy(true);
+    setError("");
+    try {
+      const { data: current, error: readError } = await supabase
+        .from("site_states")
+        .select("data")
+        .eq("key", "admin_state")
+        .maybeSingle();
+      if (readError) throw readError;
+      const doc = ((current?.data ?? {}) as AdminStateDoc);
+      const { error: updateError } = await supabase
+        .from("site_states")
+        .update({ data: { ...doc, siteNotices: next } })
+        .eq("key", "admin_state");
+      if (updateError) throw updateError;
+      setNotices(next);
+      setMessage(done);
+    } catch {
+      setError("Chưa lưu được cấu hình. Hãy thử lại.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function addNotice(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    const title = String(values.get("title") ?? "").trim();
+    const body = String(values.get("body") ?? "").trim();
+    const category = String(values.get("category") ?? "").trim() || "Hệ thống";
+    if (!title || !body) return;
+    const notice: SiteNotice = {
+      id: `nt_${Date.now().toString(36)}`,
+      title, body, category,
+      pinned: values.get("pinned") === "on",
+      updatedAt: new Date().toLocaleString("vi-VN"),
+    };
+    event.currentTarget.reset();
+    void saveNotices([notice, ...notices], `Đã thêm thông báo "${title}".`);
+  }
+
+  const field = "block mt-1 w-full rounded border border-[#b6a779] bg-white p-2 text-[#20382f]";
+  const action = "rounded bg-[#244c3f] px-4 py-2 font-semibold text-white disabled:opacity-50";
+  const danger = "rounded border border-[#7a4137] px-4 py-2 text-[#7a4137] disabled:opacity-50";
+  const pending = profiles.filter(item => !item.approved);
+
+  return (
+    <main className="min-h-screen bg-[#f3ede0] px-5 py-8 text-[#20382f]">
+      <div className="mx-auto max-w-4xl space-y-6">
+        <nav aria-label="Quản trị" className="flex flex-wrap gap-4 text-sm underline">
+          <a href="/">Phủ Hách Hòa</a>
+          <a href="/quan-tri?muc=ho-so" aria-current={tab === "ho-so" ? "page" : undefined}>Hồ sơ người chơi</a>
+          <a href="/quan-tri?muc=cau-hinh" aria-current={tab === "cau-hinh" ? "page" : undefined}>Cấu hình hệ thống</a>
+        </nav>
+        <h1 className="font-serif text-3xl font-bold">Quản trị Siêu QTV</h1>
+        {access === "loading" && <p role="status">Đang tải...</p>}
+        {access === "guest" && (
+          <p role="alert">Trang này chỉ dành cho QTV. Hãy <a href="/?muc=tai-khoan" className="underline">đăng nhập bằng tài khoản QTV</a> rồi quay lại.</p>
+        )}
+        {access === "error" && <p role="alert">Chưa tải được trang quản trị. Hãy tải lại trang để thử lại.</p>}
+        {access === "ready" && (
+          <>
+            {(message || error) && (
+              <p role={error ? "alert" : "status"} className={error ? "font-semibold text-[#7a4137]" : "font-semibold text-[#244c3f]"}>
+                {error || message}
+              </p>
+            )}
+
+            {tab === "ho-so" && (
+              <section className="space-y-3" aria-label="Hồ sơ người chơi">
+                {!canModerate ? (
+                  <p>Tài khoản của bạn chưa có quyền kiểm duyệt hồ sơ (cần quyền <code>players:manage</code>).</p>
+                ) : (
+                  <>
+                    <h2 className="font-serif text-xl font-bold">Hồ sơ chờ duyệt ({pending.length})</h2>
+                    {pending.length === 0 && <p>Không có hồ sơ nào chờ duyệt.</p>}
+                    {pending.map(row => (
+                      <article key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#b6a779] bg-[#fffaf0] p-4">
+                        <div>
+                          <p className="font-bold">…{row.username.slice(-6)}</p>
+                          <p className="text-sm">Tham gia {new Date(row.created_at).toLocaleDateString("vi-VN")} · Tài sản: {walletText(row.data)}</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <button className={action} disabled={busy} onClick={() => void approve(row, true)}>Duyệt</button>
+                          <button className={danger} disabled={busy} onClick={() => void suspend(row, true)}>Khóa tài khoản</button>
+                        </div>
+                      </article>
+                    ))}
+
+                    <h2 className="font-serif text-xl font-bold">Toàn bộ hồ sơ ({profiles.length})</h2>
+                    {profiles.map(row => (
+                      <article key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#b6a779] bg-[#fffaf0] p-4">
+                        <div>
+                          <p className="font-bold">…{row.username.slice(-6)}</p>
+                          <p className="text-sm">
+                            {{ true: "Đã duyệt", false: "Chờ duyệt" }[String(row.approved)] ?? ""}
+                            {row.suspended && " · Đang bị khóa"} · Tài sản: {walletText(row.data)}
+                          </p>
+                        </div>
+                        <div className="flex gap-2">
+                          {row.approved && (
+                            <button className={danger} disabled={busy} onClick={() => void approve(row, false)}>Hủy duyệt</button>
+                          )}
+                          <button
+                            className={row.suspended ? action : danger}
+                            disabled={busy}
+                            onClick={() => void suspend(row, !row.suspended)}
+                          >
+                            {row.suspended ? "Mở khóa" : "Khóa tài khoản"}
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </>
+                )}
+              </section>
+            )}
+
+            {tab === "cau-hinh" && (
+              <section className="space-y-4" aria-label="Cấu hình hệ thống">
+                <form onSubmit={addNotice} className="space-y-4 rounded border border-[#b6a779] bg-[#fffaf0] p-5">
+                  <h2 className="font-serif text-xl font-bold">Thêm thông báo trang chủ</h2>
+                  <label className="block font-semibold">Tiêu đề
+                    <input name="title" maxLength={120} required className={field} />
+                  </label>
+                  <label className="block font-semibold">Nội dung
+                    <textarea name="body" maxLength={600} required rows={3} className={field} />
+                  </label>
+                  <div className="flex flex-wrap items-end gap-4">
+                    <label className="block font-semibold">Chuyên mục
+                      <input name="category" maxLength={40} placeholder="Hệ thống" className={field} />
+                    </label>
+                    <label className="flex items-center gap-2 pb-2 text-sm font-semibold">
+                      <input type="checkbox" name="pinned" defaultChecked /> Ghim lên đầu
+                    </label>
+                    <button disabled={busy} className={action} type="submit">Đăng thông báo</button>
+                  </div>
+                </form>
+
+                <div className="space-y-3">
+                  <h2 className="font-serif text-xl font-bold">Thông báo hiện có ({notices.length})</h2>
+                  {notices.length === 0 && <p>Chưa có thông báo nào.</p>}
+                  {notices.map(notice => (
+                    <article key={notice.id} className="space-y-2 rounded border border-[#b6a779] bg-[#fffaf0] p-5 [overflow-wrap:anywhere]">
+                      <h3 className="font-bold">{notice.pinned ? "📌 " : ""}{notice.title}</h3>
+                      <p className="text-sm">{notice.category} · {notice.updatedAt}</p>
+                      <p className="whitespace-pre-line">{notice.body}</p>
+                      <div className="flex gap-2">
+                        <button
+                          className={notice.pinned ? danger : action}
+                          disabled={busy}
+                          onClick={() => void saveNotices(
+                            notices.map(item => (item.id === notice.id ? { ...item, pinned: !item.pinned } : item)),
+                            notice.pinned ? `Đã bỏ ghim "${notice.title}".` : `Đã ghim "${notice.title}".`,
+                          )}
+                        >
+                          {notice.pinned ? "Bỏ ghim" : "Ghim"}
+                        </button>
+                        <button
+                          className={danger}
+                          disabled={busy}
+                          onClick={() => void saveNotices(
+                            notices.filter(item => item.id !== notice.id),
+                            `Đã xóa "${notice.title}".`,
+                          )}
+                        >
+                          Xóa
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                {configSections.length > 0 && (
+                  <div className="space-y-2 rounded border border-[#b6a779] bg-[#fffaf0] p-5">
+                    <h2 className="font-serif text-xl font-bold">Cấu hình khác</h2>
+                    <ul className="list-disc pl-5 text-sm">
+                      {configSections.map(([key, count]) => <li key={key}>{key}: {count} mục</li>)}
+                    </ul>
+                  </div>
+                )}
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
