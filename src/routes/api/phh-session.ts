@@ -1,5 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { createFileRoute } from "@tanstack/react-start";
+import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/api/phh-session")({
   server: {
@@ -16,10 +15,7 @@ export const Route = createFileRoute("/api/phh-session")({
           if (error instanceof PlayerSessionError) {
             return Response.json({ code: error.code }, { headers, status: 403 });
           }
-          if (error instanceof Error && error.message === "Missing SUPABASE_DB_URL") {
-            return Response.json({ code: "unavailable" }, { headers, status: 503 });
-          }
-          console.error("[phh-session] player session unavailable");
+          console.error("[phh-session] player session unavailable", error);
           return Response.json({ code: "unavailable" }, { headers, status: 503 });
         }
       },

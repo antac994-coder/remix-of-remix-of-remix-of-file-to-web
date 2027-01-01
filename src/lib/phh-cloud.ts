@@ -12,7 +12,7 @@ import {
   playerAccessToken,
   readPlayerSession,
 } from "./phh-auth";
-import { supabase as supabaseClient } from "@/integrations/supabase/client";
+import { authClient as supabaseClient } from "./phh-auth";
 import { phhData as supabase, setPhhAccessToken } from "./phh-data";
 import type { Json } from "@/integrations/supabase/types";
 

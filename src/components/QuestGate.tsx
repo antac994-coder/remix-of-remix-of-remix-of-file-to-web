@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { supabase } from "@/integrations/supabase/client";
+import { authClient as supabase } from "@/lib/phh-auth";
 import { KIND_LABEL, type MyQuest } from "@/lib/phh-quest-rules";
 import {
   enablePush,

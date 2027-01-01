@@ -1,4 +1,25 @@
-import { supabase } from "@/integrations/supabase/client";
+import { createClient } from "@supabase/supabase-js";
+import { brokeredPreviewStorage } from "@/integrations/supabase/previewAuthStorage";
+
+// The integration client sets `accessToken`, which makes supabase-js refuse every
+// .auth call, so authentication goes through this dedicated client.
+function createAuthClient() {
+  const SUPABASE_URL = import.meta.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"];
+  const SUPABASE_PUBLISHABLE_KEY =
+    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error("Missing Supabase environment variables for authentication.");
+  }
+  return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: {
+      storage: brokeredPreviewStorage(),
+      persistSession: true,
+      autoRefreshToken: true,
+    },
+  });
+}
+
+export const authClient = createAuthClient();
 
 export const accountSessionMessages = {
   account_conflict: "Email này đã được liên kết với một tài khoản khác. Hãy liên hệ QTV.",
@@ -10,7 +31,7 @@ type Player = { id: string; email: string };
 
 /** The player's access token, refreshed by the Supabase SDK. */
 export async function playerAccessToken(): Promise<string | undefined> {
-  const { data } = await supabase.auth.getSession();
+  const { data } = await authClient.auth.getSession();
   return data.session?.access_token ?? undefined;
 }
 
