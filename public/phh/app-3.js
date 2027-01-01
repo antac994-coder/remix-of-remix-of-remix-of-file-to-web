@@ -543,9 +543,9 @@
             <input class="acc-input" id="acc-pw-repeat" name="repeat" type="password" autocomplete="new-password" minlength="8" required />
           </div>
           <div id="acc-pw-err" role="alert" class="hidden text-xs text-seal"></div>
-          <div class="flex flex-wrap gap-2">
-            <button type="submit" class="rounded bg-pine px-4 py-2.5 text-sm font-bold text-silk-light">Lưu mật khẩu mới</button>
-            <button type="button" id="acc-pw-cancel" class="border border-ink/25 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-ink/10">Đóng</button>
+          <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <button type="submit" class="w-full rounded bg-pine px-4 py-2.5 text-sm font-bold text-silk-light sm:w-auto">Lưu mật khẩu mới</button>
+            <button type="button" id="acc-pw-cancel" class="w-full border border-ink/25 px-3 py-2.5 text-sm font-semibold text-ink hover:bg-ink/10 sm:w-auto sm:text-xs">Đóng</button>
           </div>
         </form>`;
       const fail = msg => {
@@ -587,9 +587,9 @@
             Tài khoản <strong class="text-ink">@${esc(pending.username)}</strong> (${esc(pending.email)}) đang chờ Quản trị viên duyệt hồ sơ.
             Khi QTV bấm duyệt, trang này tự mở Tài khoản, Tài sản và Ngân hàng Gia tộc cho bạn, không cần đăng nhập lại.
           </p>
-          <div class="flex flex-wrap justify-center gap-2 pt-1">
-            <button type="button" id="acc-pending-reload" class="rounded bg-pine px-4 py-2 text-xs font-bold text-silk-light hover:bg-pine-mid transition">Kiểm tra lại</button>
-            <button type="button" id="acc-pending-out" class="border border-seal/70 bg-seal/85 px-4 py-2 text-xs font-semibold text-silk-light hover:bg-seal">Đăng xuất</button>
+          <div class="grid grid-cols-1 gap-2 pt-1 sm:flex sm:flex-row sm:justify-center sm:gap-2">
+            <button type="button" id="acc-pending-reload" class="rounded bg-pine px-4 py-2.5 text-sm font-bold text-silk-light hover:bg-pine-mid transition sm:text-xs">Kiểm tra lại</button>
+            <button type="button" id="acc-pending-out" class="border border-seal/70 bg-seal/85 px-4 py-2.5 text-sm font-semibold text-silk-light hover:bg-seal sm:text-xs">Đăng xuất</button>
           </div>
         </div>
       `;
@@ -609,7 +609,7 @@
             <label class="acc-label" for="acc-new-password">Mật khẩu mới</label>
             <input class="acc-input" id="acc-new-password" type="password" name="password" autocomplete="new-password" minlength="8" required />
             <div id="acc-login-err" role="status" class="hidden text-xs text-seal"></div>
-            <button type="submit" class="rounded bg-pine px-4 py-2.5 text-sm font-bold text-silk-light">Lưu mật khẩu mới</button>
+            <button type="submit" class="w-full rounded bg-pine px-4 py-2.5 text-sm font-bold text-silk-light sm:w-auto">Lưu mật khẩu mới</button>
           </form>`;
         root.querySelector('form').addEventListener('submit', async e => {
           e.preventDefault();
@@ -1046,7 +1046,7 @@
         </div>
 
         <!-- Sub-nav -->
-        <div id="acc-subnav" class="flex flex-wrap gap-2.5">
+        <div id="acc-subnav" class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
           <button type="button" data-acc-sub="profile" class="acc-pill ${activeSub==='profile'?'active':''}">Hồ sơ cá nhân</button>
           <button type="button" data-acc-sub="assets" class="acc-pill ${activeSub==='assets'?'active':''}">Tài sản &amp; Lịch sử giao dịch</button>
           <button type="button" data-acc-sub="defense" class="acc-pill ${activeSub==='defense'?'active':''}">Điểm bảo hộ &amp; Trường Canh (${fmtScore(protCalc.totalDBH)}đ)</button>
@@ -1095,7 +1095,7 @@
             <div class="lg:col-span-4 space-y-4">
               <div class="acc-inner-box p-5 text-center space-y-3.5">
                 <div id="edit-avatar-pv" class="flex justify-center">${renderAvatarInner(acc, 'w-28 h-28')}</div>
-                <label class="inline-flex w-full cursor-pointer items-center justify-center rounded border border-pine/40 bg-[#ebe3d2] px-3 py-1.5 text-xs font-semibold text-ink hover:bg-[#e2d7c2]">
+                <label class="inline-flex w-full cursor-pointer items-center justify-center rounded border border-pine/40 bg-[#ebe3d2] px-3 py-2.5 text-xs font-semibold text-ink hover:bg-[#e2d7c2]">
                   Đổi ảnh đại diện từ máy
                   <input id="edit-avatar-file" type="file" accept="image/*" class="hidden" />
                 </label>
@@ -1147,8 +1147,8 @@
                 <strong>✓</strong>
                 <span>Hồ sơ đã xác nhận đồng ý tuân thủ <strong>Quy định Phủ Hách Hòa</strong>.</span>
               </div>
-              <div class="flex flex-wrap gap-3">
-                <button type="submit" class="rounded bg-pine px-5 py-2 text-xs font-bold text-silk-light hover:bg-pine-mid">Lưu thay đổi hồ sơ</button>
+              <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <button type="submit" class="w-full rounded bg-pine px-5 py-2.5 text-sm font-bold text-silk-light hover:bg-pine-mid sm:w-auto sm:text-xs">Lưu thay đổi hồ sơ</button>
               </div>
             </div>
           </div>
