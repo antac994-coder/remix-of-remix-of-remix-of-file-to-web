@@ -35,17 +35,30 @@ export async function playerAccessToken(): Promise<string | undefined> {
   return data.session?.access_token ?? undefined;
 }
 
+/**
+ * Links the signed-in account to its player profile in the database (creating it
+ * on first sign-in) and returns that profile, or null when signed out.
+ */
 export async function readPlayerSession(): Promise<Player | null> {
-  const token = await playerAccessToken();
-  const response = await fetch("/api/phh-session", {
-    cache: "no-store",
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  const { data } = await authClient.auth.getSession();
+  const session = data.session;
+  if (!session) return null;
+  const email = session.user.email ?? "";
+  if (!email) throw new Error(accountSessionMessages["unavailable"]);
+  const { data: linked, error } = await authClient.rpc("phh_link_account", {
+    _email: email,
+    _name: (session.user.user_metadata?.["full_name"] as string | undefined) ?? "",
   });
-  const result = await response.json() as { user?: Player | null; code?: string };
-  if (!response.ok) {
-    throw new Error((accountSessionMessages as Record<string, string>)[result.code ?? ""] ?? accountSessionMessages["unavailable"]);
+  if (error) throw new Error(accountSessionMessages["unavailable"]);
+  const row = Array.isArray(linked) ? linked[0] : linked;
+  const profileId = row?.out_profile_id as string | null | undefined;
+  const code = row?.out_code as string | null | undefined;
+  if (!profileId) {
+    throw new Error(
+      (accountSessionMessages as Record<string, string>)[code ?? ""] ?? accountSessionMessages["unavailable"],
+    );
   }
-  return result.user ?? null;
+  return { id: profileId, email };
 }
 
 type AuthFailure = { status?: number; message?: string; code?: string | number };

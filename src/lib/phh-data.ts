@@ -1,19 +1,20 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { authClient } from "./phh-auth";
 
-let accessToken: string | null = null;
-
+// The game's tables and functions live in Supabase; the browser talks to them
+// directly with the signed-in user's token, and the database's own rules decide
+// what each account may read or change.
 function connect() {
-  // The existing query builder still describes the game's tables and functions.
-  // Requests go to this site's server route, which checks the Supabase access token.
-  return createClient<Database>(`${window.location.origin}/api/phh-data`, "phh-web", {
-    accessToken: async () => accessToken,
+  const SUPABASE_URL = import.meta.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"];
+  const SUPABASE_PUBLISHABLE_KEY =
+    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error("Missing Supabase environment variables.");
+  }
+  return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    accessToken: async () => (await authClient.auth.getSession()).data.session?.access_token ?? null,
   });
-}
-
-/** Keeps the data route's bearer token in step with the signed-in Supabase session. */
-export function setPhhAccessToken(token: string | null): void {
-  accessToken = token;
 }
 
 let client: ReturnType<typeof connect> | undefined;

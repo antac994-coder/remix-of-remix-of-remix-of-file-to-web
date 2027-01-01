@@ -13,7 +13,7 @@ import {
   readPlayerSession,
 } from "./phh-auth";
 import { authClient as supabaseClient } from "./phh-auth";
-import { phhData as supabase, setPhhAccessToken } from "./phh-data";
+import { phhData as supabase } from "./phh-data";
 import type { Json } from "@/integrations/supabase/types";
 
 import { deletePlayerAccount } from "./phh-admin.functions";
@@ -528,7 +528,6 @@ async function load(): Promise<void> {
   const api = window.PHH_CLOUD;
   if (!api) return;
 
-  setPhhAccessToken(await playerAccessToken() ?? null);
   let authUser: { id: string; email?: string | undefined } | null = api.recovering ? null : await readPlayerSession();
   sessionUserId = authUser?.id ?? null;
 
