@@ -24,7 +24,7 @@
 - Liên kết tài khoản với hồ sơ người chơi (tạo hồ sơ lần đầu, chống trùng email, khóa tài khoản) nằm trong DB qua hàm bảo mật; chỉ tự liên kết được hồ sơ của chính mình bằng phiên đã xác thực.
 - Dữ liệu game (hồ sơ, ngân hàng, vòng quay, mật vụ, nhiệm vụ...) do trình duyệt gọi thẳng Supabase với token người dùng; quyền do RLS trong DB chặn như cũ.
 - Các tính năng phụ (thông báo đẩy thiết bị, đơn từ, xóa tài khoản của QTV) vẫn chạy trên phần máy chủ (phh-cloud).
-- Siêu QTV đầu tiên được cấp bằng cách ghi email vào `phh_site_config` mục `supreme_admin_email` (chưa cấu hình); các tài khoản đăng nhập lần đầu là người chơi thường, hồ sơ chờ QTV duyệt.
+- Siêu QTV được cấp tự động: email **bienthuachi@gmail.com** đã được ghi vào `phh_site_config` mục `supreme_admin_email`; tài khoản đầu tiên đăng nhập bằng đúng email này sẽ tự nâng thành Siêu QTV khi liên kết hồ sơ lần đầu (một lần duy nhất). Các tài khoản đăng nhập khác là người chơi thường, hồ sơ chờ QTV duyệt.
 - Trình quản lý package: bun từng là chuẩn nhưng có thể không có sẵn; npm hoạt động bình thường (build + test đạt).
 - Quy trình chẩn đoán hiệu quả: chạy build/test để phát hiện lỗi (thiếu deps, cấu hình) thay vì đoán lỗi render.
 - Đã áp đủ 18 migration vào Supabase theo đúng thứ tự; định lượng dữ liệu kiểm tra đạt.
@@ -34,6 +34,6 @@
 ## Open questions & assumptions
 
 - Chưa có xác nhận từ người dùng rằng preview hiển thị bình thường sau khi tải lại.
-- Chưa rõ địa chỉ email nào được cấp vai trò Siêu QTV — đang chờ người dùng cung cấp để ghi vào cấu hình.
+- Giả định email Siêu QTV chưa từng đăng nhập trước khi ghi cấu hình; nếu đã đăng nhập mà chưa thấy quyền, cần kiểm tra lại cơ chế cấp quyền một lần.
 - Chưa rõ đầy đủ tính năng các màn hình sau "Nhập phủ" và nhu cầu backend/dữ liệu mở rộng.
 - Hướng dẫn phong cách (styling) cụ thể chưa xác định.
