@@ -288,9 +288,9 @@ function Admin() {
     void saveNotices([notice, ...notices], `Đã thêm thông báo "${title}".`);
   }
 
-  const field = "block mt-1 w-full rounded border border-[#b6a779] bg-white p-2 text-[#20382f]";
-  const action = "rounded bg-[#244c3f] px-4 py-2 font-semibold text-white disabled:opacity-50";
-  const danger = "rounded border border-[#7a4137] px-4 py-2 text-[#7a4137] disabled:opacity-50";
+  const field = "block mt-1 w-full rounded border border-[#b6a779] bg-white p-2.5 text-[#20382f]";
+  const action = "rounded bg-[#244c3f] px-4 py-2.5 font-semibold text-white disabled:opacity-50";
+  const danger = "rounded border border-[#7a4137] px-4 py-2.5 text-[#7a4137] disabled:opacity-50";
   const filterTabs: ["all" | "pending" | "approved" | "suspended", string][] = [
     ["all", "Tất cả"], ["pending", "Chờ duyệt"], ["approved", "Đã duyệt"], ["suspended", "Đang khóa"],
   ];
@@ -301,16 +301,17 @@ function Admin() {
     : item.suspended,
   );
   const pending = profiles.filter(item => !item.approved);
+  const logEntries = logs.map(log => ({ ...log, time: new Date(log.created_at).toLocaleString("vi-VN") }));
 
   return (
-    <main className="min-h-screen bg-[#f3ede0] px-5 py-8 text-[#20382f]">
+    <main className="min-h-screen bg-[#f3ede0] px-4 py-6 text-[#20382f] sm:px-5 sm:py-8">
       <div className="mx-auto max-w-4xl space-y-6">
         <nav aria-label="Quản trị" className="flex flex-wrap gap-4 text-sm underline">
           <a href="/">Phủ Hách Hòa</a>
           <a href="/quan-tri?muc=ho-so" aria-current={tab === "ho-so" ? "page" : undefined}>Hồ sơ người chơi</a>
           <a href="/quan-tri?muc=cau-hinh" aria-current={tab === "cau-hinh" ? "page" : undefined}>Cấu hình hệ thống</a>
         </nav>
-        <h1 className="font-serif text-3xl font-bold">Quản trị Siêu QTV</h1>
+        <h1 className="font-serif text-2xl font-bold sm:text-3xl">Quản trị Siêu QTV</h1>
         {access === "loading" && <p role="status">Đang tải...</p>}
         {access === "guest" && (
           <p role="alert">Trang này chỉ dành cho QTV. Hãy <a href="/?muc=tai-khoan" className="underline">đăng nhập bằng tài khoản QTV</a> rồi quay lại.</p>
@@ -319,27 +320,27 @@ function Admin() {
         {access === "ready" && (
           <>
             {stats && (
-              <div className="grid gap-3 sm:grid-cols-3" aria-label="Thống kê tài khoản">
-                <article className="rounded border border-[#b6a779] bg-[#fffaf0] p-4">
-                  <p className="text-sm font-semibold">Tổng người chơi</p>
-                  <p className="font-serif text-3xl font-bold">{stats.total}</p>
+              <div className="grid grid-cols-3 gap-2 sm:gap-3" aria-label="Thống kê tài khoản">
+                <article className="rounded border border-[#b6a779] bg-[#fffaf0] p-3 sm:p-4">
+                  <p className="text-xs font-semibold sm:text-sm">Tổng người chơi</p>
+                  <p className="font-serif text-2xl font-bold sm:text-3xl">{stats.total}</p>
                   <div className="mt-2 h-2 w-full rounded bg-[#e4dbc4]" aria-hidden="true">
                     <div
                       className="h-2 rounded bg-[#244c3f]"
                       style={{ width: stats.total > 0 ? `${Math.round(((stats.total - stats.pending) / stats.total) * 100)}%` : "0%" }}
                     />
                   </div>
-                  <p className="mt-1 text-xs">{stats.total > 0 ? Math.round(((stats.total - stats.pending) / stats.total) * 100) : 0}% hồ sơ đã duyệt</p>
+                  <p className="mt-1 text-[11px] leading-tight sm:text-xs">{stats.total > 0 ? Math.round(((stats.total - stats.pending) / stats.total) * 100) : 0}% hồ sơ đã duyệt</p>
                 </article>
-                <article className="rounded border border-[#b6a779] bg-[#fffaf0] p-4">
-                  <p className="text-sm font-semibold">Chờ duyệt</p>
-                  <p className="font-serif text-3xl font-bold">{stats.pending}</p>
-                  <p className="mt-1 text-xs">Hồ sơ chưa được QTV xét</p>
+                <article className="rounded border border-[#b6a779] bg-[#fffaf0] p-3 sm:p-4">
+                  <p className="text-xs font-semibold sm:text-sm">Chờ duyệt</p>
+                  <p className="font-serif text-2xl font-bold sm:text-3xl">{stats.pending}</p>
+                  <p className="mt-1 text-[11px] leading-tight sm:text-xs">Hồ sơ chưa được QTV xét</p>
                 </article>
-                <article className="rounded border border-[#b6a779] bg-[#fffaf0] p-4">
-                  <p className="text-sm font-semibold">Đang khóa</p>
-                  <p className="font-serif text-3xl font-bold">{stats.suspended}</p>
-                  <p className="mt-1 text-xs">Tài khoản bị tạm khóa</p>
+                <article className="rounded border border-[#b6a779] bg-[#fffaf0] p-3 sm:p-4">
+                  <p className="text-xs font-semibold sm:text-sm">Đang khóa</p>
+                  <p className="font-serif text-2xl font-bold sm:text-3xl">{stats.suspended}</p>
+                  <p className="mt-1 text-[11px] leading-tight sm:text-xs">Tài khoản bị tạm khóa</p>
                 </article>
               </div>
             )}
@@ -372,13 +373,13 @@ function Admin() {
                           className={field}
                         />
                       </label>
-                      <div role="group" aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2 pb-2">
+                      <div role="group" aria-label="Lọc theo trạng thái" className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:gap-2 sm:pb-2">
                         {filterTabs.map(([value, label]) => (
                           <button
                             key={value}
                             type="button"
                             aria-pressed={filter === value}
-                            className={filter === value ? action : "rounded border border-[#b6a779] px-3 py-2 text-sm text-[#20382f]"}
+                            className={filter === value ? `${action} w-full px-3 sm:w-auto` : "w-full rounded border border-[#b6a779] px-3 py-2.5 text-sm text-[#20382f] sm:w-auto"}
                             disabled={searching}
                             onClick={() => setFilter(value)}
                           >
@@ -391,14 +392,14 @@ function Admin() {
                     <h2 className="font-serif text-xl font-bold">Hồ sơ chờ duyệt ({pending.length})</h2>
                     {pending.length === 0 && <p>Không có hồ sơ nào chờ duyệt.</p>}
                     {pending.map(row => (
-                      <article key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#b6a779] bg-[#fffaf0] p-4">
+                      <article key={row.id} className="space-y-3 rounded border border-[#b6a779] bg-[#fffaf0] p-4 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:space-y-0">
                         <div>
                           <p className="font-bold">{row.username}</p>
-                          <p className="text-sm">{row.email && `${row.email} · `}Tham gia {new Date(row.created_at).toLocaleDateString("vi-VN")} · Tài sản: {walletText(row.assets)}</p>
+                          <p className="text-sm [overflow-wrap:anywhere]">{row.email && `${row.email} · `}Tham gia {new Date(row.created_at).toLocaleDateString("vi-VN")} · Tài sản: {walletText(row.assets)}</p>
                         </div>
-                        <div className="flex gap-2">
-                          <button className={action} disabled={busy} onClick={() => void approve(row, true)}>Duyệt</button>
-                          <button className={danger} disabled={busy} onClick={() => void suspend(row, true)}>Khóa tài khoản</button>
+                        <div className="flex gap-2 sm:justify-end">
+                          <button className={`${action} flex-1 sm:flex-none`} disabled={busy} onClick={() => void approve(row, true)}>Duyệt</button>
+                          <button className={`${danger} flex-1 sm:flex-none`} disabled={busy} onClick={() => void suspend(row, true)}>Khóa tài khoản</button>
                         </div>
                       </article>
                     ))}
@@ -406,21 +407,21 @@ function Admin() {
                     <h2 className="font-serif text-xl font-bold">Danh sách hồ sơ ({visible.length})</h2>
                     {visible.length === 0 && <p>Không có hồ sơ nào khớp tìm kiếm hoặc bộ lọc.</p>}
                     {visible.map(row => (
-                      <article key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#b6a779] bg-[#fffaf0] p-4">
+                      <article key={row.id} className="space-y-3 rounded border border-[#b6a779] bg-[#fffaf0] p-4 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:space-y-0">
                         <div>
                           <p className="font-bold">{row.username}</p>
-                          <p className="text-sm">
+                          <p className="text-sm [overflow-wrap:anywhere]">
                             {row.email && `${row.email} · `}
                             {{ true: "Đã duyệt", false: "Chờ duyệt" }[String(row.approved)] ?? ""}
                             {row.suspended && " · Đang bị khóa"} · Tài sản: {walletText(row.assets)}
                           </p>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 sm:justify-end">
                           {row.approved && (
-                            <button className={danger} disabled={busy} onClick={() => void approve(row, false)}>Hủy duyệt</button>
+                            <button className={`${danger} flex-1 sm:flex-none`} disabled={busy} onClick={() => void approve(row, false)}>Hủy duyệt</button>
                           )}
                           <button
-                            className={row.suspended ? action : danger}
+                            className={`${row.suspended ? action : danger} flex-1 sm:flex-none`}
                             disabled={busy}
                             onClick={() => void suspend(row, !row.suspended)}
                           >
@@ -445,13 +446,13 @@ function Admin() {
                     <textarea name="body" maxLength={600} required rows={3} className={field} />
                   </label>
                   <div className="flex flex-wrap items-end gap-4">
-                    <label className="block font-semibold">Chuyên mục
+                    <label className="block w-full font-semibold sm:w-auto sm:flex-1">Chuyên mục
                       <input name="category" maxLength={40} placeholder="Hệ thống" className={field} />
                     </label>
-                    <label className="flex items-center gap-2 pb-2 text-sm font-semibold">
+                    <label className="flex items-center gap-2 text-sm font-semibold sm:pb-2">
                       <input type="checkbox" name="pinned" defaultChecked /> Ghim lên đầu
                     </label>
-                    <button disabled={busy} className={action} type="submit">Đăng thông báo</button>
+                    <button disabled={busy} className={`${action} w-full sm:w-auto`} type="submit">Đăng thông báo</button>
                   </div>
                 </form>
 
@@ -465,7 +466,7 @@ function Admin() {
                       <p className="whitespace-pre-line">{notice.body}</p>
                       <div className="flex gap-2">
                         <button
-                          className={notice.pinned ? danger : action}
+                          className={`${notice.pinned ? danger : action} flex-1 sm:flex-none`}
                           disabled={busy}
                           onClick={() => void saveNotices(
                             notices.map(item => (item.id === notice.id ? { ...item, pinned: !item.pinned } : item)),
@@ -475,7 +476,7 @@ function Admin() {
                           {notice.pinned ? "Bỏ ghim" : "Ghim"}
                         </button>
                         <button
-                          className={danger}
+                          className={`${danger} flex-1 sm:flex-none`}
                           disabled={busy}
                           onClick={() => void saveNotices(
                             notices.filter(item => item.id !== notice.id),
@@ -506,28 +507,41 @@ function Admin() {
                 <p className="text-sm">Lịch sử các thao tác duyệt hoặc khóa tài khoản của quản trị viên.</p>
                 {logs.length === 0 && <p>Chưa có thao tác nào được ghi lại.</p>}
                 {logs.length > 0 && (
-                  <div className="overflow-x-auto rounded border border-[#b6a779] bg-[#fffaf0]">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="border-b border-[#b6a779] text-left">
-                          <th scope="col" className="p-3 font-semibold">Thời gian</th>
-                          <th scope="col" className="p-3 font-semibold">Quản trị viên</th>
-                          <th scope="col" className="p-3 font-semibold">Thao tác</th>
-                          <th scope="col" className="p-3 font-semibold">Người chơi</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {logs.map(log => (
-                          <tr key={log.id} className="border-b border-[#e4dbc4] last:border-b-0">
-                            <td className="p-3 whitespace-nowrap">{new Date(log.created_at).toLocaleString("vi-VN")}</td>
-                            <td className="p-3">{log.actor}</td>
-                            <td className="p-3">{actionLabels[log.action] ?? log.action}</td>
-                            <td className="p-3">{log.target}</td>
+                  <>
+                    <ul className="space-y-2 sm:hidden">
+                      {logEntries.map(log => (
+                        <li key={log.id} className="rounded border border-[#e4dbc4] bg-white p-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="font-semibold">{actionLabels[log.action] ?? log.action}</p>
+                            <p className="text-xs whitespace-nowrap text-[#5c5344]">{log.time}</p>
+                          </div>
+                          <p className="mt-1 text-sm [overflow-wrap:anywhere]">QTV: {log.actor} · Người chơi: {log.target}</p>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="hidden overflow-x-auto rounded border border-[#b6a779] bg-[#fffaf0] sm:block">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b border-[#b6a779] text-left">
+                            <th scope="col" className="p-3 font-semibold">Thời gian</th>
+                            <th scope="col" className="p-3 font-semibold">Quản trị viên</th>
+                            <th scope="col" className="p-3 font-semibold">Thao tác</th>
+                            <th scope="col" className="p-3 font-semibold">Người chơi</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        </thead>
+                        <tbody>
+                          {logEntries.map(log => (
+                            <tr key={log.id} className="border-b border-[#e4dbc4] last:border-b-0">
+                              <td className="p-3 whitespace-nowrap">{log.time}</td>
+                              <td className="p-3">{log.actor}</td>
+                              <td className="p-3">{actionLabels[log.action] ?? log.action}</td>
+                              <td className="p-3">{log.target}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
                 )}
               </section>
             )}
