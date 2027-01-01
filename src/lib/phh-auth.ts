@@ -43,11 +43,19 @@ export async function registrationOpen(email: string): Promise<boolean | null> {
   }
 }
 
+function identityErrorStatus(error: AuthError): unknown {
+  // In the browser the SDK leaves the HTTP status on the original error.
+  return error.status ?? (error.cause as { status?: unknown } | undefined)?.status;
+}
+
+/** True when Identity rejected the email and password themselves. */
+export function isWrongPassword(error: unknown): boolean {
+  return error instanceof AuthError && [400, 401].includes(Number(identityErrorStatus(error)));
+}
+
 export function identityErrorText(error: unknown, fallback: string): string {
   if (!(error instanceof AuthError)) return fallback;
-  // In the browser the SDK leaves the HTTP status on the original error.
-  const cause = error.cause as { status?: unknown } | undefined;
-  const status = error.status ?? cause?.status;
+  const status = identityErrorStatus(error);
   if (status === 429) return "Bạn thao tác quá nhanh. Hãy chờ rồi thử lại.";
   if (status === 401 || status === 400) return "Email hoặc mật khẩu chưa đúng, hoặc email chưa được xác nhận.";
   if (status === 422) return "Thông tin chưa hợp lệ hoặc email đã được dùng. Hãy kiểm tra email và mật khẩu.";

@@ -1488,6 +1488,16 @@
       border-radius: var(--radius-card);
       box-shadow: 0 2px 6px rgba(14, 32, 26, 0.05);
     }
+    .acc-password-dialog {
+      width: min(26rem, calc(100vw - 2rem));
+      max-height: calc(100dvh - 2rem);
+      margin: auto;
+      padding: 0;
+      overflow-y: auto;
+      border: 0;
+      background: transparent;
+    }
+    .acc-password-dialog::backdrop { background: rgb(16 36 29 / 0.72); }
     .acc-input {
       width: 100%;
       border: 1px solid rgba(30, 45, 39, 0.24);

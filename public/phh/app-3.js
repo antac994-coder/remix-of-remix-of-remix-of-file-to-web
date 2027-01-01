@@ -503,14 +503,10 @@
         box.querySelector('#acc-switch-register')?.addEventListener('click', () => { authMode = 'register'; render(); });
       } else {
         box.innerHTML = `
-          ${cloudApi() && cloudApi().user ? '<button type="button" id="acc-manage-btn" class="border border-silk-gold/40 bg-pine-mid/75 px-3 py-1.5 text-xs font-medium text-silk-light hover:border-silk-gold">Quản lý tài khoản</button>' : ''}
+          ${cloudApi() && cloudApi().user ? '<button type="button" id="acc-manage-btn" class="border border-silk-gold/40 bg-pine-mid/75 px-3 py-1.5 text-xs font-medium text-silk-light hover:border-silk-gold">Đổi mật khẩu</button>' : ''}
           <button type="button" id="acc-logout-btn" class="border border-seal/70 bg-seal/85 px-3 py-1.5 text-xs font-semibold text-silk-light hover:bg-seal">Đăng xuất</button>
         `;
-        // Email and sign-in methods are changed on the hosted account page.
-        box.querySelector('#acc-manage-btn')?.addEventListener('click', () => {
-          const res = cloudApi().openAccount();
-          if (!res.ok) toast(res.message || 'Chưa mở được trang quản lý tài khoản.');
-        });
+        box.querySelector('#acc-manage-btn')?.addEventListener('click', openPasswordDialog);
         box.querySelector('#acc-logout-btn')?.addEventListener('click', () => {
           if (cloudUser()) {
             // Signing out reloads the page so no account data stays in this browser.
@@ -524,6 +520,62 @@
           toast('Đã đăng xuất tài khoản.');
         });
       }
+    }
+
+    function openPasswordDialog() {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'acc-password-dialog';
+      dialog.setAttribute('aria-labelledby', 'acc-pw-title');
+      dialog.innerHTML = `
+        <form class="paper-card p-6 space-y-3.5 border-t-4 border-t-pine">
+          <h3 id="acc-pw-title" class="font-serif-title text-2xl font-bold text-ink">Đổi mật khẩu</h3>
+          <input type="email" name="email" autocomplete="username" value="${esc(cloudApi().user.email)}" hidden />
+          <div>
+            <label class="acc-label" for="acc-pw-current">Mật khẩu hiện tại</label>
+            <input class="acc-input" id="acc-pw-current" name="current" type="password" autocomplete="current-password" required />
+          </div>
+          <div>
+            <label class="acc-label" for="acc-pw-next">Mật khẩu mới (ít nhất 8 ký tự)</label>
+            <input class="acc-input" id="acc-pw-next" name="next" type="password" autocomplete="new-password" minlength="8" required />
+          </div>
+          <div>
+            <label class="acc-label" for="acc-pw-repeat">Nhập lại mật khẩu mới</label>
+            <input class="acc-input" id="acc-pw-repeat" name="repeat" type="password" autocomplete="new-password" minlength="8" required />
+          </div>
+          <div id="acc-pw-err" role="alert" class="hidden text-xs text-seal"></div>
+          <div class="flex flex-wrap gap-2">
+            <button type="submit" class="rounded bg-pine px-4 py-2.5 text-sm font-bold text-silk-light">Lưu mật khẩu mới</button>
+            <button type="button" id="acc-pw-cancel" class="border border-ink/25 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-ink/10">Đóng</button>
+          </div>
+        </form>`;
+      const fail = msg => {
+        const box = dialog.querySelector('#acc-pw-err');
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      };
+      dialog.addEventListener('close', () => dialog.remove());
+      dialog.querySelector('#acc-pw-cancel').addEventListener('click', () => dialog.close());
+      dialog.querySelector('form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const form = new FormData(e.currentTarget);
+        const next = String(form.get('next') || '');
+        if (next !== String(form.get('repeat') || '')) {
+          fail('Hai lần nhập mật khẩu mới chưa giống nhau.');
+          return;
+        }
+        const button = dialog.querySelector('button[type="submit"]');
+        button.disabled = true;
+        const res = await cloudApi().changePassword(String(form.get('current') || ''), next);
+        button.disabled = false;
+        if (!res.ok) {
+          fail(res.message || 'Chưa đổi được mật khẩu.');
+          return;
+        }
+        dialog.close();
+        toast('Đã đổi mật khẩu. Lần đăng nhập sau hãy dùng mật khẩu mới.');
+      });
+      document.body.append(dialog);
+      dialog.showModal();
     }
 
     function renderPending(root, pending) {
