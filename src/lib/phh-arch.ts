@@ -148,7 +148,7 @@ function saveFailure(message: string, code: string | undefined): ArchSaveFailure
 }
 
 /** Prepares window.PHH_ARCH_CLOUD and the sprite pack; call before injecting the page script. */
-export async function initPhhArch(): Promise<void> {
+export async function initPhhArch(): Promise<string | null> {
   const [{ userId, targets }, images] = await Promise.all([
     fetchArchTargets(),
     fetch(imagesAsset.url)
@@ -249,4 +249,5 @@ export async function initPhhArch(): Promise<void> {
       return { ok: true, dropped };
     },
   };
+  return userId;
 }

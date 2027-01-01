@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 
-import { AUTH_EVENTS, onAuthChange } from "@netlify/identity";
 import { MusicToggle } from "@/components/MusicToggle";
 import { QuestGate } from "@/components/QuestGate";
 import { afterPhhScripts, initPhhCloud, phhSessionUserId } from "@/lib/phh-cloud";
@@ -9,7 +8,7 @@ import { afterPhhScripts, initPhhCloud, phhSessionUserId } from "@/lib/phh-cloud
 // The whole Phủ Hách Hòa site is a self-contained vanilla page: its markup lives in
 // content/phh-body.html, its stylesheet and scripts in public/phh/. The markup is
 // server-rendered here; the page scripts start once the signed-in user's data has been loaded
-// from Lovable Cloud into the storage they read (src/lib/phh-cloud.ts).
+// from Netlify Database into the storage they read (src/lib/phh-cloud.ts).
 import bodyHtml from "../../content/phh-body.html?raw";
 import logoAsset from "@/assets/phh/phh-logo-full.webp.asset.json";
 
@@ -36,7 +35,7 @@ const SITE_JSON_LD = JSON.stringify({
   inLanguage: "vi",
 });
 
-let pageStarted = false;
+let pageStartup: Promise<string | null> | undefined;
 
 function loadScript(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -50,12 +49,13 @@ function loadScript(src: string): Promise<void> {
 }
 
 // The scripts share globals and must run in order, after the cloud data is in place.
-async function startPage(): Promise<void> {
-  if (pageStarted) return;
-  pageStarted = true;
-  await initPhhCloud();
-  for (const src of APP_SCRIPTS) await loadScript(src);
-  afterPhhScripts();
+function startPage(): Promise<string | null> {
+  return (pageStartup ??= (async () => {
+    await initPhhCloud();
+    for (const src of APP_SCRIPTS) await loadScript(src);
+    afterPhhScripts();
+    return phhSessionUserId() ?? null;
+  })());
 }
 
 export const Route = createFileRoute("/")({
@@ -73,7 +73,6 @@ export const Route = createFileRoute("/")({
     ],
     links: [
       { rel: "canonical", href: "/" },
-      { rel: "stylesheet", href: "/phh/fonts/google/fonts.css" },
       { rel: "stylesheet", href: "/phh/site.css" },
       { rel: "stylesheet", href: "/phh/motion.css" },
       // Prebuilt Tailwind v3 utilities (scripts/build-phh-tailwind.mjs). Last, where the runtime
@@ -160,26 +159,19 @@ function IntroGate({ onGone }: { onGone: () => void }) {
   );
 }
 
-function SessionWatcher() {
-  useEffect(() => onAuthChange(event => {
-    if (event === AUTH_EVENTS.LOGOUT && phhSessionUserId()) window.location.reload();
-  }), []);
-  return null;
-}
-
 function Index() {
   const [entered, setEntered] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
   const onEntered = useCallback(() => setEntered(true), []);
   useEffect(() => {
-    startPage().catch((error: unknown) => console.error(error));
+    startPage().then(setUserId).catch((error: unknown) => console.error(error));
   }, []);
   // The page scripts take over this markup (tabs, icons, forms), so React must leave it alone.
   return (
     <>
       <IntroGate onGone={onEntered} />
-      <SessionWatcher />
       <MusicToggle slotId="phh-music-slot" />
-      <QuestGate ready={entered} />
+      <QuestGate ready={entered} userId={userId} />
       <div id="phh-root" suppressHydrationWarning dangerouslySetInnerHTML={BODY} />
     </>
   );

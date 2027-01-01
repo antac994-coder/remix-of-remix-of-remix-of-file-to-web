@@ -1,7 +1,7 @@
 import { MusicToggle } from "@/components/MusicToggle";
 import { QuestGate } from "@/components/QuestGate";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { initPhhArch } from "@/lib/phh-arch";
 
@@ -15,7 +15,7 @@ const TITLE = "Doanh Tạo Kiến Trúc — Phủ Hách Hòa";
 const DESCRIPTION =
   "Dựng bản vẽ kiến trúc hậu viện cá nhân và phủ đệ gia tộc tại Phủ Hách Hòa: lát nền, dựng tường, cổng, nhà và cảnh quan trên lưới.";
 
-let pageStarted = false;
+let pageStartup: Promise<string | null> | undefined;
 
 function loadScript(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -28,12 +28,13 @@ function loadScript(src: string): Promise<void> {
   });
 }
 
-async function startPage(): Promise<void> {
-  if (pageStarted) return;
-  pageStarted = true;
-  await initPhhArch();
-  await loadScript("/phh/arch/arch-snap.js");
-  await loadScript("/phh/arch/arch-app.js");
+function startPage(): Promise<string | null> {
+  return (pageStartup ??= (async () => {
+    const userId = await initPhhArch();
+    await loadScript("/phh/arch/arch-snap.js");
+    await loadScript("/phh/arch/arch-app.js");
+    return userId;
+  })());
 }
 
 export const Route = createFileRoute("/kien-truc")({
@@ -54,7 +55,6 @@ export const Route = createFileRoute("/kien-truc")({
     ],
     links: [
       { rel: "canonical", href: "/kien-truc" },
-      { rel: "stylesheet", href: "/phh/fonts/google/fonts.css" },
       { rel: "stylesheet", href: "/phh/site.css" },
       { rel: "stylesheet", href: "/phh/arch/arch.css" },
       { rel: "stylesheet", href: "/phh/motion.css" },
@@ -70,14 +70,15 @@ export const Route = createFileRoute("/kien-truc")({
 const BODY = { __html: bodyHtml };
 
 function KienTruc() {
+  const [userId, setUserId] = useState<string | null>(null);
   useEffect(() => {
-    startPage().catch((error: unknown) => console.error(error));
+    startPage().then(setUserId).catch((error: unknown) => console.error(error));
   }, []);
   // The page script owns this markup (canvas, palette, panels), so React must leave it alone.
   return (
     <>
       <MusicToggle />
-      <QuestGate />
+      <QuestGate userId={userId} />
       <div suppressHydrationWarning dangerouslySetInnerHTML={BODY} />
     </>
   );

@@ -22,7 +22,7 @@ it("ships an original file at every Lovable asset URL", () => {
 it("ships the WOFF2 subsets referenced by the local Google Fonts stylesheet", () => {
   const fontDir = "public/phh/fonts/google";
   const stylesheet = readFileSync(join(fontDir, "fonts.css"), "utf8");
-  const sources = [...stylesheet.matchAll(/url\(([^)]+)\)/g)].map((match) => match[1]);
+  const sources = [...stylesheet.matchAll(/url\(([^)]+)\)/g)].map((match) => match[1] ?? "");
   expect(sources.length).toBeGreaterThan(0);
 
   for (const source of new Set(sources)) {
