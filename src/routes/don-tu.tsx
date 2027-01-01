@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { readPlayerState } from "@/lib/phh-auth";
+import { readPlayerSession } from "@/lib/phh-auth";
 import {
   createSubmission, decideSubmission, readSubmissions, type SubmissionList,
 } from "@/lib/phh-submissions.functions";
@@ -19,9 +19,8 @@ function Submissions() {
   const { loai } = Route.useSearch();
   const kind = loai === "thuong-ho" ? "commerce" : "violation";
   const commerce = kind === "commerce";
-  const sourceForm = commerce ? "https://tally.so/r/M151pp" : "https://forms.gle/CHAeDy9ZFdx9abRm7";
   const [records, setRecords] = useState<SubmissionList>();
-  const [access, setAccess] = useState<"loading" | "migration" | "guest" | "ready" | "error">("loading");
+  const [access, setAccess] = useState<"loading" | "guest" | "ready" | "error">("loading");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -29,10 +28,10 @@ function Submissions() {
     let pending = true;
     setAccess("loading");
     void (async () => {
-      const session = await readPlayerState();
+      const user = await readPlayerSession();
       if (!pending) return;
-      if (!session.user) {
-        setAccess(session.migrationReady ? "guest" : "migration");
+      if (!user) {
+        setAccess("guest");
         return;
       }
       const value = await readSubmissions({ data: kind });
@@ -92,12 +91,6 @@ function Submissions() {
         </nav>
         <h1 className="font-serif text-3xl font-bold">{commerce ? "Đăng ký thương hộ hệ thống" : "Báo vi phạm"}</h1>
         {access === "loading" && <p role="status">Đang tải...</p>}
-        {access === "migration" && (
-          <div className="space-y-2">
-            <p role="status">Mục đơn từ mở sau khi dữ liệu người chơi cũ được chuyển sang hệ thống mới.</p>
-            <a href={sourceForm} target="_blank" rel="noreferrer" className="underline">Mở biểu mẫu gốc</a>
-          </div>
-        )}
         {access === "guest" && <p>Hãy <a href="/?muc=tai-khoan" className="underline">đăng nhập vào Phủ</a> để sử dụng mục đơn từ.</p>}
         {access === "error" && <p role="alert">Chưa tải được mục đơn từ. Hãy tải lại trang để thử lại.</p>}
         {access === "ready" && !records?.staff && !records?.canSubmit && <p>Hồ sơ cần được duyệt trước khi gửi đơn.</p>}

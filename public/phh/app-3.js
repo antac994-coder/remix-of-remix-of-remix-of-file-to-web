@@ -585,7 +585,7 @@
           <h3 class="font-serif-title text-2xl font-bold text-ink">Hồ sơ của bạn đã được gửi</h3>
           <p class="text-sm leading-6 text-ink/85">
             Tài khoản <strong class="text-ink">@${esc(pending.username)}</strong> (${esc(pending.email)}) đang chờ Quản trị viên duyệt hồ sơ.
-            Sau khi được duyệt, bạn đăng nhập lại là dùng được đầy đủ Tài khoản, Tài sản và Ngân hàng Gia tộc trên mọi thiết bị.
+            Khi QTV bấm duyệt, trang này tự mở Tài khoản, Tài sản và Ngân hàng Gia tộc cho bạn, không cần đăng nhập lại.
           </p>
           <div class="flex flex-wrap justify-center gap-2 pt-1">
             <button type="button" id="acc-pending-reload" class="rounded bg-pine px-4 py-2 text-xs font-bold text-silk-light hover:bg-pine-mid transition">Kiểm tra lại</button>
@@ -624,8 +624,6 @@
         return;
       }
       const needsProfile = Boolean(cloudApi() && cloudApi().needsProfile);
-      const realAccounts = cloudApi()?.migrationReady === true;
-      const migrationNotice = realAccounts ? '' : `<p role="status" class="border border-seal/40 bg-[#f2e6e1] px-3 py-2 text-xs leading-5 text-seal font-medium">Dữ liệu người chơi cũ chưa được chuyển. Bạn có thể xem hồ sơ mẫu. Lúc này chỉ tài khoản quản trị của chủ trang đăng ký và đăng nhập được; người chơi chờ đến khi nhập xong dữ liệu.</p>`;
       if (cloudApi() && cloudApi().pending && !needsProfile) {
         renderPending(root, cloudApi().pending);
         return;
@@ -641,7 +639,6 @@
                 <h3 class="font-serif-title text-2xl font-bold text-ink">Đăng Nhập Vào Phủ</h3>
                 <p class="mt-1 text-xs text-ink-muted">Tài khoản và hồ sơ được lưu an toàn trên máy chủ, dùng được trên mọi thiết bị.</p>
               </div>
-              ${migrationNotice}
               <form id="acc-login-form" class="space-y-3.5">
                 <div>
                   <label for="acc-email" class="acc-label">Email</label>
@@ -758,7 +755,6 @@
                 ? '<button type="button" id="acc-reg-logout" class="text-xs font-semibold text-seal hover:underline">Đăng xuất</button>'
                 : '<button type="button" id="acc-back-login" class="text-xs font-semibold text-pine hover:underline">Đã có tài khoản? Đăng nhập</button>'}
             </div>
-            ${migrationNotice}
 
             <div class="grid gap-6 lg:grid-cols-12">
               <!-- Avatar Column -->
@@ -797,7 +793,7 @@
                       <label class="acc-label" for="reg-password">Mật khẩu (tối thiểu 8 ký tự) *</label>
                       <input class="acc-input" id="reg-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
                     </div>
-                    <p class="leading-5">Người chơi cũ dùng email từng đăng nhập để liên kết lại hồ sơ. Đăng ký xong là vào được ngay, không cần xác nhận email.</p>
+                    <p class="leading-5">Không cần xác nhận email. Hồ sơ dùng được ngay khi QTV bấm duyệt trên web.</p>
                   `}
                 </div>
               </div>
@@ -2273,7 +2269,7 @@
       authMode = 'login';
       render();
       if (typeof switchTab === 'function') switchTab('account');
-      setTimeout(() => { document.getElementById('acc-login-user')?.focus(); }, 60);
+      setTimeout(() => { document.getElementById('acc-email')?.focus(); }, 60);
     };
 
     // Called after the server changed this account's money, so the page shows the new figures.

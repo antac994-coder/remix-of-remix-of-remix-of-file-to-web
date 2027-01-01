@@ -2,14 +2,14 @@ import { getUser, type User } from "@netlify/identity";
 import { phhDatabase } from "./phh-db.server";
 
 export class PlayerSessionError extends Error {
-  constructor(readonly code: "migration_pending" | "account_conflict" | "account_disabled") {
+  constructor(readonly code: "account_conflict" | "account_disabled") {
     super(code);
   }
 }
 
 type Connection = Awaited<ReturnType<ReturnType<typeof phhDatabase>["pool"]["connect"]>>;
 
-/** True for the address the site owner set as the first Siêu QTV. It may sign in before the old data is imported. */
+/** True for the address the site owner set as the first Siêu QTV. */
 export function isSiteOwnerEmail(email: string): boolean {
   const owner = process.env["PHH_SUPREME_ADMIN_EMAIL"]?.trim().toLowerCase();
   return Boolean(owner) && email.trim().toLowerCase() === owner;
@@ -56,10 +56,7 @@ async function linkAccount(user: User): Promise<{ id: string; email: string }> {
     if (prior.rows[0]?.link_enabled === false) throw new PlayerSessionError("account_disabled");
     let profile = prior.rows[0]?.profile_id;
     if (!profile) {
-      const ready = await client.query("SELECT 1 FROM phh_migration.import_status");
-      if (!ready.rowCount && !isOwner) throw new PlayerSessionError("migration_pending");
-
-      // Serialize attempts to claim the same legacy email across sign-ins.
+      // Serialize attempts to claim the same email across sign-ins.
       await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [email]);
       const existing = await client.query<{ profile_id: string; identity_id: string | null; link_enabled: boolean }>(
         "SELECT profile_id, identity_id, link_enabled FROM phh_migration.accounts WHERE verified_email = $1",
@@ -99,11 +96,4 @@ async function linkAccount(user: User): Promise<{ id: string; email: string }> {
 export async function getPlayerSession() {
   const user = await getUser();
   return user ? linkAccount(user) : null;
-}
-
-export async function isPlayerMigrationReady(): Promise<boolean> {
-  const [row] = await phhDatabase().sql<{ ready: boolean }>`
-    SELECT EXISTS (SELECT 1 FROM phh_migration.import_status) AS ready
-  `;
-  return row?.ready === true;
 }
