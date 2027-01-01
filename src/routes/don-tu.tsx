@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { readPlayerState } from "@/lib/phh-auth";
 import {
   createSubmission, decideSubmission, readSubmissions, type SubmissionList,
 } from "@/lib/phh-submissions.functions";
@@ -18,30 +19,36 @@ function Submissions() {
   const { loai } = Route.useSearch();
   const kind = loai === "thuong-ho" ? "commerce" : "violation";
   const commerce = kind === "commerce";
+  const sourceForm = commerce ? "https://tally.so/r/M151pp" : "https://forms.gle/CHAeDy9ZFdx9abRm7";
   const [records, setRecords] = useState<SubmissionList>();
-  const [loading, setLoading] = useState(true);
+  const [access, setAccess] = useState<"loading" | "migration" | "guest" | "ready" | "error">("loading");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     let pending = true;
-    void readSubmissions({ data: kind }).then(value => {
+    setAccess("loading");
+    void (async () => {
+      const session = await readPlayerState();
       if (!pending) return;
-      if (value) setRecords(value);
-      else setUnavailable(true);
-    }).catch(() => {
-      if (pending) setUnavailable(true);
-    }).finally(() => {
-      if (pending) setLoading(false);
+      if (!session.user) {
+        setAccess(session.migrationReady ? "guest" : "migration");
+        return;
+      }
+      const value = await readSubmissions({ data: kind });
+      if (!pending) return;
+      setRecords(value ?? undefined);
+      setAccess(value ? "ready" : "guest");
+    })().catch(() => {
+      if (pending) setAccess("error");
     });
     return () => { pending = false; };
   }, [kind]);
 
   async function reload() {
     const value = await readSubmissions({ data: kind });
-    if (value) setRecords(value);
-    else setUnavailable(true);
+    setRecords(value ?? undefined);
+    setAccess(value ? "ready" : "guest");
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -84,10 +91,17 @@ function Submissions() {
           <a href="/don-tu?loai=thuong-ho" aria-current={commerce ? "page" : undefined}>Thương hộ hệ thống</a>
         </nav>
         <h1 className="font-serif text-3xl font-bold">{commerce ? "Đăng ký thương hộ hệ thống" : "Báo vi phạm"}</h1>
-        {loading && <p role="status">Đang tải...</p>}
-        {unavailable && <p>Hãy <a href="/?muc=tai-khoan" className="underline">đăng nhập vào Phủ</a> để sử dụng mục đơn từ.</p>}
-        {!loading && !unavailable && !records?.staff && !records?.canSubmit && <p>Hồ sơ cần được duyệt trước khi gửi đơn.</p>}
-        {records?.canSubmit && (
+        {access === "loading" && <p role="status">Đang tải...</p>}
+        {access === "migration" && (
+          <div className="space-y-2">
+            <p role="status">Mục đơn từ mở sau khi dữ liệu người chơi cũ được chuyển sang hệ thống mới.</p>
+            <a href={sourceForm} target="_blank" rel="noreferrer" className="underline">Mở biểu mẫu gốc</a>
+          </div>
+        )}
+        {access === "guest" && <p>Hãy <a href="/?muc=tai-khoan" className="underline">đăng nhập vào Phủ</a> để sử dụng mục đơn từ.</p>}
+        {access === "error" && <p role="alert">Chưa tải được mục đơn từ. Hãy tải lại trang để thử lại.</p>}
+        {access === "ready" && !records?.staff && !records?.canSubmit && <p>Hồ sơ cần được duyệt trước khi gửi đơn.</p>}
+        {access === "ready" && records?.canSubmit && (
           <form onSubmit={submit} className="space-y-4 rounded border border-[#b6a779] bg-[#fffaf0] p-5">
             <label className="block font-semibold">{commerce ? "Tên tiệm" : "Tiêu đề báo cáo"}
               <input name="title" maxLength={160} required className={field} />
@@ -102,10 +116,10 @@ function Submissions() {
           </form>
         )}
         {message && <p role="status">{message}</p>}
-        {records && <section className="space-y-3" aria-label={records.staff ? "Đơn cần xét" : "Đơn đã gửi"}>
+        {access === "ready" && records && <section className="space-y-3" aria-label={records.staff ? "Đơn cần xét" : "Đơn đã gửi"}>
           <h2 className="font-serif text-xl font-bold">{records.staff ? "Danh sách xét duyệt" : "Đơn của tôi"}</h2>
           {records.items.length === 0 && <p>Chưa có đơn từ.</p>}
-          {records.items.map(item => <article key={item.id} className="space-y-2 rounded border border-[#b6a779] bg-[#fffaf0] p-5">
+          {records.items.map(item => <article key={item.id} className="space-y-2 rounded border border-[#b6a779] bg-[#fffaf0] p-5 [overflow-wrap:anywhere]">
             <h3 className="font-bold">{item.title}</h3>
             <p className="text-sm">{records.staff && `${item.player} · `}{{
               pending: "Chờ xét", accepted: "Đã tiếp nhận", rejected: "Không tiếp nhận",

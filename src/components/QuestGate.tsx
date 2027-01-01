@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { lovable } from "@/integrations/lovable-client";
+import { AUTH_EVENTS, onAuthChange } from "@netlify/identity";
 import { KIND_LABEL, type MyQuest } from "@/lib/phh-quest-rules";
 import {
   enablePush,
@@ -261,10 +261,8 @@ function PushBar() {
 }
 
 /** ready: false while another full-screen layer, such as the opening doors, still covers the page. */
-export function QuestGate({ ready = true }: { ready?: boolean }) {
+export function QuestGate({ ready = true, userId }: { ready?: boolean; userId: string | null }) {
   const quests = useQuests();
-  const { data: session } = lovable.auth.useSession();
-  const userId = session?.user.id ?? null;
   // Quests that arrived while the page was in use and have not been opened yet.
   const [announced, setAnnounced] = useState<ReadonlySet<string>>(new Set());
   const [revealId, setRevealId] = useState<string | null>(null);
@@ -275,6 +273,9 @@ export function QuestGate({ ready = true }: { ready?: boolean }) {
     void loadMyQuests();
     void refreshPush();
     const stop = watchMyQuests(userId);
+    const stopAuth = onAuthChange((event) => {
+      if (event === AUTH_EVENTS.LOGOUT) window.location.reload();
+    });
     let checkedAt = Date.now();
     const onVisible = () => {
       if (document.visibilityState !== "visible" || Date.now() - checkedAt < STALE_MS) return;
@@ -284,6 +285,7 @@ export function QuestGate({ ready = true }: { ready?: boolean }) {
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       stop();
+      stopAuth();
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [userId]);

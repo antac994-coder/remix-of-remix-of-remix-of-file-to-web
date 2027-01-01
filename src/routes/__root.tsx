@@ -13,8 +13,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
-// The home page is styled by its own stylesheet (public/phh/site.css) and the Tailwind v3
-// runtime, so the app stylesheet is linked only by the screens that use it; loading both on the
+// The home page is styled by its own stylesheet (public/phh/site.css) and prebuilt Tailwind v3
+// utilities, so the app stylesheet is linked only by the screens that use it; loading both on the
 // home page lets v4 utilities (space-y-*, preflight) leak into its layout.
 function AppStyles() {
   return <link rel="stylesheet" href={appCss} precedence="default" />;
@@ -102,6 +102,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      { rel: "stylesheet", href: "/phh/fonts/google/fonts.css" },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
       // iPhone allows web notifications only once the site is on the home screen, which needs these.
       { rel: "manifest", href: "/manifest.webmanifest" },
