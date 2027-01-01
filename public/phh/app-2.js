@@ -1918,9 +1918,9 @@
         <div class="paper-card p-5 space-y-3 border-t-4 border-t-pine">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/15 pb-2.5">
             <h3 class="font-serif-title text-lg font-bold text-ink">Danh sách hồ sơ OC &amp; Phân bổ chức sắc (${state.ocRoster.length})</h3>
-            ${canReview ? `<button type="button" id="adm-ros-add" class="bg-pine text-silk-light px-3 py-1 text-[11px] font-semibold">+ Thêm hồ sơ OC</button>` : ''}
+            ${canReview ? `<button type="button" id="adm-ros-add" class="bg-pine text-silk-light px-4 py-2.5 text-xs font-semibold sm:px-3 sm:py-1 sm:text-[11px]">+ Thêm hồ sơ OC</button>` : ''}
           </div>
-          <div class="overflow-x-auto">
+          <div class="hidden sm:block overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse">
               <thead class="bg-paper text-ink-muted"><tr><th class="px-2.5 py-2 border-b border-ink/15">Tên OC</th><th class="px-2.5 py-2 border-b border-ink/15">Phe / Nhóm</th><th class="px-2.5 py-2 border-b border-ink/15">Tước vị / Phẩm hàm</th><th class="px-2.5 py-2 border-b border-ink/15">Chính tuyến</th><th class="px-2.5 py-2 border-b border-ink/15">Trạng thái</th><th class="px-2.5 py-2 border-b border-ink/15 text-right">Thao tác</th></tr></thead>
               <tbody class="divide-y divide-ink/10">
@@ -1939,6 +1939,27 @@
                   </tr>`).join('')}
               </tbody>
             </table>
+          </div>
+          <div class="space-y-2 sm:hidden">
+            ${state.ocRoster.map(o => `
+              <div class="border border-ink/15 bg-[#faf6ee] p-3 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 [overflow-wrap:anywhere]">
+                    <strong>${escapeHtml(o.ocName)}</strong>
+                    <div class="text-[11px] leading-tight text-ink-muted">${escapeHtml(o.faction)} · ${escapeHtml(o.rank)}</div>
+                    ${o.note ? `<div class="text-[11px] leading-tight text-ink-muted">${escapeHtml(o.note)}</div>` : ''}
+                  </div>
+                  <div class="flex shrink-0 flex-col items-end gap-1">
+                    <span class="adm-badge ${o.mainline?'adm-badge-ok':'adm-badge-info'}">${o.mainline?'Đã cấp':'Chưa cấp'}</span>
+                    <span class="adm-badge ${o.approved?'adm-badge-ok':'adm-badge-warn'}">${o.approved?'Đã duyệt':'Chờ duyệt'}</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  ${canReview ? `<button type="button" data-ros-app="${o.id}" class="border border-pine/40 bg-[#ebe3d2] px-3 py-2.5 text-xs font-semibold text-pine">${o.approved?'Thu hồi':'Duyệt'}</button>` : ''}
+                  ${canReview ? `<button type="button" data-ros-ml="${o.id}" class="border border-silk-gold/60 bg-[#f4ebd4] px-3 py-2.5 text-xs font-semibold text-[#7a5219]">±Chính tuyến</button>` : ''}
+                  ${canRank ? `<button type="button" data-ros-rank="${o.id}" class="col-span-2 border border-seal/50 bg-[#f2e6e1] px-3 py-2.5 text-xs font-bold text-seal">Phong/Giáng</button>` : ''}
+                </div>
+              </div>`).join('')}
           </div>
         </div>
       `;
@@ -2081,9 +2102,9 @@
           <h3 class="font-serif-title text-lg font-bold text-ink">Hồ sơ chờ duyệt (${waiting.length})</h3>
           <p class="text-xs text-ink-muted">Tài khoản mới tự hiện ở đây. Bấm Duyệt là người chơi dùng được ngay.</p>
           ${waiting.map(pa => `
-            <div class="flex flex-wrap items-center justify-between gap-2 border border-ink/15 bg-[#faf6ee] p-3 text-xs">
-              <div><strong>${escapeHtml(pa.username || '')}</strong><div class="text-[11px] text-ink-muted">${escapeHtml(pa.identity || 'Chưa gửi hồ sơ nhân vật')} · ${escapeHtml(pa.faction || '')} · ${escapeHtml(pa.rank || '')}</div></div>
-              ${canPlayers ? `<button type="button" data-plr-approve="${escapeHtml(pa.id)}" class="bg-pine text-silk-light px-4 py-1.5 font-bold">Duyệt</button>` : ''}
+            <div class="space-y-2 border border-ink/15 bg-[#faf6ee] p-3 text-xs sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 sm:space-y-0">
+              <div class="min-w-0 [overflow-wrap:anywhere]"><strong>${escapeHtml(pa.username || '')}</strong><div class="text-[11px] leading-tight text-ink-muted">${escapeHtml(pa.identity || 'Chưa gửi hồ sơ nhân vật')} · ${escapeHtml(pa.faction || '')} · ${escapeHtml(pa.rank || '')}</div></div>
+              ${canPlayers ? `<button type="button" data-plr-approve="${escapeHtml(pa.id)}" class="w-full bg-pine py-2.5 text-sm font-bold text-silk-light sm:w-auto sm:px-4 sm:py-1.5 sm:text-xs">Duyệt</button>` : ''}
             </div>`).join('')}
         </div>
         <div class="grid gap-5 lg:grid-cols-3">
@@ -2105,7 +2126,7 @@
 
           <div class="lg:col-span-2 paper-card p-5 space-y-3">
             <h3 class="font-serif-title text-lg font-bold text-ink">Danh sách tài khoản QTV (${state.accounts.length})</h3>
-            <div class="overflow-x-auto">
+            <div class="hidden sm:block overflow-x-auto">
               <table class="w-full text-left text-xs border-collapse">
                 <thead class="bg-paper text-ink-muted"><tr><th class="px-2.5 py-2 border-b border-ink/15">Tài khoản</th><th class="px-2.5 py-2 border-b border-ink/15">Vai trò</th><th class="px-2.5 py-2 border-b border-ink/15">Quyền</th><th class="px-2.5 py-2 border-b border-ink/15">Trạng thái</th><th class="px-2.5 py-2 border-b border-ink/15 text-right">Thao tác</th></tr></thead>
                 <tbody class="divide-y divide-ink/10">
@@ -2125,6 +2146,26 @@
                     </tr>`).join('')}
                 </tbody>
               </table>
+            </div>
+            <div class="mt-3 space-y-2 sm:hidden">
+              ${state.accounts.map(a => `
+                <div class="border border-ink/15 bg-[#faf6ee] p-3 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 [overflow-wrap:anywhere]">
+                      <strong>${escapeHtml(a.username)}</strong>
+                      <div class="text-[11px] leading-tight text-ink-muted">${escapeHtml(a.displayName)}</div>
+                      <div class="text-[11px] leading-tight text-ink-muted">${escapeHtml(a.role)} · ${a.role === 'Siêu QTV' ? ALL_PERMISSIONS.length : (a.permissions||[]).length}/${ALL_PERMISSIONS.length} quyền</div>
+                    </div>
+                    <span class="adm-badge ${a.active ? 'adm-badge-ok' : 'adm-badge-bad'} shrink-0">${a.active ? 'Hoạt động' : 'Đã khóa'}</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 pt-1">
+                    ${canRbac && a.id !== 'acc_root' && a.role !== 'Siêu QTV' ? `<button type="button" data-acc-supreme="${a.id}" class="border border-seal/50 bg-[#f2e6e1] px-3 py-2.5 text-xs font-bold text-seal">Cấp tối cao</button>` : ''}
+                    ${canRbac && a.id !== 'acc_root' ? `<button type="button" data-acc-perm="${a.id}" class="border border-silk-gold/60 bg-[#f4ebd4] px-3 py-2.5 text-xs font-bold text-[#7a5219]">Phân quyền</button>` : ''}
+                    ${canAcc ? `<button type="button" data-acc-pass="${a.id}" class="border border-pine/40 bg-[#ebe3d2] px-3 py-2.5 text-xs font-semibold text-pine">Cách đăng nhập</button>` : ''}
+                    ${canAcc && a.id !== 'acc_root' ? `<button type="button" data-acc-toggle="${a.id}" class="border border-silk-gold/60 bg-[#f4ebd4] px-3 py-2.5 text-xs font-semibold text-[#7a5219]">${a.active ? 'Khóa' : 'Mở'}</button>` : ''}
+                    ${canAcc && a.id !== 'acc_root' && a.id !== currentUser.id ? `<button type="button" data-acc-del="${a.id}" class="col-span-2 border border-seal/50 bg-[#f2e6e1] px-3 py-2.5 text-xs font-semibold text-seal">Xóa</button>` : ''}
+                  </div>
+                </div>`).join('')}
             </div>
           </div>
         </div>
@@ -2169,7 +2210,7 @@
             <span class="adm-badge ${canPlayers ? 'adm-badge-ok' : 'adm-badge-bad'}">${canPlayers ? 'Toàn quyền (players:manage)' : 'Chỉ xem'}</span>
           </div>
           ${playerAccList.length === 0 ? `<p class="text-xs text-ink-muted italic py-2">Chưa có tài khoản người chơi nào được đăng ký.</p>` : `
-          <div class="overflow-x-auto">
+          <div class="hidden sm:block overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse">
               <thead class="bg-paper text-ink-muted">
                 <tr>
@@ -2205,6 +2246,32 @@
                 }).join('')}
               </tbody>
             </table>
+          </div>
+          <div class="mt-3 space-y-2 sm:hidden">
+            ${playerAccList.map(pa => {
+              const ast = pa.assets || {};
+              return `<div class="border border-ink/15 bg-[#faf6ee] p-3 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 [overflow-wrap:anywhere]">
+                    <strong>${escapeHtml(pa.username || '')}</strong>
+                    <div class="text-[11px] leading-tight text-ink-muted">${escapeHtml(pa.identity || 'Chưa đặt tên')}</div>
+                    <div class="text-[11px] leading-tight text-ink-muted">${escapeHtml(pa.faction || '')} · ${escapeHtml(pa.rank || '')} · ${escapeHtml(pa.route || 'Phổ thông')}</div>
+                    <div class="text-[11px] leading-tight text-ink-muted">${fmtNum(ast.hb || 0)} HB · ${fmtNum(ast.hk || 0)} HK · ${fmtNum(ast.phuBac || 0)} PB · ${fmtNum(ast.cd || 0)} CĐ</div>
+                  </div>
+                  ${pa.suspended ? '<span class="adm-badge adm-badge-bad shrink-0">Đã khóa</span>' : (pa.approved ? `<span class="adm-badge adm-badge-ok shrink-0">${escapeHtml(pa.profileStatus || 'Hoạt động')}</span>` : '<span class="adm-badge adm-badge-warn shrink-0">Chờ duyệt</span>')}
+                </div>
+                ${canPlayers ? `
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  ${pa.approved ? '' : `<button type="button" data-plr-approve="${escapeHtml(pa.id)}" class="border border-seal/50 bg-[#f2e6e1] px-3 py-2.5 text-xs font-bold text-seal">Duyệt</button>`}
+                  <button type="button" data-plr-edit="${escapeHtml(pa.id)}" class="border border-pine/40 bg-[#ebe3d2] px-3 py-2.5 text-xs font-bold text-pine">Sửa &amp; Cấp TS</button>
+                  <button type="button" data-plr-mv-tokens="${escapeHtml(pa.id)}" class="border border-silk-gold/60 bg-[#f4ebd4] px-3 py-2.5 text-xs font-semibold text-[#7a5219]">Lệnh Mật Vọng</button>
+                  <button type="button" data-plr-view="${escapeHtml(pa.id)}" class="border border-silk-gold/60 bg-[#f4ebd4] px-3 py-2.5 text-xs font-semibold text-[#7a5219]">Vào xem</button>
+                  <button type="button" data-plr-pass="${escapeHtml(pa.id)}" class="border border-pine/40 bg-[#ebe3d2] px-3 py-2.5 text-xs font-semibold text-pine">Cách đăng nhập</button>
+                  <button type="button" data-plr-toggle="${escapeHtml(pa.id)}" class="border border-silk-gold/60 bg-[#f4ebd4] px-3 py-2.5 text-xs font-semibold text-[#7a5219]">${pa.suspended ? 'Mở' : 'Khóa'}</button>
+                  <button type="button" data-plr-del="${escapeHtml(pa.id)}" class="col-span-2 border border-seal/50 bg-[#f2e6e1] px-3 py-2.5 text-xs font-semibold text-seal">Xóa</button>
+                </div>` : ''}
+              </div>`;
+            }).join('')}
           </div>`}
         </div>
       `;
