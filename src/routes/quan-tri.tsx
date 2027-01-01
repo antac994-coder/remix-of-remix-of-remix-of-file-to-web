@@ -16,10 +16,11 @@ export const Route = createFileRoute("/quan-tri")({
 type ProfileRow = {
   id: string;
   username: string;
+  email: string;
   approved: boolean;
   suspended: boolean;
   created_at: string;
-  data: unknown;
+  assets: unknown;
 };
 
 type SiteNotice = {
@@ -35,12 +36,34 @@ type AdminStateDoc = { siteNotices?: SiteNotice[] } & Record<string, unknown>;
 
 const profilesPerm = "players:manage";
 
-function walletText(data: unknown): string {
-  const assets = (data as { assets?: { hb?: number; cd?: number } } | null)?.assets;
-  if (!assets || (assets.hb == null && assets.cd == null)) return "—";
+type SearchRow = {
+  profile_id: string;
+  username: string;
+  email: string;
+  approved: boolean;
+  suspended: boolean;
+  created_at: string;
+  assets: unknown;
+};
+
+function toRow(row: SearchRow): ProfileRow {
+  return {
+    id: row.profile_id,
+    username: row.username,
+    email: row.email,
+    approved: row.approved,
+    suspended: row.suspended,
+    created_at: row.created_at,
+    assets: row.assets,
+  };
+}
+
+function walletText(assets: unknown): string {
+  const wallet = (assets as { hb?: number; cd?: number } | null) ?? null;
+  if (!wallet || (wallet.hb == null && wallet.cd == null)) return "—";
   const parts: string[] = [];
-  if (assets.hb != null) parts.push(`${assets.hb} Hắc Bạch`);
-  if (assets.cd != null) parts.push(`${assets.cd} Công đức`);
+  if (wallet.hb != null) parts.push(`${wallet.hb} Hắc Bạch`);
+  if (wallet.cd != null) parts.push(`${wallet.cd} Công đức`);
   return parts.join(" · ");
 }
 
@@ -50,6 +73,9 @@ function Admin() {
   const [access, setAccess] = useState<"loading" | "guest" | "ready" | "error">("loading");
   const [canModerate, setCanModerate] = useState(false);
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"all" | "pending" | "approved" | "suspended">("all");
+  const [searching, setSearching] = useState(false);
   const [notices, setNotices] = useState<SiteNotice[]>([]);
   const [configSections, setConfigSections] = useState<[string, number][]>([]);
   const [busy, setBusy] = useState(false);
@@ -74,11 +100,7 @@ function Admin() {
       }
       const [perm, rows, state] = await Promise.all([
         supabase.rpc("has_admin_perm", { _perm: profilesPerm }),
-        supabase
-          .from("profiles")
-          .select("id, username, approved, suspended, created_at, data")
-          .order("created_at", { ascending: true })
-          .range(0, 499),
+        supabase.rpc("admin_player_search", { _query: "" }),
         supabase.from("site_states").select("data").eq("key", "admin_state").maybeSingle(),
       ]);
       if (!pending) return;
@@ -87,7 +109,7 @@ function Admin() {
         return;
       }
       setCanModerate(perm.data === true);
-      setProfiles((rows.data ?? []) as ProfileRow[]);
+      setProfiles(((rows.data ?? []) as ProfileRow[]).map(toRow));
       const doc = (state.data?.data ?? {}) as AdminStateDoc;
       setNotices(Array.isArray(doc.siteNotices) ? doc.siteNotices : []);
       setConfigSections(
@@ -101,6 +123,21 @@ function Admin() {
     });
     return () => { pending = false; };
   }, []);
+
+  async function searchProfiles(nextQuery: string) {
+    setQuery(nextQuery);
+    setSearching(true);
+    setError("");
+    try {
+      const { data, error: searchError } = await supabase.rpc("admin_player_search", { _query: nextQuery.trim() });
+      if (searchError) throw searchError;
+      setProfiles(((data ?? []) as ProfileRow[]).map(toRow));
+    } catch {
+      setError("Chưa tìm được hồ sơ. Hãy thử lại.");
+    } finally {
+      setSearching(false);
+    }
+  }
 
   async function approve(row: ProfileRow, next: boolean) {
     setBusy(true);
@@ -177,6 +214,15 @@ function Admin() {
   const field = "block mt-1 w-full rounded border border-[#b6a779] bg-white p-2 text-[#20382f]";
   const action = "rounded bg-[#244c3f] px-4 py-2 font-semibold text-white disabled:opacity-50";
   const danger = "rounded border border-[#7a4137] px-4 py-2 text-[#7a4137] disabled:opacity-50";
+  const filterTabs: ["all" | "pending" | "approved" | "suspended", string][] = [
+    ["all", "Tất cả"], ["pending", "Chờ duyệt"], ["approved", "Đã duyệt"], ["suspended", "Đang khóa"],
+  ];
+  const visible = profiles.filter(item =>
+    filter === "all" ? true
+    : filter === "pending" ? !item.approved && !item.suspended
+    : filter === "approved" ? item.approved
+    : item.suspended,
+  );
   const pending = profiles.filter(item => !item.approved);
 
   return (
@@ -207,13 +253,46 @@ function Admin() {
                   <p>Tài khoản của bạn chưa có quyền kiểm duyệt hồ sơ (cần quyền <code>players:manage</code>).</p>
                 ) : (
                   <>
+                    <form
+                      className="flex flex-wrap items-end gap-3 rounded border border-[#b6a779] bg-[#fffaf0] p-4"
+                      onSubmit={event => {
+                        event.preventDefault();
+                        void searchProfiles(query);
+                      }}
+                    >
+                      <label className="min-w-52 flex-1 font-semibold">Tìm theo tên hoặc email
+                        <input
+                          name="q"
+                          value={query}
+                          onChange={event => void searchProfiles(event.target.value)}
+                          maxLength={120}
+                          placeholder="ví dụ: nguoi_choi hoặc ten@gmail.com"
+                          className={field}
+                        />
+                      </label>
+                      <div role="group" aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2 pb-2">
+                        {filterTabs.map(([value, label]) => (
+                          <button
+                            key={value}
+                            type="button"
+                            aria-pressed={filter === value}
+                            className={filter === value ? action : "rounded border border-[#b6a779] px-3 py-2 text-sm text-[#20382f]"}
+                            disabled={searching}
+                            onClick={() => setFilter(value)}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </form>
+
                     <h2 className="font-serif text-xl font-bold">Hồ sơ chờ duyệt ({pending.length})</h2>
                     {pending.length === 0 && <p>Không có hồ sơ nào chờ duyệt.</p>}
                     {pending.map(row => (
                       <article key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#b6a779] bg-[#fffaf0] p-4">
                         <div>
                           <p className="font-bold">{row.username}</p>
-                          <p className="text-sm">Tham gia {new Date(row.created_at).toLocaleDateString("vi-VN")} · Tài sản: {walletText(row.data)}</p>
+                          <p className="text-sm">{row.email && `${row.email} · `}Tham gia {new Date(row.created_at).toLocaleDateString("vi-VN")} · Tài sản: {walletText(row.assets)}</p>
                         </div>
                         <div className="flex gap-2">
                           <button className={action} disabled={busy} onClick={() => void approve(row, true)}>Duyệt</button>
@@ -222,14 +301,16 @@ function Admin() {
                       </article>
                     ))}
 
-                    <h2 className="font-serif text-xl font-bold">Toàn bộ hồ sơ ({profiles.length})</h2>
-                    {profiles.map(row => (
+                    <h2 className="font-serif text-xl font-bold">Danh sách hồ sơ ({visible.length})</h2>
+                    {visible.length === 0 && <p>Không có hồ sơ nào khớp tìm kiếm hoặc bộ lọc.</p>}
+                    {visible.map(row => (
                       <article key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#b6a779] bg-[#fffaf0] p-4">
                         <div>
                           <p className="font-bold">{row.username}</p>
                           <p className="text-sm">
+                            {row.email && `${row.email} · `}
                             {{ true: "Đã duyệt", false: "Chờ duyệt" }[String(row.approved)] ?? ""}
-                            {row.suspended && " · Đang bị khóa"} · Tài sản: {walletText(row.data)}
+                            {row.suspended && " · Đang bị khóa"} · Tài sản: {walletText(row.assets)}
                           </p>
                         </div>
                         <div className="flex gap-2">

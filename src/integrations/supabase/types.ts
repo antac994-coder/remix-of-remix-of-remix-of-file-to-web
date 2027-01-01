@@ -710,6 +710,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_player_search: {
+        Args: { _query: string }
+        Returns: {
+          profile_id: string
+          username: string
+          email: string
+          approved: boolean
+          suspended: boolean
+          created_at: string
+          assets: Json
+        }[]
+      }
       admin_assert_can_assign: {
         Args: { _perms: string[]; _role: string; _target: string }
         Returns: undefined
