@@ -212,7 +212,7 @@ function Admin() {
                     {pending.map(row => (
                       <article key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#b6a779] bg-[#fffaf0] p-4">
                         <div>
-                          <p className="font-bold">…{row.username.slice(-6)}</p>
+                          <p className="font-bold">{row.username}</p>
                           <p className="text-sm">Tham gia {new Date(row.created_at).toLocaleDateString("vi-VN")} · Tài sản: {walletText(row.data)}</p>
                         </div>
                         <div className="flex gap-2">
@@ -226,7 +226,7 @@ function Admin() {
                     {profiles.map(row => (
                       <article key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#b6a779] bg-[#fffaf0] p-4">
                         <div>
-                          <p className="font-bold">…{row.username.slice(-6)}</p>
+                          <p className="font-bold">{row.username}</p>
                           <p className="text-sm">
                             {{ true: "Đã duyệt", false: "Chờ duyệt" }[String(row.approved)] ?? ""}
                             {row.suspended && " · Đang bị khóa"} · Tài sản: {walletText(row.data)}
@@ -277,7 +277,7 @@ function Admin() {
                   {notices.length === 0 && <p>Chưa có thông báo nào.</p>}
                   {notices.map(notice => (
                     <article key={notice.id} className="space-y-2 rounded border border-[#b6a779] bg-[#fffaf0] p-5 [overflow-wrap:anywhere]">
-                      <h3 className="font-bold">{notice.pinned ? "📌 " : ""}{notice.title}</h3>
+                      <h3 className="font-bold">{notice.pinned ? "[Ghim] " : ""}{notice.title}</h3>
                       <p className="text-sm">{notice.category} · {notice.updatedAt}</p>
                       <p className="whitespace-pre-line">{notice.body}</p>
                       <div className="flex gap-2">
