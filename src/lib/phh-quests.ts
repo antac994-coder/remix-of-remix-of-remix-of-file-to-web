@@ -1,6 +1,6 @@
 // Quests and hidden hints in the browser: the signed-in player's own list, the staff operations and
 // this device's push subscription. The database decides who may do what; this file only asks.
-import { supabase } from "@/integrations/supabase/client";
+import { phhData as supabase } from "./phh-data";
 
 import { parseMyQuests, type MyQuest } from "./phh-quest-rules";
 import { getPushPublicKey, pushPendingQuests } from "./phh-push.functions";
@@ -64,39 +64,24 @@ export async function respondQuest(id: string, accept: boolean): Promise<boolean
   return true;
 }
 
-/** Rings while the page is open: on every change, and when the connection comes back. */
-function listen(topic: string, onRing: () => void, isFresh: () => boolean): () => void {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let stopped = false;
-  const ring = () => {
-    clearTimeout(timer);
-    timer = setTimeout(onRing, 250);
+/** Refreshes the active tab and catches up when the connection or visibility changes. */
+function listen(onRing: () => void, isFresh: () => boolean): () => void {
+  const refresh = () => {
+    if (!document.hidden && navigator.onLine && !isFresh()) onRing();
   };
-  const channel = supabase
-    .channel(topic, { config: { private: true } })
-    .on("broadcast", { event: "changed" }, ring);
-  supabase.realtime
-    .setAuth()
-    .then(() => {
-      if (stopped) return;
-      channel.subscribe((status) => {
-        if (status === "SUBSCRIBED" && !isFresh()) ring();
-      });
-    })
-    .catch((error: unknown) => console.error("[phh-quests] live updates unavailable", error));
+  const timer = window.setInterval(refresh, 15000);
+  document.addEventListener("visibilitychange", refresh);
+  window.addEventListener("online", refresh);
+  refresh();
   return () => {
-    stopped = true;
-    clearTimeout(timer);
-    void supabase.removeChannel(channel);
+    window.clearInterval(timer);
+    document.removeEventListener("visibilitychange", refresh);
+    window.removeEventListener("online", refresh);
   };
 }
 
-export function watchMyQuests(userId: string): () => void {
-  return listen(
-    `phh-player:${userId}`,
-    () => void loadMyQuests(),
-    () => Date.now() - loadedAt < 10_000,
-  );
+export function watchMyQuests(_userId: string): () => void {
+  return listen(() => void loadMyQuests(), () => Date.now() - loadedAt < 10000);
 }
 
 // ---------- staff ----------
@@ -215,7 +200,7 @@ export const questAdmin: QuestAdminApi = {
   announce,
   watch(onRing) {
     let first = true;
-    return listen("phh-quests-admin", onRing, () => {
+    return listen(onRing, () => {
       const fresh = first;
       first = false;
       return fresh;

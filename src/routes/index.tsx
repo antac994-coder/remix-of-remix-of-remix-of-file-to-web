@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 
-import { lovable } from "@/integrations/lovable-client";
+import { AUTH_EVENTS, onAuthChange } from "@netlify/identity";
 import { MusicToggle } from "@/components/MusicToggle";
 import { QuestGate } from "@/components/QuestGate";
 import { afterPhhScripts, initPhhCloud, phhSessionUserId } from "@/lib/phh-cloud";
@@ -160,32 +160,10 @@ function IntroGate({ onGone }: { onGone: () => void }) {
   );
 }
 
-const SESSION_RELOAD_KEY = "phh-session-reload";
-
-// The page scripts hold the data of the account they started with. When the session changes
-// afterwards (signed in or out in another tab, or by the editor preview), the page starts again.
 function SessionWatcher() {
-  const { data: session, isPending, error } = lovable.auth.useSession();
-  const current = session?.user.id ?? null;
-  useEffect(() => {
-    if (isPending || error) return;
-    const check = () => {
-      const loaded = phhSessionUserId();
-      // The page may still be loading its data; look again once it has.
-      if (loaded === undefined || loaded === current) return loaded !== undefined;
-      // At most one automatic reload a minute, so a disagreement can never loop.
-      const last = Number(window.sessionStorage.getItem(SESSION_RELOAD_KEY) ?? 0);
-      if (Date.now() - last < 60_000) return true;
-      window.sessionStorage.setItem(SESSION_RELOAD_KEY, String(Date.now()));
-      window.location.reload();
-      return true;
-    };
-    if (check()) return;
-    const timer = window.setInterval(() => {
-      if (check()) window.clearInterval(timer);
-    }, 500);
-    return () => window.clearInterval(timer);
-  }, [current, isPending, error]);
+  useEffect(() => onAuthChange(event => {
+    if (event === AUTH_EVENTS.LOGOUT && phhSessionUserId()) window.location.reload();
+  }), []);
   return null;
 }
 

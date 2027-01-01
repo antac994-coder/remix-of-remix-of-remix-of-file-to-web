@@ -10,12 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DonTuRouteImport } from './routes/don-tu'
 import { Route as KienTrucRouteImport } from './routes/kien-truc'
+import { Route as ApiPhhSessionRouteImport } from './routes/api/phh-session'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
+import { Route as ApiPhhDataSplatRouteImport } from './routes/api/phh-data.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DonTuRoute = DonTuRouteImport.update({
+  id: '/don-tu',
+  path: '/don-tu',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KienTrucRoute = KienTrucRouteImport.update({
@@ -23,40 +31,81 @@ const KienTrucRoute = KienTrucRouteImport.update({
   path: '/kien-truc',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPhhSessionRoute = ApiPhhSessionRouteImport.update({
+  id: '/api/phh-session',
+  path: '/api/phh-session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPhhDataSplatRoute = ApiPhhDataSplatRouteImport.update({
+  id: '/api/phh-data/$',
+  path: '/api/phh-data/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/don-tu': typeof DonTuRoute
   '/kien-truc': typeof KienTrucRoute
+  '/api/phh-session': typeof ApiPhhSessionRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/phh-data/$': typeof ApiPhhDataSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/don-tu': typeof DonTuRoute
   '/kien-truc': typeof KienTrucRoute
+  '/api/phh-session': typeof ApiPhhSessionRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/phh-data/$': typeof ApiPhhDataSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/don-tu': typeof DonTuRoute
   '/kien-truc': typeof KienTrucRoute
+  '/api/phh-session': typeof ApiPhhSessionRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/phh-data/$': typeof ApiPhhDataSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/kien-truc' | '/api/auth/$'
+  fullPaths:
+    | '/'
+    | '/don-tu'
+    | '/kien-truc'
+    | '/api/phh-session'
+    | '/api/auth/$'
+    | '/api/phh-data/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/kien-truc' | '/api/auth/$'
-  id: '__root__' | '/' | '/kien-truc' | '/api/auth/$'
+  to:
+    | '/'
+    | '/don-tu'
+    | '/kien-truc'
+    | '/api/phh-session'
+    | '/api/auth/$'
+    | '/api/phh-data/$'
+  id:
+    | '__root__'
+    | '/'
+    | '/don-tu'
+    | '/kien-truc'
+    | '/api/phh-session'
+    | '/api/auth/$'
+    | '/api/phh-data/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DonTuRoute: typeof DonTuRoute
   KienTrucRoute: typeof KienTrucRoute
+  ApiPhhSessionRoute: typeof ApiPhhSessionRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiPhhDataSplatRoute: typeof ApiPhhDataSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,11 +117,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/don-tu': {
+      id: '/don-tu'
+      path: '/don-tu'
+      fullPath: '/don-tu'
+      preLoaderRoute: typeof DonTuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/kien-truc': {
       id: '/kien-truc'
       path: '/kien-truc'
       fullPath: '/kien-truc'
       preLoaderRoute: typeof KienTrucRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/phh-session': {
+      id: '/api/phh-session'
+      path: '/api/phh-session'
+      fullPath: '/api/phh-session'
+      preLoaderRoute: typeof ApiPhhSessionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -82,13 +145,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/phh-data/$': {
+      id: '/api/phh-data/$'
+      path: '/api/phh-data/$'
+      fullPath: '/api/phh-data/$'
+      preLoaderRoute: typeof ApiPhhDataSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DonTuRoute: DonTuRoute,
   KienTrucRoute: KienTrucRoute,
+  ApiPhhSessionRoute: ApiPhhSessionRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiPhhDataSplatRoute: ApiPhhDataSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

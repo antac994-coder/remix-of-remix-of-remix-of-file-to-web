@@ -550,7 +550,30 @@
 
     function renderAuth() {
       const root = document.getElementById('acc-root');
+      if (cloudApi()?.recovering) {
+        root.innerHTML = `
+          <form class="paper-card p-6 sm:p-7 space-y-5 border-t-4 border-t-pine">
+            <h3 class="font-serif-title text-2xl font-bold text-ink">Đặt lại mật khẩu</h3>
+            <label class="acc-label" for="acc-new-password">Mật khẩu mới</label>
+            <input class="acc-input" id="acc-new-password" type="password" name="password" autocomplete="new-password" minlength="8" required />
+            <div id="acc-login-err" role="status" class="hidden text-xs text-seal"></div>
+            <button type="submit" class="rounded bg-pine px-4 py-2.5 text-sm font-bold text-silk-light">Lưu mật khẩu mới</button>
+          </form>`;
+        root.querySelector('form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const button = e.currentTarget.querySelector('button[type="submit"]');
+          button.disabled = true;
+          const res = await cloudApi().setPassword(String(new FormData(e.currentTarget).get('password') || ''));
+          if (!res.ok) {
+            button.disabled = false;
+            showLoginError(root, res.message || 'Chưa đổi được mật khẩu.');
+          }
+        });
+        return;
+      }
       const needsProfile = Boolean(cloudApi() && cloudApi().needsProfile);
+      const realAccounts = cloudApi()?.migrationReady === true;
+      const migrationNotice = realAccounts ? '' : `<p role="status" class="border border-seal/40 bg-[#f2e6e1] px-3 py-2 text-xs leading-5 text-seal font-medium">Dữ liệu người chơi cũ chưa được chuyển. Bạn có thể xem hồ sơ mẫu. Đăng nhập và đăng ký hồ sơ thật mở sau khi nhập dữ liệu.</p>`;
       if (cloudApi() && cloudApi().pending && !needsProfile) {
         renderPending(root, cloudApi().pending);
         return;
@@ -566,11 +589,19 @@
                 <h3 class="font-serif-title text-2xl font-bold text-ink">Đăng Nhập Vào Phủ</h3>
                 <p class="mt-1 text-xs text-ink-muted">Tài khoản và hồ sơ được lưu an toàn trên máy chủ, dùng được trên mọi thiết bị.</p>
               </div>
-              ${cloudApi() && cloudApi().offline ? '<div class="border border-seal/40 bg-[#f2e6e1] px-3 py-2 text-xs leading-5 text-seal font-medium">Bản xem thử: đăng nhập, đăng ký và lưu tài khoản chưa được kết nối. Bạn vẫn xem được toàn bộ trang và dùng hồ sơ mẫu bên dưới.</div>' : ''}
+              ${migrationNotice}
               <form id="acc-login-form" class="space-y-3.5">
-                <p class="text-xs leading-5 text-ink-muted">Bấm nút bên dưới để mở trang đăng nhập an toàn của Phủ. Tại đó bạn nhập email để nhận mã xác nhận gửi qua thư, hoặc chọn đăng nhập bằng Google. Không cần mật khẩu.</p>
-                <div id="acc-login-err" class="hidden border border-seal/40 bg-[#f2e6e1] px-3 py-2 text-xs text-seal font-medium"></div>
-                <button type="submit" class="w-full rounded bg-pine py-2.5 text-sm font-bold text-silk-light hover:bg-pine-mid transition">Đăng nhập vào Phủ</button>
+                <div>
+                  <label for="acc-email" class="acc-label">Email</label>
+                  <input name="email" type="email" id="acc-email" class="acc-input" maxlength="254" autocomplete="username" required />
+                </div>
+                <div>
+                  <label for="acc-password" class="acc-label">Mật khẩu</label>
+                  <input name="password" type="password" id="acc-password" class="acc-input" autocomplete="current-password" required />
+                </div>
+                <div id="acc-login-err" role="status" class="hidden border border-seal/40 bg-[#f2e6e1] px-3 py-2 text-xs text-seal font-medium"></div>
+                <button type="button" id="acc-forgot-password" ${realAccounts ? '' : 'disabled'} class="text-xs font-semibold text-pine underline">Quên mật khẩu</button>
+                <button type="submit" ${realAccounts ? '' : 'disabled'} class="w-full rounded bg-pine py-2.5 text-sm font-bold text-silk-light hover:bg-pine-mid transition">Đăng nhập vào Phủ</button>
               </form>
               <div class="border-t border-ink/10 pt-4 space-y-2.5">
                 <button type="button" id="acc-demo-btn" class="w-full rounded-[2px] border border-silk-gold bg-[#f4ebd4] py-2.5 text-xs font-bold text-[#7a5219] hover:bg-[#ebdcb9] transition">
@@ -633,12 +664,32 @@
           if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
           const api = cloudApi();
           if (!api) { showLoginError(root, 'Chưa kết nối được máy chủ. Hãy tải lại trang.'); return; }
-          if (api.offline) { showLoginError(root, 'Bản xem thử chưa kết nối tài khoản nên chưa đăng nhập được. Hãy dùng hồ sơ mẫu để xem thử.'); return; }
-          // The hosted sign-in page opens straight from this click; on success the page reloads
-          // with the account's data from the server.
-          const res = await api.signIn();
+          if (!realAccounts) return;
+          const credentials = new FormData(e.currentTarget);
+          const button = e.currentTarget.querySelector('button[type="submit"]');
+          button.disabled = true;
+          const res = await api.signIn({
+            email: String(credentials.get('email') || ''),
+            password: String(credentials.get('password') || '')
+          });
+          button.disabled = false;
           if (res.ok || res.reason === 'aborted') return;
           showLoginError(root, res.message || 'Chưa đăng nhập được. Hãy thử lại sau.');
+        });
+        root.querySelector('#acc-forgot-password')?.addEventListener('click', async e => {
+          const email = root.querySelector('#acc-email');
+          if (!email.value) {
+            showLoginError(root, 'Nhập email để nhận liên kết đặt lại mật khẩu.');
+            email.focus();
+            return;
+          }
+          if (!email.reportValidity() || !cloudApi()) return;
+          const button = e.currentTarget;
+          button.disabled = true;
+          const res = await cloudApi().requestRecovery(email.value);
+          button.disabled = false;
+          if (res.ok) toast('Nếu email đã đăng ký, liên kết đặt lại mật khẩu sẽ được gửi tới hộp thư.');
+          else showLoginError(root, res.message || 'Chưa gửi được yêu cầu đặt lại mật khẩu.');
         });
       } else {
         // REGISTER FORM
@@ -656,7 +707,7 @@
                 ? '<button type="button" id="acc-reg-logout" class="text-xs font-semibold text-seal hover:underline">Đăng xuất</button>'
                 : '<button type="button" id="acc-back-login" class="text-xs font-semibold text-pine hover:underline">Đã có tài khoản? Đăng nhập</button>'}
             </div>
-            ${cloudApi() && cloudApi().offline ? '<div class="border border-seal/40 bg-[#f2e6e1] px-3 py-2 text-xs leading-5 text-seal font-medium">Bản xem thử: đăng nhập, đăng ký và lưu tài khoản chưa được kết nối. Bạn vẫn xem được toàn bộ trang và dùng hồ sơ mẫu bên dưới.</div>' : ''}
+            ${migrationNotice}
 
             <div class="grid gap-6 lg:grid-cols-12">
               <!-- Avatar Column -->
@@ -680,15 +731,23 @@
                   </div>
                 </div>
                 <div class="acc-inner-box p-5 text-[11px] text-ink-muted space-y-3.5">
-                  <div class="font-serif-title text-sm font-bold text-ink border-b border-ink/10 pb-2">Thông tin tài khoản đăng nhập</div>
+                  <div class="font-serif-title text-sm font-bold text-ink border-b border-ink/10 pb-2">Thông tin tài khoản</div>
                   <div>
-                    <label class="acc-label" for="reg-username">Tên đăng nhập *</label>
+                    <label class="acc-label" for="reg-username">Tên nhân vật dùng trên web *</label>
                     <input id="reg-username" name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.\\-]{3,32}" title="3–32 ký tự: chữ không dấu, số, dấu _ . -" placeholder="vd: tham_thanh_lan" class="acc-input" />
                   </div>
                   <div id="reg-username-msg" class="hidden text-[11px] font-semibold text-seal"></div>
-                  <p class="leading-5">${needsProfile
-                    ? 'Tên đăng nhập là tên hiển thị của tài khoản trong Phủ và không đổi được sau khi gửi.'
-                    : 'Sau khi bấm gửi, trang tạo tài khoản an toàn của Phủ sẽ mở ra để bạn nhập email và mã xác nhận gửi qua thư, hoặc chọn Google. Hồ sơ đã điền được gửi ngay khi tài khoản tạo xong.'}</p>
+                  ${needsProfile ? '' : `
+                    <div>
+                      <label class="acc-label" for="reg-email">Email *</label>
+                      <input class="acc-input" id="reg-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+                    </div>
+                    <div>
+                      <label class="acc-label" for="reg-password">Mật khẩu (tối thiểu 8 ký tự) *</label>
+                      <input class="acc-input" id="reg-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+                    </div>
+                    <p class="leading-5">Người chơi cũ dùng email từng đăng nhập để liên kết lại hồ sơ. Hãy mở thư xác nhận trên thiết bị này nếu bạn vừa điền hồ sơ mới.</p>
+                  `}
                 </div>
               </div>
 
@@ -751,7 +810,7 @@
                   <button id="reg-submit-btn" type="submit" disabled class="rounded bg-seal px-6 py-2.5 text-sm font-bold text-silk-light opacity-50 cursor-not-allowed transition">
                     ${needsProfile ? 'Gửi hồ sơ' : 'Gửi hồ sơ &amp; Tạo tài khoản'}
                   </button>
-                  <span class="text-[11px] text-ink-muted">Nút gửi sẽ mở khóa khi bạn tích đồng ý Quy định.</span>
+                  ${realAccounts ? '<span class="text-[11px] text-ink-muted">Nút gửi sẽ mở khóa khi bạn tích đồng ý Quy định.</span>' : ''}
                 </div>
               </div>
             </div>
@@ -762,7 +821,7 @@
         const submitBtn = root.querySelector('#reg-submit-btn');
         const warnEl = root.querySelector('#reg-agree-warn');
         const syncAgree = () => {
-          const ok = Boolean(agreeEl.checked);
+          const ok = realAccounts && Boolean(agreeEl.checked);
           submitBtn.disabled = !ok;
           submitBtn.classList.toggle('opacity-50', !ok);
           submitBtn.classList.toggle('cursor-not-allowed', !ok);
@@ -783,7 +842,7 @@
         root.querySelector('#reg-username')?.addEventListener('change', async (e) => {
           const value = String(e.target.value || '').trim().toLowerCase();
           const api = cloudApi();
-          if (!api || api.offline || !api.usernameAvailable || value.length < 3) return;
+          if (!api || !realAccounts || !api.usernameAvailable || value.length < 3) return;
           const free = await api.usernameAvailable(value);
           takenUsername = free === false ? value : '';
           if (!usernameMsg) return;
@@ -838,7 +897,7 @@
           const username = String(fd.get('username') || '').trim();
           const api = cloudApi();
           if (!api) { toast('Chưa kết nối được máy chủ. Hãy tải lại trang.'); return; }
-          if (api.offline) { toast('Bản xem thử chưa kết nối tài khoản nên chưa gửi được hồ sơ.'); return; }
+          if (!realAccounts) return;
           if (takenUsername && takenUsername === username.toLowerCase()) { toast('Tên đăng nhập này đã tồn tại.'); return; }
           const fbRaw = String(fd.get('facebookUrl') || '').trim();
           const fbNorm = normalizeFacebookUrl(fbRaw);
@@ -851,6 +910,8 @@
           if (submitBtn) submitBtn.disabled = true;
           const res = await api.signUp({
             username: username,
+            email: String(fd.get('email') || ''),
+            password: String(fd.get('password') || ''),
             profile: {
               identity: String(fd.get('identity') || '').trim(),
               quote: String(fd.get('quote') || '').trim(),
@@ -873,6 +934,11 @@
             return;
           }
           regAvatarData = '';
+          if (res.confirmationRequired) {
+            authMode = 'login';
+            render();
+            toast('Hãy mở thư xác nhận email để hoàn tất đăng ký.');
+          }
         });
       }
     }
@@ -886,6 +952,7 @@
       const questOpen = questOpenCount(acc);
 
       root.innerHTML = `
+        ${acc.id === 'plr_demo' ? '<p role="status" class="border border-seal/40 bg-[#f2e6e1] px-3 py-2 text-xs leading-5 text-seal font-medium">Hồ sơ minh họa. Số dư, vật phẩm và nhiệm vụ trên hồ sơ này là dữ liệu mẫu trên trình duyệt.</p>' : ''}
         <!-- Hero Profile Banner -->
         <div class="acc-hero-banner p-6 sm:p-7">
           <div class="flex flex-col gap-5 sm:flex-row sm:items-center">

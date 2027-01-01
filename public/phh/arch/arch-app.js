@@ -2113,7 +2113,6 @@
     // =========================================================
     function renderAssetPalette() {
       const container = document.getElementById('assetList');
-      document.getElementById('assetCountLabel').textContent = `Tài nguyên (${ASSETS.length})`;
       const q = state.searchQuery.trim().toLowerCase();
 
       const filtered = ASSETS.filter(a => {
@@ -2690,6 +2689,8 @@
     window.duplicateSelected = duplicateSelected;
 
     if (window.lucide) lucide.createIcons();
+    document.getElementById('archAssetSummary').textContent = `${ASSETS.length} mẫu kiến trúc`;
+    document.getElementById('assetCountLabel').textContent = `Tài nguyên (${ASSETS.length})`;
     renderAssetPalette();
     preloadAssets();
     resizeCanvas();
