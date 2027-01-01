@@ -2027,7 +2027,7 @@
         </div>
       `;
 
-      document.getElementById('adm-cnt-add-notice')?.addEventListener('click', () => {
+      document.getElementById('adm-cnt-add-notice')?.addEventListener('click', async () => {
         const title = prompt('Tiêu đề thông báo:');
         if (!title) return;
         const body = prompt('Nội dung:') || '';
@@ -2035,6 +2035,10 @@
         state.siteNotices.unshift({ id: 'nt_' + Date.now(), title: title.trim(), category, body, pinned: false, updatedAt: nowStr() });
         addLog('Nội dung', 'Đăng thông báo', title);
         renderAdmContent(el);
+        const push = window.PHH_CLOUD?.quests?.push;
+        if (!push || !confirm('Gửi thông báo này đến thiết bị của tất cả người chơi đã bật thông báo?')) return;
+        const sent = await push.announce(title, body);
+        showToast(sent === null ? 'Đã đăng, nhưng chưa gửi được đến thiết bị. Hãy thử lại sau.' : `Đã gửi thông báo đến ${sent} thiết bị.`);
       });
       el.querySelectorAll('[data-nt-del]').forEach(btn => btn.addEventListener('click', () => {
         state.siteNotices = state.siteNotices.filter(x => x.id !== btn.dataset.ntDel);

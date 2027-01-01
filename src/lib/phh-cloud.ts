@@ -13,6 +13,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { deletePlayerAccount } from "./phh-admin.functions";
 import type { MyQuest } from "./phh-quest-rules";
 import {
+  announceNotice,
   enablePush,
   pushState,
   questAdmin,
@@ -221,6 +222,8 @@ export interface PhhQuestsApi {
     state(): Promise<PushState>;
     enable(): Promise<PushState | "failed">;
     disable(): Promise<void>;
+    /** Staff only: sends an announcement to every subscribed device; null when it could not. */
+    announce(title: string, body: string): Promise<number | null>;
   };
   admin: Omit<QuestAdminApi, "randomHint" | "announce"> & {
     complete(assignmentId: string): Promise<{ ok: true; rewardHK: number } | { ok: false; message: string }>;
@@ -1389,7 +1392,7 @@ function createApi(): PhhCloudApi {
 
     quests: {
       mine: () => questsSnapshot().items,
-      push: { state: pushState, enable: enablePush, disable: () => releasePush(false) },
+      push: { state: pushState, enable: enablePush, disable: () => releasePush(false), announce: announceNotice },
       admin: { ...questAdmin, complete: completeQuest, afterApprove },
     },
 

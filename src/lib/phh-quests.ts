@@ -3,7 +3,7 @@
 import { phhData as supabase } from "./phh-data";
 
 import { parseMyQuests, type MyQuest } from "./phh-quest-rules";
-import { getPushPublicKey, pushPendingQuests } from "./phh-push.functions";
+import { broadcastNotice, getPushPublicKey, pushPendingQuests, sendWelcomePush } from "./phh-push.functions";
 
 // ---------- the player's own quests ----------
 export interface MyQuestsState {
@@ -218,7 +218,8 @@ export type PushState = "on" | "off" | "denied" | "embedded" | "ios-install" | "
 const PUSH_PREF_KEY = "phh-push";
 const WORKER_URL = "/phh-push-sw.js";
 
-function readPushPref(): string | null {
+/** "on", "off" once switched off here, or null when never decided. */
+export function readPushPref(): string | null {
   try {
     return window.localStorage.getItem(PUSH_PREF_KEY);
   } catch {
@@ -261,9 +262,9 @@ function sameKey(current: ArrayBuffer | null, wanted: Uint8Array): boolean {
 }
 
 /** Subscribes this browser and ties it to the signed-in account. Permission is already granted. */
-async function subscribeDevice(): Promise<boolean> {
+async function subscribeDevice(): Promise<string | null> {
   const { key } = await getPushPublicKey();
-  if (!key) return false;
+  if (!key) return null;
   const wanted = keyBytes(key);
   await navigator.serviceWorker.register(WORKER_URL, { scope: "/" });
   const registration = await navigator.serviceWorker.ready;
@@ -283,7 +284,7 @@ async function subscribeDevice(): Promise<boolean> {
     _auth: keys?.["auth"] ?? "",
   });
   if (error) console.error("[phh-push] could not save this device", error.message);
-  return !error;
+  return error ? null : (endpoint ?? null);
 }
 
 /** Call straight from a click: browsers only show the permission question then. */
@@ -293,12 +294,27 @@ export async function enablePush(): Promise<PushState | "failed"> {
   );
   if (before !== "granted") return pushState();
   try {
-    if (!(await subscribeDevice())) return "failed";
+    const endpoint = await subscribeDevice();
+    if (!endpoint) return "failed";
     writePushPref("on");
+    void sendWelcomePush({ data: { endpoint } }).catch((error: unknown) => {
+      console.error("[phh-push] could not send the first notification", error);
+    });
     return "on";
   } catch (error) {
     console.error("[phh-push] could not switch notifications on", error);
     return "failed";
+  }
+}
+
+/** Sends a staff announcement to every subscribed device; null when it could not be sent. */
+export async function announceNotice(title: string, body: string): Promise<number | null> {
+  try {
+    const result = await broadcastNotice({ data: { title, body } });
+    return result.ok ? result.sent : null;
+  } catch (error) {
+    console.error("[phh-push] could not send the announcement", error);
+    return null;
   }
 }
 

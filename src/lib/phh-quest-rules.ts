@@ -47,6 +47,15 @@ export function parseMyQuests(value: unknown): { active: boolean; items: MyQuest
 }
 
 /** The lock-screen text. It never carries a hint's title, which its player has not unlocked yet. */
+/** A staff announcement as a device notification, kept within what push services accept. */
+export function noticePushText(title: string, body: string): { title: string; body: string } {
+  const cut = (text: string, max: number) => {
+    const chars = [...text.trim()];
+    return chars.length > max ? `${chars.slice(0, max - 1).join("")}…` : chars.join("");
+  };
+  return { title: cut(title, 120), body: cut(body, 500) || "Mở Phủ Hách Hòa để xem." };
+}
+
 export function questPushText(quests: ReadonlyArray<{ kind: string; title: string }>): {
   title: string;
   body: string;

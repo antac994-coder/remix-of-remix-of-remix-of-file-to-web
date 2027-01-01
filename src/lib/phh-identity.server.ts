@@ -1,4 +1,6 @@
 import { getUser, type User } from "@netlify/identity";
+import { getCookie } from "@tanstack/react-start/server";
+import { readRemoteUser, remoteIdentityUrl } from "./identity-bridge.server";
 import { phhDatabase } from "./phh-db.server";
 
 export class PlayerSessionError extends Error {
@@ -39,7 +41,7 @@ async function promoteSiteOwner(client: Connection, profileId: string, email: st
   );
 }
 
-async function linkAccount(user: User): Promise<{ id: string; email: string }> {
+async function linkAccount(user: Pick<User, "id" | "email" | "name">): Promise<{ id: string; email: string }> {
   // Email confirmation is off for this site. `confirmedAt` is no use here either: the SDK leaves it
   // out whenever it reads the account from the verified token, which locked every account out.
   const email = user.email?.trim().toLowerCase();
@@ -94,6 +96,7 @@ async function linkAccount(user: User): Promise<{ id: string; email: string }> {
 }
 
 export async function getPlayerSession() {
-  const user = await getUser();
+  const remote = remoteIdentityUrl();
+  const user = remote ? await readRemoteUser(remote, getCookie("nf_jwt")) : await getUser();
   return user ? linkAccount(user) : null;
 }
