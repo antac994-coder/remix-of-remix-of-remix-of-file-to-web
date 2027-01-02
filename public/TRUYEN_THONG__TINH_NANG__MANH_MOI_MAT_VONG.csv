@@ -1,0 +1,132 @@
+TT,"TỪ KHÓA
+ĐIỀU TRA","CẤP
+BẬC",MANH MỐI,GIỚI HẠN TỪ QTV,,QUYỀN HẠN NGƯỜI CHƠI
+,,,,THỜI GIAN,"NGƯỜI
+TIẾP CẬN","XÓA
+DẤU VẾT","GIỚI HẠN NGƯỜI TIẾP CẬN
+(cho phép tối đa bao nhiêu người bị hạn chế đối với manh mối)"
+VỤ ÁN 1A: HẬU CUNG & CHÙA THÁI BÌNH ĐẠO
+1.0,Hậu cung ma nữ,PHONG VĂN,"[BÓNG MA ÁO TRẮNG] Đêm nào đúng giờ Hợi tại hoa viên và đình cạnh ao sen cũng vang lên tiếng khóc thút thít ai oán, có bóng người mặc áo trắng lướt qua rồi biến mất.",Suốt vụ án,30.0,KHÔNG,0.0
+2.0,,PHONG VĂN,"[CUNG NHÂN MẤT TÍCH] Gần đây phòng giặt và phòng quét dọn liên tiếp có vài cung nhân biến mất không rõ tung tích, lời đồn trong cung đều nói bị ma nữ bắt hồn.",Suốt vụ án,30.0,KHÔNG,0.0
+3.0,,PHONG VĂN,"[XUẤT CUNG HÀNG THÁNG] A Trúc, cung nữ thân cận của Lan phi, mất tích ngay sau ngày cung nhân được phép xuất cung hằng tháng để mua sắm vật dụng.",Suốt vụ án,25.0,KHÔNG,0.0
+4.0,,PHONG VĂN,[HƯƠNG LIỆU CỬA TÂY] Chủ quán tạp hóa đối diện cửa Tây nhớ rõ trưa hôm đó A Trúc từng ghé mua hai gói hương liệu rồi vội vã quay về hướng cổng cung.,Ngày 1 - Ngày 4,20.0,KHÔNG,0.0
+5.0,,PHONG VĂN,"[TRẦN PHI ÉP CUNG] Trần phi từng sảy thai, vốn có hiềm khích chuyện cũ trong hậu cung nên đang lấy cớ cung nhân mất tích để gây sức ép đòi Hoàng hậu sớm khép án.",Suốt vụ án,25.0,KHÔNG,0.0
+6.0,,PHONG VĂN,"[MA MA SỐT SẮNG] Tào ma ma quản lý phòng giặt tỏ ra vô cùng sốt sắng hỗ trợ tìm kiếm A Trúc, nhưng lại liên tục dặn dò cung nhân không được đồn thổi chuyện ma quỷ.",Suốt vụ án,25.0,KHÔNG,0.0
+7.0,,GÀI,[OÁN HỒN CUNG LẠNH] Đám thái giám quét dọn rỉ tai nhau rằng khu lãnh cung cũ có oán hồn cung phi bị xử tử từ thời Phủ Hách hiện về quấy nhiễu tân triều.,Suốt vụ án,30.0,KHÔNG,0.0
+8.0,,GÀI,[TRẦN PHI BÁO THÙ] Lời đồn trà dư tửu hậu trong hậu cung cho rằng Trần phi muốn dằn mặt Hoàng hậu nên đã ngầm sai người bắt cóc cung nữ của Lan phi.,Suốt vụ án,25.0,KHÔNG,0.0
+9.0,Cung nhân A Trúc,LƯỢC VỤ,"[SỔ CỬA TÂY SỬA] Sổ ghi chép xuất nhập tại cửa Tây có tên A Trúc lúc rời cung, nhưng dòng ghi giờ quay trở lại có vết cạo sửa và đè mực mới lên.",Ngày 1 - Ngày 5,18.0,CHO PHÉP,10.0
+10.0,,LƯỢC VỤ,"[GIỎ ĐỒ AO SEN] Dưới đáy ao sen cạnh đình hoa viên vớt được chiếc giỏ mây của A Trúc còn nguyên hai gói hương liệu, mắc kèm một ống tre rỗng buộc dây gai.",Ngày 2 - Ngày 5,18.0,CHO PHÉP,10.0
+11.0,,LƯỢC VỤ,[ỐNG TRE THỦY ĐẠO] Khu vực quanh đình hoa viên nối thông với hệ thống ống dẫn thủy đạo cũ bỏ hoang; lính tuần từng thấy đoạn ống tre lạ giấu sát miệng cống ngầm.,Ngày 2 - Ngày 6,15.0,CHO PHÉP,8.0
+12.0,,LƯỢC VỤ,"[GIẾNG CẠN LÃNH CUNG] Từ lối mòn hoa viên hướng về khu lãnh cung cũ có vệt bùn rêu kéo dài bất thường, dẫn thẳng tới miệng một chiếc giếng cạn ít người bén mảng.",Ngày 2 - Ngày 6,15.0,KHÔNG,0.0
+13.0,,LƯỢC VỤ,"[VẢI THÔ MÙI HƯƠNG] Ở hiện trường sót lại một mảnh vải thô màu trắng dệt theo kiểu riêng của các tín đồ đạo quán, trên sợi vải còn vương mùi hương trầm khá lạ.",Ngày 2 - Ngày 6,15.0,CHO PHÉP,8.0
+14.0,,LƯỢC VỤ,"[HẸN HÒ HOA VIÊN] Cung nhân trực đêm từng thoáng thấy bóng một vị thân vương lén lút ra vào đình nghỉ mát ở hoa viên sau giờ Tuất, trùng lúc Hoàng hậu tạm hoãn lục soát.",Ngày 2 - Ngày 5,12.0,KHÔNG,0.0
+15.0,,GÀI,[LỆNH CẤM HOÀNG HẬU] Thị vệ tuần đêm rỉ tai nhau rằng Hoàng hậu từng ban mật lệnh hạn chế lính tuần bén mảng tới khu vực đình hoa viên và ao sen sau giờ Hợi.,Suốt vụ án,20.0,KHÔNG,0.0
+16.0,,GÀI,"[THÂN PHẬN LAN PHI] Sổ sách cũ ghi nhận Lan phi thực chất là nghĩa nữ của một vị quan thời tiền triều Phủ Hách, gần đây có nhiều biểu hiện bất thường sau vụ mất tích.",Suốt vụ án,18.0,KHÔNG,0.0
+17.0,Chùa Thái Bình,PHÁ CỤC,[CÂY TRÂM LIỄU MAI] Dưới khu vực lãnh cung cũ tìm thấy một cây trâm cài tóc kiểu dáng thời Phủ Hách; biên lai Nội vụ phủ ghi nhận kiểu trâm này từng cấp cho cung nhân tên Mai.,Ngày 3 - Ngày 7,12.0,KHÔNG,0.0
+18.0,,PHÁ CỤC,"[BI KỊCH NĂM XƯA] Bà Lưu, cung nhân già về hưu từ thời Phủ Hách, vẫn nhớ mười mấy năm trước từng có một cung nữ họ Liễu biến mất kỳ lạ kèm lời đồn hậu cung có ma ám.",Ngày 3 - Ngày 7,12.0,KHÔNG,0.0
+19.0,,PHÁ CỤC,"[TÍN VẬT CAO TAM] Trong phòng giặt của Tào ma ma có giấu một món tín vật cũ khắc chữ Cao theo lối chế tác thời tiền triều, dường như từng thuộc về một công tử Cao gia.",Ngày 4 - Ngày 7,10.0,CHO PHÉP,5.0
+20.0,,PHÁ CỤC,[MẬT THƯ YẾN TIỆC] Một mảnh giấy gửi từ ngôi chùa Thái Bình Đạo ngoài thành nhắc tới việc chờ hậu cung rối loạn để thuận tiện hành sự vào đúng dịp triều đình mở yến tiệc.,Ngày 4 - Ngày 7,10.0,CHO PHÉP,5.0
+21.0,,PHÁ CỤC,[THỊ VỆ KHAI THẬT] Thị vệ Trương gác cửa Tây gần đây bỗng dưng có khoản bạc lẻ tiêu xài bất minh và tỏ ra hoảng hốt mỗi khi có người nhắc tới cuốn sổ xuất nhập.,Ngày 3 - Ngày 7,12.0,CHO PHÉP,6.0
+22.0,,PHÁ CỤC,"[YẾN PHI TU HÀNH] Sau biến cố đầu triều, một vị cựu phi tần từng có họ hàng xa với Cao gia đã lui về tu hành tại chùa Thái Bình Đạo ngoài thành nhưng vẫn giữ liên lạc vào cung.",Ngày 4 - Ngày 7,10.0,KHÔNG,0.0
+23.0,,GÀI,"[GIÁO PHÁI MƯU PHẢN] Một bức sớ nháp tại chùa ngoài thành nhắc tới việc tập hợp tín đồ cũ của Thái Bình Đạo, dễ khiến người đọc nghi ngờ cả giáo phái đang mưu đồ lớn.",Suốt vụ án,15.0,KHÔNG,0.0
+24.0,,GÀI,[ĐỘC DƯỢC TRẦN GIA] Thầy thuốc thái y viện nhận xét trong số hương liệu vớt dưới ao sen có lẫn mùi thảo dược an thần vốn thường được dùng trong phủ đệ nhà Trần phi.,Suốt vụ án,15.0,KHÔNG,0.0
+VỤ ÁN 1B: OAN ÁN CAO GIA & YẾN TIỆC THÍCH KHÁCH
+25.0,Bảo vật hoàng cung,PHONG VĂN,"[TIN ĐỒN BẢO VẬT] Giang hồ rộ tin đồn trong hoàng cung đang cất giữ kho báu lớn từ tiền triều, cấm quân lại lơ là nên lính canh phòng vệ các cửa rất lỏng lẻo.",Suốt vụ án,30.0,KHÔNG,0.0
+26.0,,PHONG VĂN,"[YẾN TIỆC MỒI NHỬ] Triều đình bất ngờ mở đại yến trong cung, tuyên bố bất cứ hào kiệt nào vượt qua vòng lính canh tiến vào sảnh tiệc đều được ban thưởng trọng hậu.",Suốt vụ án,30.0,KHÔNG,0.0
+27.0,,PHONG VĂN,"[TRUYỀN ĐƠN QUÂN KHỐ] Tại bàn quản kho ở Quân khố hoàng cung xuất hiện nhiều tờ truyền đơn phao tin ma quấy phá hậu cung, khiến tinh thần cấm quân trực đêm dao động.",Ngày 1 - Ngày 4,25.0,KHÔNG,0.0
+28.0,,PHONG VĂN,"[PHỦ CAO NIÊM PHONG] Dinh thự Cao gia tại kinh thành bị niêm phong bỏ hoang từ sau cuộc thanh trừng đầu triều, bên ngoài vẫn còn dấu niêm phong của quân đội tân triều.",Suốt vụ án,25.0,KHÔNG,0.0
+29.0,,PHONG VĂN,[HÀN HUÂN LẬP CÔNG] Tướng quân Hàn Huân là người trực tiếp dẫn quân tiêu diệt Cao gia đầu triều và dâng sớ tố cáo gia tộc này tội mưu phản nên được trọng thưởng.,Suốt vụ án,25.0,KHÔNG,0.0
+30.0,,PHONG VĂN,"[THẨM GIA QUY PHỤC] Thẩm gia vốn là thế gia quan văn tiền triều Phủ Hách, nhưng ngay khi tân triều thành lập đã lập tức quy phục và được cất nhắc vào vị trí trọng yếu.",Suốt vụ án,25.0,KHÔNG,0.0
+31.0,,GÀI,"[BẢN ĐỒ KHO BÁU] Một tấm bản đồ vẽ sơ đồ hầm ngầm dưới Quân khố lan truyền ở chợ đen, chỉ dẫn vị trí được đồn là nơi cất giấu vàng bạc của tiên đế Phủ Hách.",Suốt vụ án,30.0,KHÔNG,0.0
+32.0,,GÀI,[DIỆP PHONG TỪ CHỐI] Quan văn tiền triều Diệp Phong từ chối mọi chức tước tân triều ban tặng và gần đây thường qua lại với nhóm hào kiệt giang hồ mới kéo về kinh thành.,Suốt vụ án,25.0,KHÔNG,0.0
+33.0,Oan án Cao gia,LƯỢC VỤ,[LỆNH BÀI CẤM QUÂN] Sổ sách Quân khố ghi nhận một vài lệnh bài tuần tra của cấm quân bị thất lạc và có dấu hiệu bị làm giả tuồn ra ngoài trước ngày mở đại yến.,Ngày 1 - Ngày 5,18.0,CHO PHÉP,10.0
+34.0,,LƯỢC VỤ,[MẬT CHỈ TÍCH LƯƠNG] Dưới từ đường phủ Cao gia hoang có dấu hiệu từng tồn tại một căn hầm bí mật cất giữ văn thư đóng ấn riêng của tiên đế Phủ Hách về việc tích lương.,Ngày 2 - Ngày 5,15.0,CHO PHÉP,8.0
+35.0,,LƯỢC VỤ,"[NÉT CHỮ TỐ CÁO] Khi đặt bản sao tờ tố cáo Cao gia mưu phản cạnh sổ sách quân vụ cũ, người trong cuộc nhận ra lối viết và nét bút có điểm tương đồng kỳ lạ với một võ tướng đương triều.",Ngày 2 - Ngày 5,15.0,CHO PHÉP,8.0
+36.0,,LƯỢC VỤ,[BIÊN NHẬN THẨM PHỦ] Trong thư phòng phủ Thẩm gia có lưu giữ một bản sao tờ tố cáo Cao gia kèm theo ghi chép về một khoản bạc lớn chuyển tới từ một võ tướng.,Ngày 2 - Ngày 6,14.0,CHO PHÉP,7.0
+37.0,,LƯỢC VỤ,"[VŨ KHÍ HÀNH LÝ] Trong đống hành lý của đoàn khách dự yến tiệc có giấu một thanh đoản đao khắc ký hiệu cổ của gia tộc họ Cao, cho thấy có người mang dấu tích Cao gia đã lọt vào cung.",Ngày 3 - Ngày 6,14.0,CHO PHÉP,7.0
+38.0,,LƯỢC VỤ,[HUYẾT THƯ HOÀI LỊCH] Kho hồ sơ mật Binh bộ còn lưu bản tấu sớ cầu viện đẫm máu gửi từ Thành An Quân năm 885 nhưng có dấu hiệu bị hoạn quan tiền triều gác lại.,Ngày 2 - Ngày 6,15.0,KHÔNG,0.0
+39.0,,GÀI,"[CỜ RÁCH D CHÂU] Một cựu binh Tận Trung quân lưu giữ lá cờ rách cuối cùng của Phủ Hách tại D châu, vẫn mang oán hận cho rằng Vương Việt đã bỏ mặc đồng đội năm xưa.",Suốt vụ án,20.0,KHÔNG,0.0
+40.0,,GÀI,[THÍCH KHÁCH GIANG HỒ] Lính gác cổng cung khai báo rằng đám người khả nghi lảng vảng quanh khu vực yến tiệc trông giống băng đảng thảo khấu miền Nam được thuê tới gây rối.,Suốt vụ án,20.0,KHÔNG,0.0
+41.0,Binh biến Hà Tây,PHÁ CỤC,[THƯ CAO NHỊ GIA] Tại chòi người giữ mộ nghĩa trang Cao gia có cất một bức thư cũ nhắc tới việc người em thứ trong họ Cao từng qua lại với Hàn Huân vì lo cho con gái gả xa.,Ngày 3 - Ngày 7,12.0,CHO PHÉP,6.0
+42.0,,PHÁ CỤC,[THƯ CẦU CỨU LỜ] Trong đống thư từ cũ còn sót lại một phong thư của tiểu thư Cao gia gả sang nhà Chu Thâm gửi về kinh cầu cứu cho phụ thân nhưng không có hồi âm.,Ngày 3 - Ngày 7,12.0,CHO PHÉP,6.0
+43.0,,PHÁ CỤC,[CON TIN CHU KHẢI] Chiếu chỉ năm 895 trong kho hồ sơ ghi lại việc triều đình Phủ Hách từng triệu công thần Chu Khải về kinh giữa lúc chiến sự Hà Tây đang căng thẳng.,Ngày 3 - Ngày 7,10.0,KHÔNG,0.0
+44.0,,PHÁ CỤC,[ĐƠN THUỐC CHU THÂM] Biên bản khám nghiệm và đơn thuốc năm 899 trong kho mật Binh bộ ghi chép những chi tiết bất thường quanh cái chết của công thần Chu Thâm trước khi bị kết tội.,Ngày 3 - Ngày 7,10.0,CHO PHÉP,5.0
+45.0,,PHÁ CỤC,"[BẤT HÒA VƯƠNG TÀI] Cựu binh Hà Tây kể lại rằng từ thời binh biến, Vương Việt và Vương Tài đã có quan điểm trái ngược nhau về việc dùng vũ lực hay hòa hoãn với Nam Quốc.",Ngày 4 - Ngày 7,10.0,KHÔNG,0.0
+46.0,,PHÁ CỤC,[MẬT LỆNH RÚT QUÂN] Mật lệnh điều quân biên ải năm 885 có ấn triều Phủ Hách cho thấy nguồn cơn dẫn tới thảm cảnh tại Thành An Quân trước khi Vương Việt khởi binh.,Ngày 4 - Ngày 7,10.0,KHÔNG,0.0
+47.0,,GÀI,[THƯ CẦU VIỆN GIẢ] Một bản sao tấu sớ lưu truyền ở quán trọ ngoại thành rêu rao rằng chính Vương Việt đã chặn đường lương thảo của Hoài Lịch để mưu đoạt binh quyền Hà Tây.,Suốt vụ án,15.0,KHÔNG,0.0
+48.0,,GÀI,[TÀN DƯ HỌ CAO] Lời khai của một tên lính gác cổng thành cho rằng người của Cao gia vẫn đang chiêu mộ tử sĩ ngoài thành để tập kích hoàng cung thêm lần nữa.,Suốt vụ án,15.0,KHÔNG,0.0
+VỤ ÁN 2: VỤ ÁN LÂM BÁCH & THƯỢNG GIA (THANH CHÂU)
+49.0,Lâm Bách Thanh Châu,PHONG VĂN,"[ĐỒNG DAO TRƯỜNG SINH] Bài đồng dao trẻ con hát khắp chợ Thanh Châu mỉa mai tân đế tích lương cầu thuốc trường sinh, bòn rút từng đồng tiền cũ của dân nghèo.",Suốt vụ án,30.0,KHÔNG,0.0
+50.0,,PHONG VĂN,"[SẠP PHÁT LƯƠNG DÂN] Lâm Bách bán sạch gia sản dựng sạp phát cháo gạo miễn phí cho dân đói Thanh Châu, ban đêm còn dạy trai tráng quyền cước tự vệ trước gia đinh Thượng gia.",Suốt vụ án,30.0,KHÔNG,0.0
+51.0,,PHONG VĂN,[TỜ SẤM TRÀ QUÁN] Tờ sấm truyền lời đồn trường sinh dán tại trà quán Thanh Châu có nét chữ sắc sảo kèm thói quen móc đuôi chữ đặc trưng; người rao tin khai được thuê từ phủ lớn.,Ngày 1 - Ngày 4,25.0,KHÔNG,0.0
+52.0,,PHONG VĂN,"[NHÀ BỐN PHÒNG NGỦ] Nhà riêng của Lâm Bách chỉ có hai mẹ con sinh sống nhưng lại bố trí tới bốn phòng ngủ riêng biệt, trong đó có một căn phòng khóa kín phủ bụi dày.",Suốt vụ án,25.0,KHÔNG,0.0
+53.0,,PHONG VĂN,"[QUAN PHỦ CƯỚP TIỀN] Nho sinh địa phương tố cáo quan tham Thanh Châu lợi dụng lệnh đổi tiền tỉ giá một phần ba để tịch thu trắng trợn tiền cũ của dân, phạt trượng người làm thơ than oán.",Suốt vụ án,25.0,KHÔNG,0.0
+54.0,,PHONG VĂN,"[ĐẦU CƠ LƯƠNG THỰC] Kho lương Thượng gia tại Thanh Châu chất đầy thóc gạo, củi gỗ gom giá rẻ; Thượng gia chủ tỏ ra căm ghét Lâm Bách vì việc phát lương miễn phí làm tụt giá lúa.",Suốt vụ án,25.0,KHÔNG,0.0
+55.0,,GÀI,[QUAN THANH QUA LẠI] Lính tuần khai báo từng bắt gặp một viên thanh quan địa phương lén lút ra vào nhà riêng của Lâm Bách vào ban đêm như đang bàn chuyện kín.,Suốt vụ án,30.0,KHÔNG,0.0
+56.0,,GÀI,"[BÀI THƠ PHẢN LOẠN] Trong hòm sách của nhóm nho sinh hay tụ tập gần sạp phát lương có nhiều bài thơ châm biếm thời cuộc, bị nghi là văn thư kích động dân biến.",Suốt vụ án,25.0,KHÔNG,0.0
+57.0,Thân phận Lâm Bách,LƯỢC VỤ,"[BÙA XÓA CHỮ QUYỀN] Trong chiếc gối ở phòng ngủ bỏ trống của nhà Lâm Bách giấu tấm bùa bình an đã sờn, ngay dòng cầu phúc có vết dao cạo và mực nhòe xóa mất một chữ.",Ngày 1 - Ngày 5,18.0,CHO PHÉP,10.0
+58.0,,LƯỢC VỤ,[BỨC HỌA LIỆT LAO] Bức tranh thủy mặc giấu dưới tủ giường phòng Lâm Thu vẽ song sắt nhà tù cùng hai biểu tượng giáo phái chồng lên nhau và hình bàn chân có chấm mực đỏ.,Ngày 2 - Ngày 5,15.0,CHO PHÉP,8.0
+59.0,,LƯỢC VỤ,"[HỒ SƠ NỮ TÙ] Biên bản mật tại kho hồ sơ nhà tù Liệt Lao có nhắc tới một nữ tù nhân mang bí danh ""Hoa Mùa Gặt - Hai Mảnh Ngọc"" từng bị giam giữ tại đây năm xưa.",Ngày 2 - Ngày 6,15.0,KHÔNG,0.0
+60.0,,LƯỢC VỤ,"[NGỌC THẬT KHÁC VÂN] Nửa mặt dây chuyền ngọc mà Lâm Thu để lại cho Lâm Bách có đường vân tự nhiên sắc nét, trông có vẻ khác biệt so với miếng ngọc gửi kèm tờ tố cáo.",Ngày 2 - Ngày 5,16.0,CHO PHÉP,8.0
+61.0,,LƯỢC VỤ,[SỔ ĐẦU CƠ THƯỢNG] Sổ sách phòng sư gia Thượng phủ ghi chép các khoản gom lương bất thường kèm vài phong thư trao đổi tin tức quân vụ với người thân làm tướng ngoài biên.,Ngày 2 - Ngày 6,14.0,CHO PHÉP,7.0
+62.0,,LƯỢC VỤ,"[LỄ HỘI TẨY TỘI] Tàn dư tín đồ tại đền Thái Bình Đạo kể rằng năm xưa ở Lễ hội tẩy tội, Lâm Thu vừa nhìn thấy Bách Hải bước lên đài liền biến sắc rồi đổ bệnh sau đó.",Ngày 2 - Ngày 6,15.0,CHO PHÉP,7.0
+63.0,,GÀI,[VŨ KHÍ DƯỚI HẦM] Lời khai của một gia nhân cũ khẳng định dưới nền đất sạp phát lương của Lâm Bách có chôn giấu binh khí để chuẩn bị cho việc khởi sự.,Suốt vụ án,20.0,KHÔNG,0.0
+64.0,,GÀI,[TÀN DƯ HỘI KÍN] Dân quanh đền Thái Bình Đạo bỏ hoang kể rằng thỉnh thoảng thấy bóng người có dáng dấp giống Lâm Bách lén lui tới khu vực này vào đêm khuya.,Suốt vụ án,20.0,KHÔNG,0.0
+65.0,Âm mưu Thanh Châu,PHÁ CỤC,"[THƯ TAY TRẦN PHI] Một mảnh thư mật thu được từ đường dây Thượng gia có đóng dấu ấn riêng của một phi tần trong cung, nhắc tới việc đẩy trách nhiệm sang Lâm Bách.",Ngày 3 - Ngày 7,12.0,CHO PHÉP,6.0
+66.0,,PHÁ CỤC,[NGÂN PHIẾU VƯƠNG LỘC] Sổ tài vụ tại một phủ thân vương ở kinh thành có ghi chép khoản ngân phiếu lớn chuyển về Thanh Châu đúng thời điểm bài đồng dao trường sinh xuất hiện.,Ngày 3 - Ngày 7,10.0,CHO PHÉP,5.0
+67.0,,PHÁ CỤC,[THẤU KÍNH DIỆU VỌNG] Trên đỉnh Diệu Vọng Tháp thuộc phế tích Chính Giác Cung còn sót lại một mảnh thấu kính pha lê lạ đặt hướng thẳng về phía mặt trời lúc giữa trưa.,Ngày 3 - Ngày 7,12.0,CHO PHÉP,6.0
+68.0,,PHÁ CỤC,[CAM KẾT HƠ LỬA] Tờ giấy cam kết tìm thấy trong hang động vùng lân cận nhắc tới việc đổi đôi mắt sáng để hộ tống sứ thần; chất giấy có mùi thuốc đặc biệt như giấu chữ ẩn.,Ngày 4 - Ngày 7,10.0,KHÔNG,0.0
+69.0,,PHÁ CỤC,"[MẬT LỆNH SỨ THẦN] Tài liệu ngoại giao triều Phủ Hách có ghi chép về mật vụ liên quan tới đoàn sứ thần Bắc Quốc năm xưa, có nhắc tới danh hiệu cao nhân Vạn Phúc.",Ngày 3 - Ngày 7,12.0,KHÔNG,0.0
+70.0,,PHÁ CỤC,[DI VẬT THỊNH THÔN] Bộ hỉ phục minh hôn bỏ lại ở Vương phủ cũ cùng cuốn nhật ký chôn dưới đất tại Thịnh gia thôn hé lộ mối liên hệ giữa một cô gái họ Lâm và vùng đất này.,Ngày 4 - Ngày 7,10.0,KHÔNG,0.0
+71.0,,GÀI,"[ẤN TÍN BẮC QUỐC] Tại hang đá ngoại vi Thanh Châu tìm thấy một mảnh thẻ bài bằng đồng khắc hoa văn thảo nguyên Bắc Quốc, nghi là tín vật liên lạc với ngoại bang.",Suốt vụ án,15.0,KHÔNG,0.0
+72.0,,GÀI,"[MẬT THƯ HOÀNG HẬU] Một phong thư không ký tên tìm thấy ở trạm dịch Thanh Châu nhắc tới việc nội cung sẽ xin giảm tội nếu kế hoạch thất bại, dễ gây hiểu lầm về người đứng sau.",Suốt vụ án,15.0,KHÔNG,0.0
+"ÁN NHÁNH: TUYẾN HOÀNG HÀ – BÁ GIA, LÝ HIỂU & TRẦN TIÊU"
+73.0,Long Vương Hoàng Hà,PHONG VĂN,"[TỤC THỈNH LONG VƯƠNG] Dân làng Bá gia ven sông Hoàng Hà tin rằng năm nào Bá gia lập đàn thỉnh Long Vương hiển linh thì mưa thuận gió hòa, còn năm nào bỏ lễ thì đê vỡ lũ tràn.",Suốt vụ án,30.0,KHÔNG,0.0
+74.0,,PHONG VĂN,"[TIẾNG TRỐNG GÃY TAY] Lão ngư phủ làng Bá gia kể mười năm trước trong trận đại hồng thủy, nữ lang y Lý Hiểu đã đánh trống cầu cứu triều đình đến gãy tay nhưng không thấy ai tới.",Suốt vụ án,30.0,KHÔNG,0.0
+75.0,,PHONG VĂN,"[BÁ VINH HẾT THUỐC] Gia chủ Bá Vinh vốn mang bệnh nặng lâu năm, vào đúng đợt lũ lớn mười năm trước đã qua đời trong cảnh kiệt quệ vì trong phủ cạn sạch tiền mua thuốc.",Suốt vụ án,25.0,KHÔNG,0.0
+76.0,,PHONG VĂN,"[CÁI CHẾT NGÀY MƯA] Lý Hiểu, thê tử của Bá Vinh và là sư phụ của Trịnh Huy, mất tích trong một ngày mưa nhỏ khi đi kiểm tra đê hạ lưu; dân làng sau đó vớt được một thi thể nữ.",Suốt vụ án,25.0,KHÔNG,0.0
+77.0,,PHONG VĂN,[MỘT MẢNH HỒ SƠ] Trong thư phòng phủ Bá gia cũ vẫn còn lưu giữ những phong thư cầu cứu đê điều gửi về kinh thành thời Phủ Hách nhưng bị đóng dấu trả về nguyên vẹn.,Suốt vụ án,25.0,KHÔNG,0.0
+78.0,,PHONG VĂN,"[KỶ LUẬT LÀNG BÁ] Người dân tại các thôn xóm quanh Bá phủ sống rất đoàn kết và kín tiếng, tuyệt đối không tiết lộ chuyện nội bộ trong làng hay những người từng qua lại với phu nhân.",Suốt vụ án,25.0,KHÔNG,0.0
+79.0,,GÀI,"[LỜI NGUYỀN HÀ BÁ] Thầy cúng trong vùng phao tin sở dĩ đê Hoàng Hà hay vỡ là do Lý Hiểu lúc sinh thời tự ý bãi bỏ lễ tế thần cá, chọc giận Long Vương giáng họa xuống dân làng.",Suốt vụ án,30.0,KHÔNG,0.0
+80.0,,GÀI,"[THỦY QUÁI HẠ LƯU] Đám thuyền chài kể vào những đêm sương mù ở khúc sông hạ lưu thường thấy bóng thuyền đen lướt không tiếng động, đồn rằng oan hồn vợ chồng Bá gia hiện về.",Suốt vụ án,25.0,KHÔNG,0.0
+81.0,Bá phủ đê điều,LƯỢC VỤ,[HŨ THUỐC NHUỘM CÁ] Trong gian bếp bỏ hoang mười năm của Bá phủ cất giữ hàng chục hũ bột màu thực phẩm đóng mạng nhện kèm một cuốn sách cũ ghi chép về giống cá chép.,Ngày 1 - Ngày 5,18.0,KHÔNG,0.0
+82.0,,LƯỢC VỤ,"[CÁ CHÉP VẢY BÙN] Kiểm tra bể thả lễ vật tại Miếu Long Vương phát hiện con cá chép màu vàng vừa được thay mới, dưới lớp vảy vẫn còn dính bùn đất của ao nuôi bình thường.",Ngày 1 - Ngày 5,18.0,CHO PHÉP,9.0
+83.0,,LƯỢC VỤ,[ĐÊ GỖ MỤC ĐẤT] Khảo sát thực địa đoạn đê Hoàng Hà cho thấy phần lõi bên trong không được kè đá kiên cố như sổ sách báo cáo mà độn nhiều gỗ mục lẫn đất bùn.,Ngày 2 - Ngày 6,15.0,KHÔNG,0.0
+84.0,,LƯỢC VỤ,"[SỔ RÚT TIỀN ĐÊ] Sổ sách tại Kho tiền đê ven sông ghi chép nhiều khoản chi vật liệu đắp đê không khớp thực tế, số bạc chênh lệch đều được chuyển sang một quỹ riêng.",Ngày 2 - Ngày 6,15.0,CHO PHÉP,8.0
+85.0,,LƯỢC VỤ,"[CAM KẾT PHỦ HÁCH] Tờ cam kết cất trong tư phòng Bá phủ ghi rõ triều Phủ Hách hứa ứng cứu khi có tiếng trống cầu viện, phía dưới có dấu lăn tay của hai vị quan thời trước.",Ngày 2 - Ngày 6,15.0,KHÔNG,0.0
+86.0,,LƯỢC VỤ,"[THƯ MƯU SĨ TRẦN] Tại Kho tiền đê lưu giữ nhiều bức thư trao đổi giữa Bá gia và một mưu sĩ họ Trần, bàn về cách dẫn dụ đàn cá và giữ kỷ luật ngầm trong các thôn xóm.",Ngày 2 - Ngày 6,14.0,CHO PHÉP,7.0
+87.0,,GÀI,[BẢN VẼ ĐÊ CŨ] Một bản đồ thủy lợi cũ tìm thấy ở nha môn địa phương nhận định nguyên nhân vỡ đê mười năm trước hoàn toàn do dòng chảy đổi hướng tự nhiên.,Suốt vụ án,20.0,KHÔNG,0.0
+88.0,,GÀI,[THƯ BÁ VINH NỢ] Giấy vay nợ giả mạo mang tên Bá Vinh được cài trong hòm sách cũ nhằm hướng điều tra sang việc Bá gia chủ tự ôm tiền đê đi trả nợ cờ bạc.,Suốt vụ án,20.0,KHÔNG,0.0
+89.0,Bí mật Lý Hiểu,PHÁ CỤC,[HỒ CẠN HẠ LƯU] Khảo sát địa hình cho thấy nhánh sông Hoàng Hà tại đoạn Lý Hiểu mất tích vốn đổ thẳng vào một lòng hồ nhỏ từng cạn trơ đáy vào đúng mùa khô mười năm trước.,Ngày 3 - Ngày 7,12.0,KHÔNG,0.0
+90.0,,PHÁ CỤC,"[XÁC NỮ VÔ DANH] Biên bản khám nghiệm của dân làng mười năm trước ghi rõ thi thể nữ nhặt được trên ghềnh đá đã biến dạng khó nhận diện dung mạo, chỉ dựa vào y phục để chôn cất.",Ngày 3 - Ngày 7,12.0,KHÔNG,0.0
+91.0,,PHÁ CỤC,[THƯ TÌNH VƯƠNG TÀI] Nhật ký bí mật giấu trong nhà cũ Lý Hiểu nhắc tới mối giao tình thư tín sâu đậm giữa bà và một vị tông thất thời Phủ Hách trước khi về làm dâu Bá gia.,Ngày 3 - Ngày 7,10.0,CHO PHÉP,5.0
+92.0,,PHÁ CỤC,"[BÁN SẢN GIẢ CHẾT] Sổ chi tiêu cá nhân cho thấy ngay trước trận lũ mười năm trước, Lý Hiểu đã bất ngờ bán sạch toàn bộ gia sản dưới danh nghĩa làm từ thiện cứu dân.",Ngày 4 - Ngày 7,10.0,CHO PHÉP,5.0
+93.0,,PHÁ CỤC,[MẠNG LƯỚI DÂN BINH] Thư mật điều phối từ Kho tiền đê nhắc tới việc huấn luyện các đội tự vệ vũ trang dọc tuyến làng từ Hoàng Hà kéo dài về tới trang viên ngoại thành kinh thành.,Ngày 3 - Ngày 7,12.0,CHO PHÉP,6.0
+94.0,,PHÁ CỤC,"[SỰ THẬT GẠCH ĐỎ] Trong đống giấy tờ cũ ở Trịnh phủ có một bức thư cầu cứu vùng Hoàng Hà bị gạch mực đỏ, cho thấy hồ sơ này từng bị chặn lại từ bên trong triều đình.",Ngày 4 - Ngày 7,10.0,CHO PHÉP,5.0
+95.0,,GÀI,"[MỘ PHẦN ĐỔI CHỦ] Lời đồn từ một đạo sĩ vân du cho rằng Lý Hiểu đã được cao nhân Thái Bình Đạo cứu sống và đưa lên núi tu hành ẩn dật, không còn vướng bụi trần.",Suốt vụ án,15.0,KHÔNG,0.0
+96.0,,GÀI,[DI CHÚC TRỊNH HUY] Một tờ giấy nháp nét chữ giống Trịnh Huy viết rằng mọi việc tích lương ở Hoàng Hà đều do một mình hắn tự ý làm để báo thù cho sư phụ.,Suốt vụ án,15.0,KHÔNG,0.0
+"VỤ ÁN 3: VỤ ÁN TIỀN GIẢ, PHỦ BẠC & KẾ SINH KIM"
+97.0,Kim Sinh Phủ Bạc,PHONG VĂN,"[ÁM THỊ PHIẾU ĐEN] Tại hẻm bến Chợ đen lưu hành loại tiền giấy và thẻ bài giao dịch ngầm gọi là Ám Thị Phiếu, khi soi dưới ánh đèn thấy dấu triện mờ hình đầu gấu ở góc khuất.",Suốt vụ án,30.0,KHÔNG,0.0
+98.0,,PHONG VĂN,"[CHÉN VÀNG SINH TIỀN] Giang hồ kinh thành xôn xao tin đồn về Kim Sinh Chén có khả năng tự hô biến ra tiền Phủ Bạc thật, vừa xuất hiện gây náo loạn tại Phượng Hoàng Lâu và Chợ kinh thành.",Suốt vụ án,30.0,KHÔNG,0.0
+99.0,,PHONG VĂN,"[ĐỐNG CỦI TẠO KHÓI] Trong vụ rải tiền gây bạo loạn lần hai giữa Chợ kinh thành, kẻ bịt mặt đã đốt một đống củi khô chuẩn bị sẵn tạo khói dày đặc rồi tẩu thoát về hướng ngoại thành.",Ngày 1 - Ngày 4,25.0,KHÔNG,0.0
+100.0,,PHONG VĂN,"[SÁP ONG DƯỚI BÀN] Dưới gầm bàn diễn trò tại Phượng Hoàng Lâu còn sót lại mảnh giấy dầu, vết sáp ong và mùi dầu thơm đặc trưng, chứng tỏ chiếc chén vàng đã bị mang đi.",Ngày 1 - Ngày 4,25.0,KHÔNG,0.0
+101.0,,PHONG VĂN,"[CHỢ ĐÊM NGÀI GẤU] Bà X ở khu phố nghèo tiết lộ sau giờ Tý tại hẻm lụp xụp gần bến có người của ""Ngài Gấu"" mặc áo đỏ sẫm thêu hình gấu đổi gạo khoai lấy Phủ Bạc tới trước 3 giờ sáng.",Ngày 1 - Ngày 5,25.0,KHÔNG,0.0
+102.0,,PHONG VĂN,"[PHÔI BINH KHÍ MỚI] Tại lò rèn bỏ hoang ở ngoại thành phát hiện nhiều phôi binh khí đúc dở mép rèn còn mới tinh, làm từ đồng sắt thu gom trong dân và sắt pha kim loại lạ.",Suốt vụ án,25.0,KHÔNG,0.0
+103.0,,GÀI,"[THẦN VẬT NAM QUỐC] Thương nhân buôn đường dài truyền tai nhau Kim Sinh Chén là bảo vật trấn quốc của Nam Quốc có linh khí tự sinh tiền bạc, ai sở hữu sẽ nắm giữ thiên mệnh.",Suốt vụ án,30.0,KHÔNG,0.0
+104.0,,GÀI,[BĂNG CƯỚP CHỢ ĐEN] Lính tuần nha môn Phủ doãn khẳng định hai vụ náo loạn rải tiền ở Phượng Hoàng Lâu và Chợ kinh thành đều do băng đảng buôn tiền giả ở Chợ đen dàn dựng.,Suốt vụ án,25.0,KHÔNG,0.0
+105.0,Đường dây Sinh Kim,LƯỢC VỤ,"[TIỀN SẮT NAM CHÂM] Khi dùng đá nam châm rà qua số tiền Phủ Bạc thu được ngoài chợ, nhiều đồng tiền bị hút dính chặt do có lõi sắt pha chế khác với tiền đồng đúc thông thường.",Ngày 1 - Ngày 5,18.0,KHÔNG,0.0
+106.0,,LƯỢC VỤ,"[TRANG SỔ BỊ XÉ] Sổ khách quý đêm diễn trò tại Phượng Hoàng Lâu bị giật rách một trang, nhưng vết mực hằn trên trang sau để lại nét chữ ký quen thuộc của quản sự một phủ thân vương.",Ngày 2 - Ngày 5,15.0,CHO PHÉP,8.0
+107.0,,LƯỢC VỤ,"[SỔ PHỦ DOÃN SỬA] Sổ thu hồi tiền cũ tại Nha môn Phủ doãn bị tẩy xóa đứt đoạn ở mục tỉ lệ đổi một phần ba, có chữ ký và ấn triện của Kinh thành Phủ doãn Tôn Luận.",Ngày 2 - Ngày 5,15.0,CHO PHÉP,8.0
+108.0,,LƯỢC VỤ,"[TÚI VÀNG CỔNG SAU] Dưới lớp đất ở cửa sổ hậu Quốc khố chôn giấu một túi vàng; thị vệ khai bị kẻ dáng mảnh khảnh, giọng lơ lớ ép mở đường đúng lúc Công chúa A gọi lính vì gặp ma.",Ngày 2 - Ngày 6,15.0,CHO PHÉP,7.0
+109.0,,LƯỢC VỤ,[THƯ TÌNH VẠT ÁO] May giấu trong vạt bộ y phục cũ của Công chúa A trước ngày đi hòa thân Nam Quốc có bức thư tình nét chữ quen thuộc của một vị quan trẻ ở Hộ bộ.,Ngày 2 - Ngày 6,14.0,CHO PHÉP,7.0
+110.0,,LƯỢC VỤ,[KHUÔN ĐÚC TRẢ VÀNG] Thợ rèn tại xưởng đúc lậu ngoại thành khai nhận có kẻ đeo mặt nạ mang vàng ròng đến thuê rèn đao kiếm giáo mác từ đồng thu gom và sắt pha nhập lậu.,Ngày 2 - Ngày 6,15.0,CHO PHÉP,8.0
+111.0,,GÀI,[SỔ HỘ BỘ SAI] Một bản sao kê kho lương ở Hộ bộ bị chỉnh sửa ngày tháng nhằm hướng nghi ngờ rằng chính Hộ bộ Thị lang Trịnh Huy là kẻ cầm đầu đường dây tiền cấm.,Suốt vụ án,20.0,KHÔNG,0.0
+112.0,,GÀI,[THỊ VỆ TỰ SÁT] Lời khai của đội trưởng cấm quân cho rằng viên thị vệ cổng sau Quốc khố làm mất cống phẩm vì ham cờ bạc mắc nợ bên ngoài chứ không có kẻ lạ đột nhập.,Suốt vụ án,20.0,KHÔNG,0.0
+113.0,Kế hoạch Sinh Kim,PHÁ CỤC,"[CHÉN HAI ĐÁY XOAY] Quan sát kỹ cơ chế của Kim Sinh Chén cho thấy phần đáy được chế tác hai lớp rỗng tinh xảo, có thể kết hợp sáp ong và giấy dầu để giấu sẵn tiền bên trong.",Ngày 3 - Ngày 7,12.0,CHO PHÉP,6.0
+114.0,,PHÁ CỤC,[KÝ HIỆU SỞ THÀNH] Trên thân một số phôi vũ khí đúc bằng sắt pha tại xưởng ngoại thành có đóng ký hiệu đặc trưng của vùng Sở Thành thuộc Nam Quốc.,Ngày 3 - Ngày 7,12.0,KHÔNG,0.0
+115.0,,PHÁ CỤC,"[THƯ MƯỢN HOÀNG HẬU] Một mảnh thư viết tay lưu thông từ nội cung có đóng ấn riêng của Hoàng hậu, nhắc tới việc mượn tạm món cống phẩm quý từ Quốc khố trong vài ngày.",Ngày 3 - Ngày 7,10.0,CHO PHÉP,5.0
+116.0,,PHÁ CỤC,"[MẬT THƯ TÔN PHỦ] Bức thư giấu sau bức tranh lớn ở thư phòng Tôn phủ nhắc tới thỏa thuận giữ lại hai phần ba tiền Phủ Bạc chuyển về kho Đông ngoại thành, ngự sử đã có người lo.",Ngày 3 - Ngày 7,10.0,CHO PHÉP,5.0
+117.0,,PHÁ CỤC,"[MẬT MÃ NGÀI GẤU] Mảnh thư cháy xém trong lò sưởi Trịnh phủ ghi dãy ký hiệu ""03-11 | 500-B | K-Đông"", kèm một bài thơ tứ tuyệt đóng dấu Vương Lộc có dấu chấm mực đỏ ở đầu câu.",Ngày 4 - Ngày 7,10.0,CHO PHÉP,5.0
+118.0,,PHÁ CỤC,[LỆNH BÀI KHO VƯƠNG] Một tấm lệnh bài bằng gỗ khắc dấu kho lương ngoại thành trùng khớp với ký hiệu đầu gấu trên Ám Thị Phiếu thu được tại khu vực Chợ đen.,Ngày 4 - Ngày 7,10.0,CHO PHÉP,5.0
+119.0,,GÀI,[MẬT CHỈ NAM CHINH] Một bản thảo chiếu chỉ giả mạo giấu ở trạm dịch ngoại thành bịa đặt rằng Đế Vương Việt cố tình dung túng nạn tiền giả để lấy cớ thanh trừng tông thất.,Suốt vụ án,15.0,KHÔNG,0.0
+120.0,,GÀI,[DI THƯ TÔ KHUYẾT] Bức thư tuyệt mệnh viết sẵn để lại ở nhà trọ nghèo nhận toàn bộ tội danh trộm cống phẩm và đúc tiền giả về một mình Nam Quốc nhằm cắt đứt dấu vết phía sau.,Suốt vụ án,15.0,KHÔNG,0.0
