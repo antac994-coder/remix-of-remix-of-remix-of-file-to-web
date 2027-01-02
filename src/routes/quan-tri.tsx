@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { readPlayerSession } from "@/lib/phh-auth";
+import {
+  decideSubmission, readSubmissions, type PlayerSubmission,
+} from "@/lib/phh-submissions.functions";
 import { phhData as supabase } from "@/lib/phh-data";
 import styles from "../styles.css?url";
 
@@ -101,6 +104,29 @@ function Admin() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [marriages, setMarriages] = useState<PlayerSubmission[]>([]);
+
+  useEffect(() => {
+    if (access !== "ready") return;
+    void (async () => {
+      const value = await readSubmissions({ data: "marriage" });
+      setMarriages(value?.staff ? value.items : []);
+    })().catch(() => setMarriages([]));
+  }, [access]);
+
+  async function decideMarriage(id: string, accept: boolean) {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await decideSubmission({ data: { id, accept, review: accept ? "Đã chấp nhận hôn thư." : "Không đủ điều kiện hôn thư." } });
+      if (!result.ok) throw new Error(result.message);
+      const value = await readSubmissions({ data: "marriage" });
+      setMarriages(value?.staff ? value.items : []);
+      setMessage(accept ? "Đã chấp nhận hôn thư." : "Đã từ chối hôn thư.");
+    } catch {
+      setError("Chưa ghi nhận được quyết định. Hãy thử lại.");
+    } finally { setBusy(false); }
+  }
 
   useEffect(() => {
     let pending = true;
@@ -498,6 +524,37 @@ function Admin() {
                     </ul>
                   </div>
                 )}
+              </section>
+            )}
+
+            {canModerate && (
+              <section className="space-y-3" aria-label="Hôn thư chờ duyệt">
+                <h2 className="font-serif text-xl font-bold">Hôn thư chờ duyệt ({marriages.filter(item => item.status === "pending").length})</h2>
+                <p className="text-sm">Số bình luận do người chơi khai khi gửi hôn thư; hãy mở đường dẫn để đối chiếu bằng chứng trước khi duyệt.</p>
+                {marriages.length === 0 && <p>Chưa có đơn hôn thư nào.</p>}
+                {marriages.map(item => (
+                  <article key={item.id} className="space-y-2 rounded border border-[#b6a779] bg-[#fffaf0] p-4 [overflow-wrap:anywhere]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-bold">{item.title}</p>
+                      <p className="text-xs whitespace-nowrap">{{
+                        pending: "Chờ xét", accepted: "Đã tiếp nhận", rejected: "Không tiếp nhận",
+                      }[item.status]}</p>
+                    </div>
+                    <p className="text-sm">Người gửi: {item.player} · {new Date(item.created_at).toLocaleString("vi-VN")}</p>
+                    {item.rp_comments != null && item.interact_comments != null && (
+                      <p className="text-sm font-semibold">Cmts roleplay: {item.rp_comments} · Tương tác trực tiếp: {item.interact_comments}</p>
+                    )}
+                    <p className="whitespace-pre-line text-sm">{item.body}</p>
+                    <a href={item.link} target="_blank" rel="noreferrer" className="text-sm underline">Mở bằng chứng đính kèm</a>
+                    {item.review && <p className="text-sm">Phản hồi của QTV: {item.review}</p>}
+                    {item.status === "pending" && (
+                      <div className="flex flex-wrap gap-2">
+                        <button className={`${action} flex-1 sm:flex-none`} disabled={busy} onClick={() => void decideMarriage(item.id, true)}>Chấp nhận hôn thư</button>
+                        <button className={`${danger} flex-1 sm:flex-none`} disabled={busy} onClick={() => void decideMarriage(item.id, false)}>Từ chối</button>
+                      </div>
+                    )}
+                  </article>
+                ))}
               </section>
             )}
 

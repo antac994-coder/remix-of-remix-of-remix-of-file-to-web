@@ -9,7 +9,9 @@ import styles from "../styles.css?url";
 
 export const Route = createFileRoute("/don-tu")({
   validateSearch: (search: Record<string, unknown>) => ({
-    loai: search["loai"] === "thuong-ho" ? "thuong-ho" as const : "bao-vi-pham" as const,
+    loai: search["loai"] === "thuong-ho" ? "thuong-ho" as const
+      : search["loai"] === "hon-thu" ? "hon-thu" as const
+      : "bao-vi-pham" as const,
   }),
   head: () => ({ meta: [{ title: "Đơn từ · Phủ Hách Hòa" }], links: [{ rel: "stylesheet", href: styles }] }),
   component: Submissions,
@@ -17,8 +19,10 @@ export const Route = createFileRoute("/don-tu")({
 
 function Submissions() {
   const { loai } = Route.useSearch();
-  const kind = loai === "thuong-ho" ? "commerce" : "violation";
+  const kind = loai === "thuong-ho" ? "commerce" : loai === "hon-thu" ? "marriage" : "violation";
   const commerce = kind === "commerce";
+  const marriage = kind === "marriage";
+  const kindLabel = commerce ? "Đăng ký thương hộ hệ thống" : marriage ? "Đăng ký hôn thư" : "Báo vi phạm";
   const [records, setRecords] = useState<SubmissionList>();
   const [access, setAccess] = useState<"loading" | "guest" | "ready" | "error">("loading");
   const [busy, setBusy] = useState(false);
@@ -58,6 +62,8 @@ function Submissions() {
     try {
       const result = await createSubmission({ data: {
         kind, title: String(values.get("title")), body: String(values.get("body")), link: String(values.get("link")),
+        rpComments: marriage ? Number(values.get("rpComments")) : undefined,
+        interactComments: marriage ? Number(values.get("interactComments")) : undefined,
       } });
       setMessage(result.ok ? "Đã gửi đơn cho QTV." : result.message);
       if (result.ok) { form.reset(); await reload(); }
@@ -86,22 +92,33 @@ function Submissions() {
       <div className="mx-auto max-w-3xl space-y-6">
         <nav aria-label="Đơn từ" className="flex flex-wrap gap-4 text-sm underline">
           <a href="/">Phủ Hách Hòa</a>
-          <a href="/don-tu?loai=bao-vi-pham" aria-current={!commerce ? "page" : undefined}>Báo vi phạm</a>
+          <a href="/don-tu?loai=bao-vi-pham" aria-current={!commerce && !marriage ? "page" : undefined}>Báo vi phạm</a>
           <a href="/don-tu?loai=thuong-ho" aria-current={commerce ? "page" : undefined}>Thương hộ hệ thống</a>
+          <a href="/don-tu?loai=hon-thu" aria-current={marriage ? "page" : undefined}>Hôn thư</a>
         </nav>
-        <h1 className="font-serif text-3xl font-bold">{commerce ? "Đăng ký thương hộ hệ thống" : "Báo vi phạm"}</h1>
+        <h1 className="font-serif text-3xl font-bold">{kindLabel}</h1>
         {access === "loading" && <p role="status">Đang tải...</p>}
         {access === "guest" && <p>Hãy <a href="/?muc=tai-khoan" className="underline">đăng nhập vào Phủ</a> để sử dụng mục đơn từ.</p>}
         {access === "error" && <p role="alert">Chưa tải được mục đơn từ. Hãy tải lại trang để thử lại.</p>}
         {access === "ready" && !records?.staff && !records?.canSubmit && <p>Hồ sơ cần được duyệt trước khi gửi đơn.</p>}
         {access === "ready" && records?.canSubmit && (
           <form onSubmit={submit} className="space-y-4 rounded border border-[#b6a779] bg-[#fffaf0] p-5">
-            <label className="block font-semibold">{commerce ? "Tên tiệm" : "Tiêu đề báo cáo"}
+            <label className="block font-semibold">{commerce ? "Tên tiệm" : marriage ? "Tên hai người trong hôn thư" : "Tiêu đề báo cáo"}
               <input name="title" maxLength={160} required className={field} />
             </label>
-            <label className="block font-semibold">{commerce ? "Mặt hàng, giá dự kiến và đặc điểm của tiệm" : "Nội dung vi phạm"}
+            <label className="block font-semibold">{commerce ? "Mặt hàng, giá dự kiến và đặc điểm của tiệm" : marriage ? "Mạch tình cảm của hai người" : "Nội dung vi phạm"}
               <textarea name="body" maxLength={2000} required rows={5} className={field} />
             </label>
+            {marriage && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label className="block font-semibold">Số cmts roleplay hợp lệ
+                  <input name="rpComments" type="number" min={0} max={9999} required className={field} />
+                </label>
+                <label className="block font-semibold">Số lượt tương tác trực tiếp
+                  <input name="interactComments" type="number" min={0} max={9999} required className={field} />
+                </label>
+              </div>
+            )}
             <label className="block font-semibold">{commerce ? "Đường dẫn ảnh sản phẩm" : "Đường dẫn bài viết"}
               <input name="link" type="url" maxLength={500} pattern="https://.+" required className={field} />
             </label>
@@ -117,6 +134,11 @@ function Submissions() {
             <p className="text-sm">{records.staff && `${item.player} · `}{{
               pending: "Chờ xét", accepted: "Đã tiếp nhận", rejected: "Không tiếp nhận",
             }[item.status]}</p>
+            {marriage && item.rp_comments != null && item.interact_comments != null && (
+              <p className="text-sm font-semibold">
+                Cmts roleplay: {item.rp_comments} · Tương tác trực tiếp: {item.interact_comments}
+              </p>
+            )}
             <p className="whitespace-pre-line">{item.body}</p>
             <a href={item.link} target="_blank" rel="noreferrer" className="underline">Mở đường dẫn đính kèm</a>
             {item.review && <p className="text-sm">Phản hồi của QTV: {item.review}</p>}
